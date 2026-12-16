@@ -23,7 +23,7 @@ function construct(value) {
     throw new RangeError("Invalid decimal representation");
   }
   // A single scientific exponent beyond JS-safe precision is not a trustworthy save value.
-  const singleExponent = /^(?:\\d+(?:\\.\\d*)?|\\.\\d+)e([+-]?\\d+)$/i.exec(value);
+  const singleExponent = /^(?:\d+(?:\.\d*)?|\.\d+)e([+-]?\d+)$/i.exec(value);
   if (singleExponent && !Number.isSafeInteger(Number(singleExponent[1]))) {
     throw new RangeError("Exponent exceeds safe input precision");
   }
