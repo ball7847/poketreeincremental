@@ -17,9 +17,9 @@ test("layered magnitude parsing and serialization",()=>{
   assert.throws(()=>D.from("1e9999999999999999999999999999"));
 });
 test("economic baseline, prices and production grow monotonically",()=>{
-  assert.equal(BALANCE.id,"poketree-experimental-0.2");
+  assert.equal(BALANCE.id,"poketree-experimental-0.4");
   assert.equal(treeCost(0).compare(10),0);
-  assert.equal(leafCost(0).compare(75),0);
+  assert.equal(leafCost(0).compare(80),0);
   assert.equal(rootCost(0).compare(12),0);
   assert.equal(growthPerSecond(0,0).compare(1),0);
   for(let level=1;level<=100;level++){
@@ -72,4 +72,12 @@ test("v2 purchase and legacy save migration retain player resources",()=>{
   assert.equal(old.growth.compare(100),0);
   assert.throws(()=>deserialize(JSON.stringify({version:2,growth:"1",lifetime:"0",levels:{tree:0,leaves:0}})));
   assert.ok(cost(UPGRADE_DEFS[0],0).compare(10)===0);
+});
+
+test("new influence target RL20 TL20 equals 1km and remains monotonic",()=>{
+ const r=influenceRadiusKm(20,20);
+ assert.ok(Math.abs(r-1)<1e-12);
+ assert.ok(influenceRadiusKm(20,0)<r);
+ assert.ok(influenceRadiusKm(0,20)<r);
+ assert.ok(influenceRadiusKm(21,20)>r);
 });

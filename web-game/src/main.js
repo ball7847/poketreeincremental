@@ -20,11 +20,36 @@ const controls=UPGRADE_DEFS.map(def=>{
  foot.append(priceWrap,button);row.append(head,foot);el("upgrades").append(row);return {def,level,priceValue,button};
 });
 const pokemonRows=SPECIES.map(s=>{
- const row=document.createElement("div");row.className="fact";const title=document.createElement("span");const value=document.createElement("strong");row.append(title,value);el("pokemon-list").append(row);return {s,title,value};
+ const row=document.createElement("div");row.className="fact";const title=document.createElement("span");const value=document.createElement("strong");row.append(title,value);el("pokemon-list").append(row);return {s,title,value,row};
 });
 const energyRows=TYPE_IDS.map(type=>{
- const row=document.createElement("div");row.className="fact";const title=document.createElement("span");title.textContent=type;const value=document.createElement("strong");row.append(title,value);el("energy-list").append(row);return {type,value};
+ const row=document.createElement("div");row.className="fact";const title=document.createElement("span");title.textContent=type;const value=document.createElement("strong");row.append(title,value);el("energy-list").append(row);return {type,value,row};
 });
+const POKEMON_PAGE_SIZE=3,ENERGY_PAGE_SIZE=6;
+let pokemonPage=0,energyPage=0;
+function changePage(kind,delta){
+ if(kind==="pokemon")pokemonPage=Math.max(0,Math.min(Math.ceil(pokemonRows.length/POKEMON_PAGE_SIZE)-1,pokemonPage+delta));
+ else energyPage=Math.max(0,Math.min(Math.ceil(energyRows.length/ENERGY_PAGE_SIZE)-1,energyPage+delta));
+ render();
+}
+for(const kind of ["pokemon","energy"]){
+ el(kind+"-prev").addEventListener("click",()=>changePage(kind,-1));
+ el(kind+"-next").addEventListener("click",()=>changePage(kind,1));
+}
+function selectTab(id){
+ for(const button of document.querySelectorAll(".nav-tab")){
+  const active=button.dataset.tab===id;
+  button.classList.toggle("active",active);
+  button.setAttribute("aria-selected",String(active));
+ }
+ for(const section of document.querySelectorAll(".tab-panel")){
+  const active=section.id==="tab-"+id;
+  section.classList.toggle("active",active);
+  section.hidden=!active;
+ }
+}
+for(const button of document.querySelectorAll(".nav-tab"))button.addEventListener("click",()=>selectTab(button.dataset.tab));
+selectTab("tree");
 function render(){
  el("growth").textContent=state.growth.format();
  el("rate").textContent="+ "+production(state).format()+" GP/초";
@@ -33,12 +58,22 @@ function render(){
  el("leaf-level").textContent="LL "+state.levels.leaves.toLocaleString("ko-KR");
  const radius=influence(state);el("influence").textContent=radius.toFixed(3)+" km";
  el("area").textContent=influenceAreaKm2(radius).toFixed(2)+" km²";
+ el("region-radius").textContent=radius.toFixed(3)+" km";
  el("root-level").textContent="RL "+state.levels.root.toLocaleString("ko-KR");
  el("population").textContent=Object.values(state.pokemon).reduce((a,b)=>a+b,0).toLocaleString("ko-KR")+"마리";
  const reached=milestonesReached(radius);el("milestones").textContent=reached.length?reached.map(x=>x+"km").join(", "):"없음";
  const candidates=eligibleSpecies(SPECIES,state,radius);const interval=arrivalIntervalSeconds(radius);
  el("arrival").textContent=candidates.length?Math.max(0,interval-state.arrivalElapsed).toFixed(2)+"초 / "+interval.toFixed(2)+"초":"대기 (등장 가능 0종)";
  const rates=typeRates(state);const total=candidates.reduce((a,s)=>a+weightForCount(state.pokemon[s.id]||0),0);
+ pokemonRows.forEach(({row},i)=>{row.hidden=Math.floor(i/POKEMON_PAGE_SIZE)!==pokemonPage;});
+ energyRows.forEach(({row},i)=>{row.hidden=Math.floor(i/ENERGY_PAGE_SIZE)!==energyPage;});
+ el("pokemon-pager").textContent=(pokemonPage+1)+" / "+Math.ceil(pokemonRows.length/POKEMON_PAGE_SIZE);
+ el("energy-pager").textContent=(energyPage+1)+" / "+Math.ceil(energyRows.length/ENERGY_PAGE_SIZE);
+ el("pokemon-page-label").textContent=(pokemonPage*POKEMON_PAGE_SIZE+1)+"~"+Math.min(pokemonRows.length,(pokemonPage+1)*POKEMON_PAGE_SIZE)+"종";
+ el("pokemon-prev").disabled=pokemonPage===0;
+ el("pokemon-next").disabled=(pokemonPage+1)*POKEMON_PAGE_SIZE>=pokemonRows.length;
+ el("energy-prev").disabled=energyPage===0;
+ el("energy-next").disabled=(energyPage+1)*ENERGY_PAGE_SIZE>=energyRows.length;
  for(const {s,title,value} of pokemonRows){const count=state.pokemon[s.id]||0;const available=candidates.includes(s);title.textContent=s.name+" · "+s.types.join("/");value.textContent=count.toLocaleString("ko-KR")+"마리"+(available?" · "+(100*weightForCount(count)/total).toFixed(1)+"%":" · 잠금");}
  for(const {type,value} of energyRows)value.textContent=state.energy[type].format()+" (+"+(rates[type]||{format:()=> "0"}).format()+"/초)";
  for(const ctl of controls){

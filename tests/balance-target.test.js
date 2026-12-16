@@ -19,7 +19,7 @@ test("longer tree-only policy documented, not conflated with goal",()=>{
   assert.ok(observed!==null&&observed>300);
 });
 test("balanced economy still monotone and rewards both investments",()=>{
-  assert.equal(BALANCE.id,"poketree-experimental-0.2");
+  assert.equal(BALANCE.id,"poketree-experimental-0.4");
   assert.equal(treeCost(0).compare(10),0);
   assert.equal(leafCost(0).compare(75),0);
   assert.equal(growthPerSecond(0,0).compare(1),0);
@@ -27,4 +27,12 @@ test("balanced economy still monotone and rewards both investments",()=>{
     assert.ok(treeCost(n).compare(treeCost(n-1))>0);
     assert.ok(leafCost(n).compare(leafCost(n-1))>0);
   }
+});
+
+test("leaf bonuses add within LL and remain multiplicative with TL and external buffs",()=>{
+ const base=growthPerSecond(0,0);
+ assert.ok(Math.abs(growthPerSecond(0,2).raw.toNumber()-1.7)<1e-9);
+ assert.ok(Math.abs(growthPerSecond(0,10).raw.toNumber()-4.5)<1e-9);
+ assert.ok(Math.abs(growthPerSecond(1,2,["2"]).raw.toNumber()-growthPerSecond(1,0).raw.toNumber()*1.7*2)<1e-8);
+ assert.equal(base.compare(1),0);
 });
