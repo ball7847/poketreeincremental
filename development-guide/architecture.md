@@ -1,29 +1,35 @@
-# 기술 설계
+# 기술 설계 — break_eternity.js 도입
 
-## 디렉터리
-- `web-game/index.html`, `style.css`: 접근 가능한 최소 UI
-- `web-game/src/large-number.js`: 비음수 재화용 decimal scientific magnitude
-- `web-game/src/game.js`: 순수 함수 경제/상태/저장 포맷
-- `web-game/src/main.js`: 브라우저 이벤트, 렌더, localStorage
-- `tests/game.test.js`: 큰 수·상태·저장 회귀 테스트
+## 구성
+- `web-game/src/large-number.js`: `break_eternity.js@2.1.3`의 비음수 게임 재화 어댑터.
+- `web-game/src/game.js`: 생산·구매·저장 로직; 큰 수 API 인터페이스 불변.
+- `web-game/src/main.js`: UI, 게임 루프, localStorage.
+- `tools/build.mjs`: esbuild로 npm 패키지를 브라우저 번들에 포함.
+- `tests/game.test.js`: 일반 지수/계층 지수/기존 저장 호환 검증.
 
-## 1e1000 이상 재화 처리
-JS Number의 직접 범위(대략 1e308)를 초과하므로 **가수 m과 10진 지수 e**를 별도 저장한다: `m × 10^e`, `1 ≤ m < 10`. 예: `1e1000`은 `{m:1,e:1000}`.
+## 수치 구조와 제한
+- `1e1000`, `ee1000`, `eee1000` 등 계층형 값을 읽고 비교·표시한다.
+- Decimal은 유한 정밀도의 계층형 숫자 라이브러리이며 정확한 임의 정밀도 정수 계산기가 아니다. 극단적인 차이가 나는 덧셈/차감은 반올림될 수 있다.
+- 음수·NaN·Infinity·악성 저장 문자열·지원 범위 초과는 오류 처리한다.
+- 포켓몬의 일반 개체 수나 UI 카운트는 별도 안전 정수로 관리한다.
+- 비용 경계와 가수 오차는 향후 밸런싱 시스템과 결합해 오차 정책을 정의해야 한다.
 
-- 비교: 지수 우선, 같으면 가수 비교.
-- 곱셈: 가수끼리 곱하고 지수 합산 후 정규화.
-- 덧셈/뺄셈: 지수 정렬. 큰 수 대비 16자리 이상 작은 수는 정밀도 한계로 무시.
-- 저장: 10진 지수 문자열로 직렬화; JSON number로 재화 변환하지 않는다.
-- 비용: `base × scale^level` (데모 전용). 지수승 반복 제곱.
-- 지원 범위: 지수는 JS 안전 정수 범위. `ee1000` 형태의 반복 지수·무한계층 표기는 미지원.
-- **정밀도 주의**: 가수는 약 15~16자리, 매우 작은 구매비용을 1e1000에서 차감할 때 반올림으로 잔고가 변하지 않을 수 있다. 이는 현재 엔진의 제한이며, 게임 운영 규칙으로 보완하거나 검증된 대수 라이브러리로 교체할 여지를 남겨둔다.
-- 음수 게임 재화, NaN, Infinity 및 지원 범위 밖 지수는 오류 처리.
+## 저장 호환성
+- 기존 save version 1의 `growth`, `lifetime`은 숫자 문자열이므로 그대로 Decimal로 읽는다.
+- 저장 버전은 1을 유지한다. 기존 브라우저 스토리지 키 역시 유지한다.
+- 새 계층형 표기는 Decimal의 toString으로 기록한다.
+- 지원되지 않는 입력은 버리지 않고 불러오기를 실패시키며 화면 상태 메시지로 안내한다.
 
-## 시간과 저장
-- 초당 생산량을 프레임 경과 초에 곱한다. 탭 정지/백그라운드에서 무제한 보상하지 않도록 프레임별 1초 제한.
-- 저장은 localStorage에 명시적 `version=1` 및 재화 문자열을 사용.
-- 저장 시각 기준 오프라인 보상은 의도적으로 구현하지 않음. 향후 게임 규칙 확정 후 별도 개발.
-- 저장 필드는 신뢰할 수 없는 값으로 간주하여 형식·레벨 범위 검증.
+## 빌드·검증
+```sh
+npm install
+npm test
+npm run build
+python -m http.server 8000 -d dist
+```
+`http://localhost:8000/`에서 실행한다. 소스 `web-game/index.html`은 bare module `break_eternity.js`를 직접 브라우저에서 해석할 수 없으므로 **반드시 빌드된 dist를 실행**한다.
 
-## 확장 우선순위
-게임 재화 계산과 UI를 분리하고, 타입 에너지·포켓몬 정착·지역 해금·환생을 독립적인 데이터 중심 모듈로 확장한다. 무제한 exponent tower가 실제 필요해지면 `large-number.js`의 계산 인터페이스를 유지한 채 검증된 layered-number 방식으로 이전할 수 있다.
+## 외부 출처
+- https://github.com/Patashu/break_eternity.js
+- https://www.npmjs.com/package/break_eternity.js
+- MIT 라이선스 및 종속성 관련 배포 요건을 준수한다.
