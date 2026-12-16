@@ -2,14 +2,14 @@
 
 
 ## 2026-12-16: 추가 승인 기획·구현 상태
-- **사용자 확정:** GP(Growth Points), TL(Tree Level), LL(Leaf Level), GL(**Groot Level**).
-- **GL 목표 1~19:** GP만 소비; **GL19→20부터:** GP + 풀 에너지, **목표 GL20은 풀 에너지 10**. GL21 이상 정확 비용 미정.
+- **사용자 확정:** GP(Growth Points), TL(Tree Level), LL(Leaf Level), RL(**Root Level**).
+- **RL 목표 1~19:** GP만 소비; **GL19→20부터:** GP + 풀 에너지, **목표 GL20은 풀 에너지 10**. GL21 이상 정확 비용 미정.
 - **포켓몬 유입:** 기본 60초, 영향력 증가 시 지수 감소, **10km에서 1초**; 종별 무제한 개체 수, 가중치 **1/2/5/5+floor(sqrt(n−2))**, 조건 충족 종만 추첨.
 - **타이머:** 후보 0종이면 시계 정지, 영향력 변경시 경과 초 보존·총 간격 갱신. 정상 회차 등장 조건 상실은 설계하지 않음.
 - **면적 수용량 폐기:** 기존 미리보기의 면적 기반 임시 용량은 실제 유입 제한에 쓰지 않음. 환생하면 회차 포켓몬 초기화.
 - **표기 제안:** IR(영향력 반지름), TE(타입 에너지)는 아직 미승인.
-- **이번 반영 범위:** 문서/규칙 업데이트만. GL 구매·포켓몬 유입 로직과 UI는 **아직 미구현**. 나무 Lv10 약 300초 검증은 GL 구매를 포함하지 않음.
-- **정식 계약:** [game-design.md](game-design.md), [pokemon-arrival.md](pokemon-arrival.md), [groot-level-costs.md](groot-level-costs.md).
+- **이번 반영 범위:** 문서/규칙 업데이트만. RL 구매·포켓몬 유입 로직과 UI는 **아직 미구현**. 나무 Lv10 약 300초 검증은 RL 구매를 포함하지 않음.
+- **정식 계약:** [game-design.md](game-design.md), [pokemon-arrival.md](pokemon-arrival.md), [root-level-costs.md](root-level-costs.md).
 
 ## 기술 구현 (기존 상태 유지)
 - `break_eternity.js@2.1.3` 기반 `LargeNumber` 어댑터, 계층형 숫자 및 저장 포맷.
