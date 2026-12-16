@@ -24,6 +24,7 @@ Node.js 22 이상:
 ```sh
 npm install
 npm test
+npm run simulate
 npm run build
 python -m http.server 8000 -d dist
 ```
@@ -39,3 +40,6 @@ python -m http.server 8000 -d dist
 
 ## 개발 초안 착수
 기술적 착수는 가능하며 정식 밸런스 수치는 미확정입니다. [개발 착수 판단](development-guide/development-readiness.md) · [타입 에너지 규칙](development-guide/energy-production.md).
+
+## 실험용 첫 수치 구현 (v0.1)
+[첫 밸런스 표·계산 공식·정책 비교](development-guide/first-balance-v0.1.md). `web-game/src/balance-config.js`에서 한 번에 조정 가능. 나무/잎 강화는 웹게임에 반영, 뿌리·영향력·타입 에너지·지역은 수치 모델과 일부 미리보기만 구현. 수치는 **테스트용**, 완성된 밸런스가 아닙니다.
