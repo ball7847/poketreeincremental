@@ -1,4 +1,5 @@
 name: Deploy PokeTree to GitHub Pages
+# Use a fresh run for Pages artifacts; rerunning can duplicate github-pages artifacts.
 
 on:
   push:
