@@ -59,3 +59,10 @@ test("species arrival and energy accrue, save v3 survives and v1/v2 migrate",()=
  }
  assert.throws(()=>deserialize(JSON.stringify({...JSON.parse(serialize(t)),pokemon:{bulbasaur:-1}})));
 });
+
+test("chain unlocks another species during the same arrival batch",()=>{
+ const roster=[{id:"first",requires:{}},{id:"second",requires:{pokemon:{first:1}}}];
+ const result=advanceArrival(freshState(),120,Math.sqrt(0.12),roster,()=>0.99);
+ assert.equal(result.pokemon.first,1);
+ assert.equal(result.pokemon.second,1);
+});

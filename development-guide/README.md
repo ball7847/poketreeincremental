@@ -1,6 +1,7 @@
 # PokeTree 개발가이드
 
 ## 문서 구조
+- [implementation-v0.3.md](implementation-v0.3.md) — 현재 실제 구현/실험 수치/미구현 명세
 - [game-design.md](game-design.md) — 사용자 확정 게임 규칙, 미확정 항목, 폐기된 구 기획 (v0.6)
 - [pokemon-arrival.md](pokemon-arrival.md) — **확정** 포켓몬 유입 60초→10km에서 1초, 무제한 개체 수, 가중치·유입 타이머 계약
 - [root-level-costs.md](root-level-costs.md) — **확정** Root Level(RL) GP/풀 에너지 결합 구매 경계
