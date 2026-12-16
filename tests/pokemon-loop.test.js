@@ -20,10 +20,11 @@ test("TL8 and TL8 + LL10 species unlock separately",()=>{
 });
 test("TL10/radius 0.5 Mankey and TL10/LL13 Spearow",()=>{
  const noRadius=stateWith({levels:{tree:10,leaves:12}});
- assert.ok(!eligible(noRadius).includes("mankey"));
+ assert.ok(!eligibleSpecies(SPECIES,noRadius,0.49).some(s=>s.id==="mankey"));
  assert.ok(!eligible(noRadius).includes("spearow"));
- const withRadius=stateWith({levels:{tree:10,root:20}});
- assert.ok(eligible(withRadius).includes("mankey"));
+ assert.ok(eligibleSpecies(SPECIES,noRadius,0.5).some(s=>s.id==="mankey"));
+ // With the v0.4 influence formula, TL10 already gives ~0.510km at RL0.
+ assert.ok(eligible(noRadius).includes("mankey"));
  const withLeaves=stateWith({levels:{tree:10,leaves:13}});
  assert.ok(eligible(withLeaves).includes("spearow"));
 });
@@ -64,9 +65,9 @@ test("no available species freezes clock; first unlocked species starts fresh",(
  state=advanceArrival(state,1000,influence(state),SPECIES,()=>0);
  assert.equal(state.arrivalElapsed,0);
  state={...state,levels:{...state.levels,tree:8}};
- state=advanceArrival(state,30,influence(state),SPECIES,()=>0);
+ state=advanceArrival(state,50,influence(state),SPECIES,()=>0);
  assert.equal(state.pokemon.rattata,undefined);
- assert.equal(state.arrivalElapsed,30);
+ assert.equal(state.arrivalElapsed,50);
  const faster={...state,levels:{...state.levels,root:20}};
  state=advanceArrival(faster,0,influence(faster),SPECIES,()=>0);
  assert.ok(state.pokemon.rattata>=1);

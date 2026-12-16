@@ -1,6 +1,7 @@
 # PokeTree 개발가이드
 
 ## 문서 구조
+- [pokemon-unlocks-14.md](pokemon-unlocks-14.md) — **확정 14종 등장 조건**, 누적 GP/복합 조건/체인 해금 및 테스트
 - [implementation-v0.4.md](implementation-v0.4.md) — LL 합연산·IR 1km·전체 전환형 탭·실험 가격 재보정
 - [implementation-v0.3.md](implementation-v0.3.md) — 현재 실제 구현/실험 수치/미구현 명세
 - [game-design.md](game-design.md) — 사용자 확정 게임 규칙, 미확정 항목, 폐기된 구 기획 (v0.6)
@@ -9,7 +10,7 @@
 - [pokemon-conditions.md](pokemon-conditions.md) — 포켓몬별 다양한 등장 조건의 선언형 데이터 설계 **제안**
 - [energy-production.md](energy-production.md) — 타입 에너지 개체당 생산, 복합타입, 곱연산 확정 명세
 - [development-readiness.md](development-readiness.md) — 플레이 가능한 개발 초안 착수 가능 여부
-- [first-balance-v0.2.md](first-balance-v0.2.md) — 5분 목표로 조정한 실험용 밸런스 v0.2 및 모바일 화면 개선
+- [first-balance-v0.2.md](first-balance-v0.2.md) — **역사적 기록 (현재는 폐기된 TL10 시간 목표)**
 - [first-balance-v0.1.md](first-balance-v0.1.md) — 이전 실험 수치, 비교 기준 보존
 - [architecture.md](architecture.md) — 실제 웹게임 기술 구조·수치 처리·저장 설계
 - [handoff.md](handoff.md) — 현재 구현/미구현 현황 및 다음 작업
