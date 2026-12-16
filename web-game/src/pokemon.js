@@ -41,8 +41,7 @@ export function drawSpecies(species,counts,randomValue) {
 }
 export function advanceArrival(state,seconds,radius,species=SPECIES,rng=Math.random) {
   if(!Number.isFinite(seconds)||seconds<0)throw new RangeError("Invalid elapsed time");
-  const candidates=eligibleSpecies(species,state,radius);
-  if(!candidates.length)return {...state};
+  if(!eligibleSpecies(species,state,radius).length)return {...state};
   const period=arrivalIntervalSeconds(radius);
   // Each draw updates its species weight before the next draw.
   let elapsed=state.arrivalElapsed+seconds;
@@ -53,6 +52,8 @@ export function advanceArrival(state,seconds,radius,species=SPECIES,rng=Math.ran
   while(elapsed+1e-10>=period){
     if(events++>=100000)throw new RangeError("Arrival simulation budget exceeded");
     elapsed-=period;
+    const candidates=eligibleSpecies(species,{...state,pokemon:nextCounts},radius);
+    if(!candidates.length)break;
     const id=drawSpecies(candidates,nextCounts,rng());
     const n=nextCounts[id]||0;
     if(!Number.isSafeInteger(n+1))throw new RangeError("Pokemon count exceeds safe precision");
