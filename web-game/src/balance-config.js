@@ -14,10 +14,11 @@ export const BALANCE = Object.freeze({
     additiveBonusPerLevel:"0.35"
   }),
   root:Object.freeze({
-    // Type choice not yet approved. Numeric formula only: not purchasable in UI.
-    costEnergyType:"grass",
+    // GP root price is experimental; Ground energy is required from target RL20.
     baseCost:"12",geometric:"1.42",quadratic:"1.01"
   }),
+  // Energy types and level 20 gates are approved; numeric energy costs are provisional.
+  energyGate:Object.freeze({startTargetLevel:20,baseCost:"10",geometric:"1.5",types:Object.freeze({tree:"normal",leaves:"grass",root:"ground"})}),
   influence:Object.freeze({
     basePower:0.12,treePower:0.014,rootPower:0.025,synergy:0.00025,
     populationDensityPerKm2:0.9

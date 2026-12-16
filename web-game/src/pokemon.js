@@ -5,8 +5,8 @@ export const TYPE_IDS=Object.freeze(["normal","fire","water","electric","grass",
 export const SPECIES=Object.freeze([
  {id:"rattata",name:"꼬렛",types:["normal"],requires:{tree:8}},
  {id:"pidgey",name:"구구",types:["normal","flying"],requires:{tree:8,leaves:10}},
- {id:"mankey",name:"망키",types:["fighting"],requires:{tree:10,radius:0.5}},
- {id:"spearow",name:"깨비참",types:["normal","flying"],requires:{tree:10,leaves:13}},
+ {id:"mankey",name:"망키",types:["fighting"],requires:{radius:1}},
+ {id:"spearow",name:"깨비참",types:["normal","flying"],requires:{pokemonAny:{weedle:1,caterpie:1}}},
  {id:"weedle",name:"뿔충이",types:["bug","poison"],requires:{lifetimeGP:"2000"}},
  {id:"caterpie",name:"캐터피",types:["bug"],requires:{lifetimeGP:"2000"}},
  {id:"kakuna",name:"딱충이",types:["bug","poison"],requires:{pokemon:{weedle:5}}},
@@ -15,8 +15,8 @@ export const SPECIES=Object.freeze([
  {id:"bulbasaur",name:"이상해씨",types:["grass","poison"],requires:{tree:16}},
  {id:"charmander",name:"파이리",types:["fire"],requires:{tree:16}},
  {id:"squirtle",name:"꼬부기",types:["water"],requires:{tree:16}},
- {id:"pikachu",name:"피카츄",types:["electric"],requires:{tree:16}},
- {id:"eevee",name:"이브이",types:["normal"],requires:{tree:16}}
+ {id:"pikachu",name:"피카츄",types:["electric"],requires:{pokemon:{bulbasaur:1,charmander:1,squirtle:1}}},
+ {id:"eevee",name:"이브이",types:["normal"],requires:{pokemon:{bulbasaur:1,charmander:1,squirtle:1}}}
 ]);
 export const POKEMON_ROSTER_EXPERIMENTAL=false;
 export function weightForCount(count) {
@@ -35,7 +35,8 @@ export function eligibleSpecies(species,state,radius) {
    (q.radius===undefined||radius>=q.radius)&&
    (q.lifetimeGP===undefined||state.lifetime.compare(q.lifetimeGP)>=0)&&
    (q.region===undefined||(state.regions||[]).includes(q.region))&&
-   (q.pokemon===undefined||Object.entries(q.pokemon).every(([id,n])=>(state.pokemon[id]||0)>=n));
+   (q.pokemon===undefined||Object.entries(q.pokemon).every(([id,n])=>(state.pokemon[id]||0)>=n))&&
+   (q.pokemonAny===undefined||Object.entries(q.pokemonAny).some(([id,n])=>(state.pokemon[id]||0)>=n));
  });
 }
 export function describeRequirements(species){
@@ -47,8 +48,9 @@ export function describeRequirements(species){
  if(q.radius!==undefined)terms.push("영향력 "+q.radius+"km");
  if(q.lifetimeGP!==undefined)terms.push("누적 GP "+q.lifetimeGP);
  if(q.pokemon!==undefined)for(const [id,n] of Object.entries(q.pokemon))terms.push((SPECIES.find(s=>s.id===id)?.name||id)+" "+n+"마리");
+ if(q.pokemonAny!==undefined)terms.push("("+Object.entries(q.pokemonAny).map(([id,n])=>(SPECIES.find(s=>s.id===id)?.name||id)+" "+n+"마리 이상").join(" 또는 ")+")");
  if(q.region!==undefined)terms.push("지역 "+q.region);
- return terms.length?terms.join(" · ")+" 이상":"조건 없음";
+ return terms.length?terms.join(" 그리고 ")+" 이상":"조건 없음";
 }
 export function arrivalIntervalSeconds(radius,startingRadius=Math.sqrt(0.12)) {
  if(!Number.isFinite(radius)||radius<0||!Number.isFinite(startingRadius)||startingRadius>=10)throw new RangeError("Invalid influence radius");

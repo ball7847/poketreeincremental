@@ -1,4 +1,4 @@
-import {freshState,UPGRADE_DEFS,cost,rootCosts,production,tick,buy,serialize,deserialize,influence,typeRates} from "./game.js";
+import {freshState,UPGRADE_DEFS,cost,upgradeCosts,production,tick,buy,serialize,deserialize,influence,typeRates} from "./game.js";
 import {influenceAreaKm2,milestonesReached} from "./balance-model.js";
 import {SPECIES,TYPE_IDS,eligibleSpecies,arrivalIntervalSeconds,weightForCount,describeRequirements} from "./pokemon.js";
 import {BALANCE} from "./balance-config.js";
@@ -78,11 +78,11 @@ function render(){
  for(const {type,value} of energyRows)value.textContent=state.energy[type].format()+" (+"+(rates[type]||{format:()=> "0"}).format()+"/초)";
  for(const ctl of controls){
   const lvl=state.levels[ctl.def.id],price=cost(ctl.def,lvl);ctl.level.textContent="Lv. "+lvl.toLocaleString("ko-KR");
-  if(ctl.def.id==="root"){
-   const costs=lvl>=BALANCE.maxUpgradeLevel?null:rootCosts(lvl);
-   ctl.priceValue.textContent=costs?(costs.growth.format()+" GP"+(costs.grass.compare(0)>0?" + "+costs.grass.format()+" 풀 에너지":"")):"RL21 이후 비용 미확정";
-   ctl.button.disabled=!costs||state.growth.compare(costs.growth)<0||state.energy.grass.compare(costs.grass)<0;
-  }else{ctl.priceValue.textContent=price.format()+" GP";ctl.button.disabled=state.growth.compare(price)<0||lvl>=BALANCE.maxUpgradeLevel;}
+  if(lvl>=BALANCE.maxUpgradeLevel){ctl.priceValue.textContent="최대 레벨";ctl.button.disabled=true;continue;}
+  const fee=upgradeCosts(ctl.def.id,lvl);
+  const names={normal:"노말",grass:"풀",ground:"땅"};
+  ctl.priceValue.textContent=fee.growth.format()+" GP"+(fee.energy.compare(0)>0?" + "+fee.energy.format()+" "+names[fee.energyType]+" 에너지":"");
+  ctl.button.disabled=state.growth.compare(fee.growth)<0||state.energy[fee.energyType].compare(fee.energy)<0;
  }
 }
 el("save").addEventListener("click",()=>save());
