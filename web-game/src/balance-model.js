@@ -1,0 +1,70 @@
+import {LargeNumber as D} from "./large-number.js";
+import {BALANCE} from "./balance-config.js";
+
+function integerLevel(value) {
+  if (!Number.isSafeInteger(value)||value<0||value>BALANCE.maxUpgradeLevel) throw new RangeError("Invalid upgrade level");
+  return value;
+}
+function scaledPrice(params,level) {
+  const n=integerLevel(level);
+  return D.from(params.baseCost)
+    .mul(D.from(params.geometric).powInt(n))
+    .mul(D.from(params.quadratic).powInt(n*n));
+}
+export const treeCost = level => scaledPrice(BALANCE.tree,level);
+export const leafCost = level => scaledPrice(BALANCE.leaves,level);
+export const rootCost = level => scaledPrice(BALANCE.root,level);
+
+export function growthPerSecond(treeLevel,leafLevel,otherMultipliers=[]) {
+  integerLevel(treeLevel);integerLevel(leafLevel);
+  if (!Array.isArray(otherMultipliers)) throw new TypeError("Expected multipliers array");
+  let result=D.from(BALANCE.baseGrowthPerSecond)
+    .mul(D.from(treeLevel+1).raw.pow(BALANCE.tree.productionPower));
+  result=result.mul(D.from(BALANCE.leaves.productionMultiplier).powInt(leafLevel));
+  for(const multiplier of otherMultipliers) result=result.mul(D.from(multiplier));
+  return result;
+}
+export function influenceRadiusKm(treeLevel,rootLevel,otherPower=0) {
+  integerLevel(treeLevel);integerLevel(rootLevel);
+  if(!Number.isFinite(otherPower)||otherPower<0) throw new RangeError("Invalid influence bonus");
+  const p=BALANCE.influence;
+  const power=p.basePower + treeLevel*p.treePower + rootLevel*p.rootPower +
+    treeLevel*rootLevel*p.synergy + otherPower;
+  if(!Number.isFinite(power)) throw new RangeError("Influence overflow");
+  return Math.sqrt(power);
+}
+export function influenceAreaKm2(radiusKm) {
+  if(!Number.isFinite(radiusKm)||radiusKm<0) throw new RangeError("Invalid radius");
+  return Math.PI*radiusKm*radiusKm;
+}
+export function provisionalPokemonCapacity(radiusKm) {
+  // Experimental area-derived capacity, NOT automatic Pokemon settlement.
+  const count=Math.floor(influenceAreaKm2(radiusKm)*BALANCE.influence.populationDensityPerKm2);
+  if(!Number.isSafeInteger(count)) throw new RangeError("Population capacity exceeds safe integer; model upgrade required");
+  return count;
+}
+export function milestonesReached(radiusKm) {
+  if(!Number.isFinite(radiusKm)||radiusKm<0) throw new RangeError("Invalid radius");
+  return BALANCE.regionMilestonesKm.filter(km=>radiusKm>=km);
+}
+export function typeEnergyPerSecond(pokemonCounts,speciesTypes,typeBuffs={}) {
+  // Pokemon count is an integer or magnitude string. Species/type definitions
+  // will be moved into data files in the separate content implementation phase.
+  const result={};
+  for (const [speciesId,quantity] of Object.entries(pokemonCounts)) {
+    const types=speciesTypes[speciesId];
+    if(!Array.isArray(types)||types.length<1||types.length>2||new Set(types).size!==types.length)
+      throw new RangeError("Invalid species types for "+speciesId);
+    const count=D.from(quantity);
+    for (const type of types) {
+      if (typeof type!=="string" || !/^[a-z]+$/.test(type)) throw new RangeError("Invalid type");
+      result[type]=(result[type]??D.from(0)).add(count);
+    }
+  }
+  for (const [type,multipliers] of Object.entries(typeBuffs)) {
+    if(!Array.isArray(multipliers)) throw new TypeError("Type buffs must be arrays");
+    if(!(type in result)) result[type]=D.from(0);
+    for(const multiplier of multipliers) result[type]=result[type].mul(D.from(multiplier));
+  }
+  return result;
+}
