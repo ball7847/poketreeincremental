@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {LargeNumber as D} from "../web-game/src/large-number.js";
 import {weightForCount,arrivalIntervalSeconds,drawSpecies,eligibleSpecies,advanceArrival,SPECIES,describeRequirements} from "../web-game/src/pokemon.js";
-import {freshState,rootCosts,tick,buy,serialize,deserialize,influence} from "../web-game/src/game.js";
+import {freshState,upgradeCosts,tick,buy,serialize,deserialize,influence} from "../web-game/src/game.js";
 const eligible=state=>eligibleSpecies(SPECIES,state,influence(state)).map(s=>s.id);
 const stateWith=(patch={})=>({...freshState(),...patch,levels:{...freshState().levels,...patch.levels}});
 test("approved roster has exactly 14 unique species; no Pokemon at start",()=>{
@@ -18,15 +18,17 @@ test("TL8 and TL8 + LL10 species unlock separately",()=>{
  assert.deepEqual(eligible(stateWith({levels:{tree:8}})),["rattata"]);
  assert.deepEqual(eligible(stateWith({levels:{tree:8,leaves:10}})),["rattata","pidgey"]);
 });
-test("TL10/radius 0.5 Mankey and TL10/LL13 Spearow",()=>{
- const noRadius=stateWith({levels:{tree:10,leaves:12}});
- assert.ok(!eligibleSpecies(SPECIES,noRadius,0.49).some(s=>s.id==="mankey"));
- assert.ok(!eligible(noRadius).includes("spearow"));
- assert.ok(eligibleSpecies(SPECIES,noRadius,0.5).some(s=>s.id==="mankey"));
- // With the v0.4 influence formula, TL10 already gives ~0.510km at RL0.
- assert.ok(eligible(noRadius).includes("mankey"));
- const withLeaves=stateWith({levels:{tree:10,leaves:13}});
- assert.ok(eligible(withLeaves).includes("spearow"));
+test("Mankey requires only 1km IR, independent of TL",()=>{
+ const s=stateWith({levels:{tree:0}});
+ assert.ok(!eligibleSpecies(SPECIES,s,0.9999).some(x=>x.id==="mankey"));
+ assert.ok(eligibleSpecies(SPECIES,s,1).some(x=>x.id==="mankey"));
+ assert.ok(eligibleSpecies(SPECIES,s,1.1).some(x=>x.id==="mankey"));
+});
+test("Spearow unlocks with one Weedle OR one Caterpie",()=>{
+ const s=stateWith({pokemon:{weedle:1}});
+ assert.ok(eligible(s).includes("spearow"));
+ assert.ok(eligible(stateWith({pokemon:{caterpie:1}})).includes("spearow"));
+ assert.ok(!eligible(freshState()).includes("spearow"));
 });
 test("lifetime GP unlocks both insects without spending sensitivity",()=>{
  const low=stateWith({growth:D.from(0),lifetime:D.from("1999.999")});
@@ -44,14 +46,16 @@ test("five Weedle unlock Kakuna; five Caterpie unlock Metapod",()=>{
  const upgraded=stateWith({pokemon:{weedle:5,caterpie:5},lifetime:D.from(2000)});
  assert.ok(eligible(upgraded).includes("metapod"));
 });
-test("RL10 unlocks Geodude; TL16 unlocks five starter-group species",()=>{
- const roots=stateWith({levels:{root:10}});
- assert.ok(eligible(roots).includes("geodude"));
+test("RL10 unlocks Geodude; TL16 unlocks three starters, Pikachu/Eevee need all three",()=>{
+ assert.ok(eligible(stateWith({levels:{root:10}})).includes("geodude"));
  const tree=stateWith({levels:{tree:16}});
- const ids=eligible(tree);
- for(const id of ["bulbasaur","charmander","squirtle","pikachu","eevee"])assert.ok(ids.includes(id));
- const before=stateWith({levels:{tree:15}});
- for(const id of ["bulbasaur","charmander","squirtle","pikachu","eevee"])assert.ok(!eligible(before).includes(id));
+ for(const id of ["bulbasaur","charmander","squirtle"])assert.ok(eligible(tree).includes(id));
+ for(const id of ["pikachu","eevee"])assert.ok(!eligible(tree).includes(id));
+ const almost=stateWith({pokemon:{bulbasaur:1,charmander:1}});
+ assert.ok(!eligible(almost).includes("eevee"));
+ const ready=stateWith({pokemon:{bulbasaur:1,charmander:1,squirtle:1}});
+ assert.ok(eligible(ready).includes("pikachu"));
+ assert.ok(eligible(ready).includes("eevee"));
 });
 test("weights, 60s initial and 1s at 10km remain unchanged",()=>{
  for(const [n,w] of [[0,1],[1,2],[2,5],[3,6],[6,7],[18,9],[102,15]])assert.equal(weightForCount(n),w);
@@ -72,18 +76,30 @@ test("no available species freezes clock; first unlocked species starts fresh",(
  state=advanceArrival(faster,0,influence(faster),SPECIES,()=>0);
  assert.ok(state.pokemon.rattata>=1);
 });
-test("chain unlock requires five of a real species, not evolution",()=>{
+test("chain unlock adds Kakuna after fifth Weedle, with Spearow already eligible",()=>{
  const s=stateWith({lifetime:D.from(2000),pokemon:{weedle:4,caterpie:0}});
- const next=advanceArrival(s,60,influence(s),SPECIES,()=>0);
+ const first=eligibleSpecies(SPECIES,s,influence(s));
+ assert.ok(first.some(x=>x.id==="spearow"));
+ const next=advanceArrival(s,60,influence(s),SPECIES,()=>0.3);
  assert.equal(next.pokemon.weedle,5);
  assert.ok(eligible(next).includes("kakuna"));
  assert.equal(next.pokemon.kakuna,undefined);
 });
-test("RL20 requires GP + grass10; old save data remains readable",()=>{
- assert.equal(rootCosts(19).grass.compare(10),0);
- assert.equal(rootCosts(20),null);
- const rich={...freshState(),growth:D.from("1e1000"),lifetime:D.from("1e1000"),levels:{tree:0,leaves:0,root:19},energy:{...freshState().energy,grass:D.from(10)}};
- assert.equal(buy(rich,"root").state.levels.root,20);
+test("TL/LL/RL first target 20 costs both GP and correct type energy; values provisional",()=>{
+ for(const [id,type] of [["tree","normal"],["leaves","grass"],["root","ground"]]){
+  const fee19=upgradeCosts(id,18),fee20=upgradeCosts(id,19),fee21=upgradeCosts(id,20);
+  assert.equal(fee19.energy.compare(0),0);
+  assert.equal(fee20.energyType,type);
+  assert.ok(fee20.energy.compare(0)>0);
+  assert.ok(fee21.energy.compare(fee20.energy)>0);
+  const state=stateWith({growth:D.from("1e1000"),lifetime:D.from("1e1000"),levels:{[id]:19}});
+  assert.equal(buy(state,id).bought,false);
+  const ready={...state,energy:{...state.energy,[type]:fee20.energy}};
+  const result=buy(ready,id);
+  assert.equal(result.bought,true);
+  assert.equal(result.state.levels[id],20);
+  assert.equal(result.state.energy[type].compare(0),0);
+ }
  const restored=deserialize(serialize(stateWith({pokemon:{bulbasaur:3,pidgey:2}})));
  assert.equal(restored.pokemon.bulbasaur,3);
  const old=deserialize(JSON.stringify({version:2,levels:{tree:2,leaves:1},growth:"20",lifetime:"20"}));
