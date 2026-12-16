@@ -1,12 +1,8 @@
 // PokeTree experimental economy v0.4 (2026-12-16).
-// NUMBERS REMAIN PROVISIONAL. Measured calibration target: tree Lv.10 at 300 s
-// under synthetic 0.25-second ROI-affordable purchase-check policy.
+// NUMBERS REMAIN PROVISIONAL. No TL10 time target is tracked.
 export const BALANCE = Object.freeze({
   id:"poketree-experimental-0.4",
-  goal:Object.freeze({
-    treeLevel:10, targetGameSeconds:300,toleranceGameSeconds:5,
-    policy:"roi-affordable",purchaseCheckIntervalSeconds:0.25
-  }),
+  simulation:Object.freeze({purchaseCheckIntervalSeconds:0.25}),
   baseGrowthPerSecond:"1",
   maxUpgradeLevel:100000,
   tree:Object.freeze({

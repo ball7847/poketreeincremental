@@ -1,6 +1,6 @@
 import {freshState,UPGRADE_DEFS,cost,rootCosts,production,tick,buy,serialize,deserialize,influence,typeRates} from "./game.js";
 import {influenceAreaKm2,milestonesReached} from "./balance-model.js";
-import {SPECIES,TYPE_IDS,eligibleSpecies,arrivalIntervalSeconds,weightForCount} from "./pokemon.js";
+import {SPECIES,TYPE_IDS,eligibleSpecies,arrivalIntervalSeconds,weightForCount,describeRequirements} from "./pokemon.js";
 import {BALANCE} from "./balance-config.js";
 const STORAGE_KEY="poketree.incremental.demo.v1";
 const el=id=>document.getElementById(id);
@@ -74,7 +74,7 @@ function render(){
  el("pokemon-next").disabled=(pokemonPage+1)*POKEMON_PAGE_SIZE>=pokemonRows.length;
  el("energy-prev").disabled=energyPage===0;
  el("energy-next").disabled=(energyPage+1)*ENERGY_PAGE_SIZE>=energyRows.length;
- for(const {s,title,value} of pokemonRows){const count=state.pokemon[s.id]||0;const available=candidates.includes(s);title.textContent=s.name+" · "+s.types.join("/");value.textContent=count.toLocaleString("ko-KR")+"마리"+(available?" · "+(100*weightForCount(count)/total).toFixed(1)+"%":" · 잠금");}
+ for(const {s,title,value} of pokemonRows){const count=state.pokemon[s.id]||0;const available=candidates.includes(s);title.textContent=s.name+" · "+s.types.join("/")+(available?"":" · "+describeRequirements(s));value.textContent=count.toLocaleString("ko-KR")+"마리"+(available?" · "+(100*weightForCount(count)/total).toFixed(1)+"%":" · 잠금");}
  for(const {type,value} of energyRows)value.textContent=state.energy[type].format()+" (+"+(rates[type]||{format:()=> "0"}).format()+"/초)";
  for(const ctl of controls){
   const lvl=state.levels[ctl.def.id],price=cost(ctl.def,lvl);ctl.level.textContent="Lv. "+lvl.toLocaleString("ko-KR");
