@@ -21,7 +21,7 @@ test("longer tree-only policy documented, not conflated with goal",()=>{
 test("balanced economy still monotone and rewards both investments",()=>{
   assert.equal(BALANCE.id,"poketree-experimental-0.4");
   assert.equal(treeCost(0).compare(10),0);
-  assert.equal(leafCost(0).compare(75),0);
+  assert.equal(leafCost(0).compare(80),0);
   assert.equal(growthPerSecond(0,0).compare(1),0);
   for(let n=1;n<40;n++){
     assert.ok(treeCost(n).compare(treeCost(n-1))>0);
