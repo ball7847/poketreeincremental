@@ -4,7 +4,6 @@ import Decimal from "break_eternity.js";
 // break_eternity.js is a layered-magnitude library, NOT exact arbitrary precision.
 const VALID_DECIMAL = /^(?:(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|e{1,}\d+(?:\.\d+)?)$/i;
 const VALID_LAYERED = /^\(e\^\d+\)[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/i;
-const NATIVE_NUMBER_LIMIT = Number.MAX_SAFE_INTEGER;
 function checkedDecimal(decimal) {
   if (!decimal || !Number.isFinite(decimal.sign) ||
       !Number.isFinite(decimal.layer) || !Number.isFinite(decimal.mag) ||
@@ -22,6 +21,11 @@ function construct(value) {
   }
   if (typeof value !== "string" || value.length > 256 || !(VALID_DECIMAL.test(value) || VALID_LAYERED.test(value))) {
     throw new RangeError("Invalid decimal representation");
+  }
+  // A single scientific exponent beyond JS-safe precision is not a trustworthy save value.
+  const singleExponent = /^(?:\\d+(?:\\.\\d*)?|\\.\\d+)e([+-]?\\d+)$/i.exec(value);
+  if (singleExponent && !Number.isSafeInteger(Number(singleExponent[1]))) {
+    throw new RangeError("Exponent exceeds safe input precision");
   }
   return checkedDecimal(new Decimal(value));
 }
