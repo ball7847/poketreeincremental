@@ -4,7 +4,7 @@ import {treeCost,leafCost,rootCost,growthPerSecond,influenceRadiusKm,typeEnergyP
 import {SPECIES,TYPE_IDS,advanceArrival} from "./pokemon.js";
 export const UPGRADE_DEFS=Object.freeze([
  {id:"tree",name:"나무레벨 (TL)",description:"GP 생산량 증가 · 영향력 확장",resource:"growth"},
- {id:"leaves",name:"잎레벨 (LL)",description:"GP 생산량 ×1.35/단계",resource:"growth"},
+ {id:"leaves",name:"잎레벨 (LL)",description:"잎 보너스 단계당 +35%p 합연산",resource:"growth"},
  {id:"root",name:"뿌리레벨 (RL)",description:"GP로 영향력 확장 · RL20부터 풀 에너지 추가",resource:"growth"}
 ]);
 export const SAVE_VERSION=3;

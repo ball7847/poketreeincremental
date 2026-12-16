@@ -4,112 +4,73 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#101f19">
-  <meta name="description" content="작은 나무에서 세계수로 성장하는 방치형 증분 게임 PokeTree">
+  <meta name="description" content="나무가 세계수로 성장하는 방치형 증분 게임 PokeTree">
   <title>PokeTree — 세계수의 영역</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./src/main.js"></script>
 </head>
 <body>
-  <main class="app" id="top">
+  <main class="app" id="app">
     <header class="site-header">
-      <div class="identity">
-        <span class="logo" aria-hidden="true">🌳</span>
-        <div class="identity-text">
-          <p class="eyebrow">POKETREE <span class="tiny-dot">●</span> MECHANICS v0.3</p>
-          <h1>세계수의 영역</h1>
-        </div>
+      <div class="identity"><span class="logo" aria-hidden="true">🌳</span>
+        <div class="identity-text"><p class="eyebrow">POKETREE · 실험 v0.4</p><h1>세계수의 영역</h1></div>
       </div>
-      <span class="preview-pill" title="정식 밸런스가 아닌 개발 중 테스트 수치">테스트 버전</span>
+      <span class="preview-pill">테스트 버전</span>
     </header>
-
-    <section class="hero card" id="growth-panel" aria-labelledby="growth-title">
-      <div class="hero-top">
-        <div>
-          <p class="section-kicker">MAIN RESOURCE</p>
-          <h2 id="growth-title">성장력</h2>
-        </div>
-        <span class="resource-icon" aria-hidden="true">✦</span>
+    <section id="tab-tree" class="tab-panel active" aria-label="나무 화면">
+      <div class="hero card">
+        <div class="hero-top"><div><p class="section-kicker">GROWTH POINTS · GP</p><h2>성장력</h2></div><span aria-hidden="true">✦</span></div>
+        <div class="big-number" id="growth">0</div>
+        <p class="rate" id="rate">+1 GP/초</p>
+        <div class="hero-foot"><span>누적 GP</span><strong id="lifetime">0</strong></div>
       </div>
-      <div class="big-number" id="growth" aria-live="off">0</div>
-      <p class="rate"><span class="rate-dot" aria-hidden="true"></span><strong id="rate">+1 /초</strong></p>
-      <div class="hero-foot">
-        <span>누적 생산</span>
-        <strong id="lifetime">0</strong>
+      <div class="quick-stats">
+        <div class="card stat"><span>🌲 TL</span><strong id="tree-level">TL 0</strong></div>
+        <div class="card stat"><span>🍃 LL</span><strong id="leaf-level">LL 0</strong></div>
+        <div class="card stat"><span>🌱 RL</span><strong id="root-level">RL 0</strong></div>
+        <div class="card stat"><span>◎ 영향력</span><strong id="influence">0 km</strong></div>
       </div>
-    </section>
-
-    <section class="overview" aria-label="현재 성장 정보">
-      <div class="stat card">
-        <span class="stat-label">🌲 나무레벨 (TL)</span>
-        <strong id="tree-level" class="stat-value">Lv. 0</strong>
-        <span class="stat-note">핵심 성장 단계</span>
-      </div>
-      <div class="stat card">
-        <span class="stat-label">🌿 잎레벨 (LL)</span>
-        <strong id="leaf-level" class="stat-value">Lv. 0</strong>
-        <span class="stat-note">성장력 획득 강화</span>
-      </div>
-    </section>
-
-    <section class="section" id="tree-panel" aria-labelledby="upgrades-title">
-      <div class="section-heading">
-        <div><p class="section-kicker">UPGRADES</p><h2 id="upgrades-title">나무 성장</h2></div>
-        <span class="subtle-pill">성장력 소비</span>
-      </div>
+      <div class="panel-title"><h2>성장 강화</h2><span>LL 보너스 합연산</span></div>
       <div id="upgrades" class="upgrades"></div>
-      <p class="helper">나무레벨 10 목표: 시뮬레이션 게임 시간 약 5분 (자동 구매 없음)</p>
     </section>
-
-    <section class="section" id="influence-panel" aria-labelledby="influence-title">
-      <div class="section-heading">
-        <div><p class="section-kicker">INFLUENCE</p><h2 id="influence-title">영향력</h2></div>
-        <span class="subtle-pill">영향력 연동</span>
+    <section id="tab-pokemon" class="tab-panel" hidden aria-label="포켓몬 화면">
+      <div class="panel-title"><h2>🐾 포켓몬</h2><span>실험용 6종</span></div>
+      <div class="card compact-card">
+        <div class="metric"><span>총 포켓몬</span><strong id="population">0마리</strong></div>
+        <div class="metric"><span>다음 유입 / 전체 간격</span><strong id="arrival">60초</strong></div>
       </div>
-      <div class="card influence-card">
-        <div class="radius-overview">
-          <div class="orbit" aria-hidden="true"><div class="orbit-inner">🌱</div></div>
-          <div class="radius-text"><span class="stat-label">영향력 반지름</span><strong id="influence" class="radius-value">0 km</strong><span class="muted">나무를 중심으로 원형 확장</span></div>
-        </div>
-        <div class="fact"><span>영향 면적</span><strong id="area">0 km²</strong></div>
-        <div class="fact"><span>뿌리레벨</span><strong id="root-level">RL 0</strong></div><div class="fact"><span>현재 포켓몬 수</span><strong id="population">0마리</strong></div>
-        <div class="fact"><span>도달한 해금 거리</span><strong id="milestones">없음</strong></div>
-        <p class="disclaimer">포켓몬 6종과 각 등장 조건은 개발 검증용 임시 데이터입니다. 지역 추첨 및 RL21 이상 강화는 미구현입니다.</p>
+      <div class="panel-title"><h2>영향력 안의 포켓몬</h2><span id="pokemon-page-label"></span></div>
+      <div class="card list-card" id="pokemon-list"></div>
+      <div class="pager"><button id="pokemon-prev" class="page-button" type="button" aria-label="이전 포켓몬 목록">이전</button><span id="pokemon-pager">1 / 2</span><button id="pokemon-next" class="page-button" type="button" aria-label="다음 포켓몬 목록">다음</button></div>
+      <p class="note">종·등장 조건은 개발 검증용입니다. 확률은 현재 개체 수에 따라 바뀝니다.</p>
+    </section>
+    <section id="tab-energy" class="tab-panel" hidden aria-label="타입 에너지 화면">
+      <div class="panel-title"><h2>⚡ 타입 에너지</h2><span>18종</span></div>
+      <p class="note">포켓몬의 타입마다 기본 1/초 · 복합타입은 각 타입에 생산</p>
+      <div class="card list-card" id="energy-list"></div>
+      <div class="pager"><button id="energy-prev" class="page-button" type="button">이전</button><span id="energy-pager">1 / 3</span><button id="energy-next" class="page-button" type="button">다음</button></div>
+    </section>
+    <section id="tab-region" class="tab-panel" hidden aria-label="영향력과 설정 화면">
+      <div class="panel-title"><h2>◎ 영향력·지역</h2><span>지역 시스템 준비 중</span></div>
+      <div class="card compact-card">
+        <div class="metric"><span>영향력 반지름</span><strong id="region-radius">0 km</strong></div>
+        <div class="metric"><span>원형 영향 면적</span><strong id="area">0 km²</strong></div>
+        <div class="metric"><span>실험용 거리 목표</span><strong id="milestones">없음</strong></div>
       </div>
-    </section>
-
-    <section class="section" id="pokemon-panel" aria-labelledby="pokemon-title">
-      <div class="section-heading"><div><p class="section-kicker">POKEMON ARRIVAL</p><h2 id="pokemon-title">영향력 안의 포켓몬</h2></div><span class="subtle-pill">실험용 6종</span></div>
-      <div class="card influence-card">
-        <div class="fact"><span>다음 유입 / 전체 간격</span><strong id="arrival">60초</strong></div>
-        <div id="pokemon-list" aria-label="포켓몬 종별 개체 수 및 다음 추첨 확률"></div>
-        <p class="disclaimer">모든 포켓몬 등장 조건은 임시 테스트용입니다. 추첨 확률은 등장 가능한 종의 현재 가중치를 기준으로 표시합니다.</p>
-      </div>
-    </section>
-    <section class="section" id="energy-panel" aria-labelledby="energy-title">
-      <div class="section-heading"><div><p class="section-kicker">TYPE ENERGY</p><h2 id="energy-title">타입 에너지</h2></div></div>
-      <div class="card influence-card" id="energy-list" aria-label="18종 타입 에너지 보유 및 생산"></div>
-    </section>
-    <section class="section" id="system-panel" aria-labelledby="system-title">
-      <div class="section-heading"><div><p class="section-kicker">SYSTEM</p><h2 id="system-title">게임 데이터</h2></div></div>
-      <div class="card tools-card">
-        <div class="tools-row">
-          <div><strong>브라우저 저장</strong><p class="muted">자동 저장 · 오프라인 생산 미지원</p></div>
-          <button id="save" class="btn secondary" type="button">지금 저장</button>
-        </div>
-        <div class="tools-row">
-          <div><strong>테스트 초기화</strong><p class="muted">진행 데이터를 초기 상태로 되돌립니다.</p></div>
-          <button id="reset" class="btn danger" type="button">초기화</button>
-        </div>
-        <p id="status" class="status" role="status">준비됨</p>
+      <p class="note">TL20·RL20에서 약 1km가 되도록 조정했습니다. 지역 무작위 해금·전역 버프는 아직 미구현입니다.</p>
+      <div class="panel-title"><h2>⚙ 저장·설정</h2></div>
+      <div class="card compact-card settings">
+        <button id="save" class="btn secondary" type="button">지금 저장</button>
+        <button id="reset" class="btn danger" type="button">테스트 초기화</button>
+        <p class="status" id="status" role="status">준비됨</p>
       </div>
     </section>
-    <footer class="site-footer">PokeTree · 초기 개발 버전 · 수치는 변경될 수 있습니다.</footer>
+    <nav class="bottom-nav" aria-label="게임 주요 탭">
+      <button type="button" class="nav-tab active" data-tab="tree" aria-selected="true"><span aria-hidden="true">🌳</span>나무</button>
+      <button type="button" class="nav-tab" data-tab="pokemon" aria-selected="false"><span aria-hidden="true">🐾</span>포켓몬</button>
+      <button type="button" class="nav-tab" data-tab="energy" aria-selected="false"><span aria-hidden="true">⚡</span>에너지</button>
+      <button type="button" class="nav-tab" data-tab="region" aria-selected="false"><span aria-hidden="true">◎</span>영향력</button>
+    </nav>
   </main>
-  <nav class="bottom-nav" aria-label="게임 주요 영역">
-    <a href="#growth-panel"><span aria-hidden="true">✦</span><span>성장력</span></a>
-    <a href="#tree-panel"><span aria-hidden="true">🌳</span><span>나무</span></a>
-    <a href="#pokemon-panel"><span aria-hidden="true">🐾</span><span>포켓몬</span></a>
-    <a href="#system-panel"><span aria-hidden="true">⚙</span><span>설정</span></a>
-  </nav>
 </body>
 </html>
