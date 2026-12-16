@@ -15,7 +15,7 @@
       <div class="identity">
         <span class="logo" aria-hidden="true">🌳</span>
         <div class="identity-text">
-          <p class="eyebrow">POKETREE <span class="tiny-dot">●</span> BALANCE v0.2</p>
+          <p class="eyebrow">POKETREE <span class="tiny-dot">●</span> MECHANICS v0.3</p>
           <h1>세계수의 영역</h1>
         </div>
       </div>
@@ -40,12 +40,12 @@
 
     <section class="overview" aria-label="현재 성장 정보">
       <div class="stat card">
-        <span class="stat-label">🌲 나무레벨</span>
+        <span class="stat-label">🌲 나무레벨 (TL)</span>
         <strong id="tree-level" class="stat-value">Lv. 0</strong>
         <span class="stat-note">핵심 성장 단계</span>
       </div>
       <div class="stat card">
-        <span class="stat-label">🌿 잎 강화</span>
+        <span class="stat-label">🌿 잎레벨 (LL)</span>
         <strong id="leaf-level" class="stat-value">Lv. 0</strong>
         <span class="stat-note">성장력 획득 강화</span>
       </div>
@@ -63,7 +63,7 @@
     <section class="section" id="influence-panel" aria-labelledby="influence-title">
       <div class="section-heading">
         <div><p class="section-kicker">INFLUENCE</p><h2 id="influence-title">영향력</h2></div>
-        <span class="subtle-pill">수치 미리보기</span>
+        <span class="subtle-pill">영향력 연동</span>
       </div>
       <div class="card influence-card">
         <div class="radius-overview">
@@ -71,12 +71,24 @@
           <div class="radius-text"><span class="stat-label">영향력 반지름</span><strong id="influence" class="radius-value">0 km</strong><span class="muted">나무를 중심으로 원형 확장</span></div>
         </div>
         <div class="fact"><span>영향 면적</span><strong id="area">0 km²</strong></div>
-        <div class="fact"><span>가상 포켓몬 수용량</span><strong id="capacity">0마리</strong></div>
+        <div class="fact"><span>뿌리레벨</span><strong id="root-level">RL 0</strong></div><div class="fact"><span>현재 포켓몬 수</span><strong id="population">0마리</strong></div>
         <div class="fact"><span>도달한 해금 거리</span><strong id="milestones">없음</strong></div>
-        <p class="disclaimer">뿌리 구매·포켓몬 정착·지역 추첨은 아직 연결되지 않았습니다. 개체 수는 실제 보유량이 아닌 수치 실험입니다.</p>
+        <p class="disclaimer">포켓몬 6종과 각 등장 조건은 개발 검증용 임시 데이터입니다. 지역 추첨 및 RL21 이상 강화는 미구현입니다.</p>
       </div>
     </section>
 
+    <section class="section" id="pokemon-panel" aria-labelledby="pokemon-title">
+      <div class="section-heading"><div><p class="section-kicker">POKEMON ARRIVAL</p><h2 id="pokemon-title">영향력 안의 포켓몬</h2></div><span class="subtle-pill">실험용 6종</span></div>
+      <div class="card influence-card">
+        <div class="fact"><span>다음 유입 / 전체 간격</span><strong id="arrival">60초</strong></div>
+        <div id="pokemon-list" aria-label="포켓몬 종별 개체 수 및 다음 추첨 확률"></div>
+        <p class="disclaimer">모든 포켓몬 등장 조건은 임시 테스트용입니다. 추첨 확률은 등장 가능한 종의 현재 가중치를 기준으로 표시합니다.</p>
+      </div>
+    </section>
+    <section class="section" id="energy-panel" aria-labelledby="energy-title">
+      <div class="section-heading"><div><p class="section-kicker">TYPE ENERGY</p><h2 id="energy-title">타입 에너지</h2></div></div>
+      <div class="card influence-card" id="energy-list" aria-label="18종 타입 에너지 보유 및 생산"></div>
+    </section>
     <section class="section" id="system-panel" aria-labelledby="system-title">
       <div class="section-heading"><div><p class="section-kicker">SYSTEM</p><h2 id="system-title">게임 데이터</h2></div></div>
       <div class="card tools-card">
@@ -96,7 +108,7 @@
   <nav class="bottom-nav" aria-label="게임 주요 영역">
     <a href="#growth-panel"><span aria-hidden="true">✦</span><span>성장력</span></a>
     <a href="#tree-panel"><span aria-hidden="true">🌳</span><span>나무</span></a>
-    <a href="#influence-panel"><span aria-hidden="true">◎</span><span>영향력</span></a>
+    <a href="#pokemon-panel"><span aria-hidden="true">🐾</span><span>포켓몬</span></a>
     <a href="#system-panel"><span aria-hidden="true">⚙</span><span>설정</span></a>
   </nav>
 </body>
