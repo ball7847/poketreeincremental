@@ -5,6 +5,8 @@
 - [pokemon-conditions.md](pokemon-conditions.md) — 포켓몬별 다양한 등장 조건의 선언형 데이터 설계 **제안**
 - [energy-production.md](energy-production.md) — 타입 에너지 개체당 생산, 복합타입, 곱연산 확정 명세
 - [development-readiness.md](development-readiness.md) — 플레이 가능한 개발 초안 착수 가능 여부
+- [first-balance-v0.2.md](first-balance-v0.2.md) — 5분 목표로 조정한 실험용 밸런스 v0.2 및 모바일 화면 개선
+- [first-balance-v0.1.md](first-balance-v0.1.md) — 이전 실험 수치, 비교 기준 보존
 - [architecture.md](architecture.md) — 실제 웹게임 기술 구조·수치 처리·저장 설계
 - [handoff.md](handoff.md) — 현재 구현/미구현 현황 및 다음 작업
 
