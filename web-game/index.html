@@ -1,28 +1,103 @@
 <!doctype html>
 <html lang="ko">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#163225">
-<title>PokeTree — 세계수의 영역</title>
-<link rel="stylesheet" href="./style.css"><script type="module" src="./src/main.js"></script></head>
-<body><main class="layout">
-<header><p class="eyebrow">POKETREE · EXPERIMENTAL BALANCE 0.1</p><h1>🌳 세계수의 영역</h1>
-<p class="subtitle">성장력·나무레벨·잎 강화 1차 수치 테스트</p></header>
-<section class="panel hero" aria-labelledby="growth-title"><h2 id="growth-title">성장력</h2>
-<div id="growth" class="big-number" aria-live="off">0</div><p id="rate" class="rate">+1 /초</p>
-<p id="lifetime" class="muted">누적 생산량: 0</p></section>
-<section class="panel" aria-labelledby="upgrades-title"><div class="section-head">
-<h2 id="upgrades-title">나무 성장</h2><span class="tag">테스트용 밸런스</span></div>
-<div id="upgrades" class="upgrades"></div></section>
-<section class="panel" aria-labelledby="influence-title"><h2 id="influence-title">영향력 · 수치 미리보기</h2>
-<p>반지름: <strong id="influence">0 km</strong></p>
-<p>원형 면적: <strong id="area">0 km²</strong></p>
-<p>포켓몬 개체 수 <em>가상 수용량</em>: <strong id="capacity">0</strong></p>
-<p>도달한 지역 해금 기준(km): <span id="milestones">없음</span></p>
-<p class="muted tiny">뿌리 성장·포켓몬 정착·지역 실제 추첨은 아직 구현하지 않았습니다. 표시는 제안 수식의 계산 미리보기입니다.</p></section>
-<section class="panel"><h2>다음 개발 단계</h2>
-<p class="muted">뿌리레벨 · 전역 포켓몬 개체 수 · 타입별 에너지 생산 · 지역 버프 · 환생</p></section>
-<footer class="panel footer"><span id="status" role="status">준비됨</span>
-<div class="controls"><button id="save" type="button">저장</button>
-<button id="reset" type="button" class="secondary">테스트 초기화</button></div>
-<p class="muted tiny">로컬 브라우저에 저장 · 오프라인 생산 없음 · 수치는 추후 변경 예정</p></footer>
-</main></body></html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101f19">
+  <meta name="description" content="작은 나무에서 세계수로 성장하는 방치형 증분 게임 PokeTree">
+  <title>PokeTree — 세계수의 영역</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <main class="app" id="top">
+    <header class="site-header">
+      <div class="identity">
+        <span class="logo" aria-hidden="true">🌳</span>
+        <div class="identity-text">
+          <p class="eyebrow">POKETREE <span class="tiny-dot">●</span> BALANCE v0.2</p>
+          <h1>세계수의 영역</h1>
+        </div>
+      </div>
+      <span class="preview-pill" title="정식 밸런스가 아닌 개발 중 테스트 수치">테스트 버전</span>
+    </header>
+
+    <section class="hero card" id="growth-panel" aria-labelledby="growth-title">
+      <div class="hero-top">
+        <div>
+          <p class="section-kicker">MAIN RESOURCE</p>
+          <h2 id="growth-title">성장력</h2>
+        </div>
+        <span class="resource-icon" aria-hidden="true">✦</span>
+      </div>
+      <div class="big-number" id="growth" aria-live="off">0</div>
+      <p class="rate"><span class="rate-dot" aria-hidden="true"></span><strong id="rate">+1 /초</strong></p>
+      <div class="hero-foot">
+        <span>누적 생산</span>
+        <strong id="lifetime">0</strong>
+      </div>
+    </section>
+
+    <section class="overview" aria-label="현재 성장 정보">
+      <div class="stat card">
+        <span class="stat-label">🌲 나무레벨</span>
+        <strong id="tree-level" class="stat-value">Lv. 0</strong>
+        <span class="stat-note">핵심 성장 단계</span>
+      </div>
+      <div class="stat card">
+        <span class="stat-label">🌿 잎 강화</span>
+        <strong id="leaf-level" class="stat-value">Lv. 0</strong>
+        <span class="stat-note">성장력 획득 강화</span>
+      </div>
+    </section>
+
+    <section class="section" id="tree-panel" aria-labelledby="upgrades-title">
+      <div class="section-heading">
+        <div><p class="section-kicker">UPGRADES</p><h2 id="upgrades-title">나무 성장</h2></div>
+        <span class="subtle-pill">성장력 소비</span>
+      </div>
+      <div id="upgrades" class="upgrades"></div>
+      <p class="helper">나무레벨 10 목표: 시뮬레이션 게임 시간 약 5분 (자동 구매 없음)</p>
+    </section>
+
+    <section class="section" id="influence-panel" aria-labelledby="influence-title">
+      <div class="section-heading">
+        <div><p class="section-kicker">INFLUENCE</p><h2 id="influence-title">영향력</h2></div>
+        <span class="subtle-pill">수치 미리보기</span>
+      </div>
+      <div class="card influence-card">
+        <div class="radius-overview">
+          <div class="orbit" aria-hidden="true"><div class="orbit-inner">🌱</div></div>
+          <div class="radius-text"><span class="stat-label">영향력 반지름</span><strong id="influence" class="radius-value">0 km</strong><span class="muted">나무를 중심으로 원형 확장</span></div>
+        </div>
+        <div class="fact"><span>영향 면적</span><strong id="area">0 km²</strong></div>
+        <div class="fact"><span>가상 포켓몬 수용량</span><strong id="capacity">0마리</strong></div>
+        <div class="fact"><span>도달한 해금 거리</span><strong id="milestones">없음</strong></div>
+        <p class="disclaimer">뿌리 구매·포켓몬 정착·지역 추첨은 아직 연결되지 않았습니다. 개체 수는 실제 보유량이 아닌 수치 실험입니다.</p>
+      </div>
+    </section>
+
+    <section class="section" id="system-panel" aria-labelledby="system-title">
+      <div class="section-heading"><div><p class="section-kicker">SYSTEM</p><h2 id="system-title">게임 데이터</h2></div></div>
+      <div class="card tools-card">
+        <div class="tools-row">
+          <div><strong>브라우저 저장</strong><p class="muted">자동 저장 · 오프라인 생산 미지원</p></div>
+          <button id="save" class="btn secondary" type="button">지금 저장</button>
+        </div>
+        <div class="tools-row">
+          <div><strong>테스트 초기화</strong><p class="muted">진행 데이터를 초기 상태로 되돌립니다.</p></div>
+          <button id="reset" class="btn danger" type="button">초기화</button>
+        </div>
+        <p id="status" class="status" role="status">준비됨</p>
+      </div>
+    </section>
+    <footer class="site-footer">PokeTree · 초기 개발 버전 · 수치는 변경될 수 있습니다.</footer>
+  </main>
+  <nav class="bottom-nav" aria-label="게임 주요 영역">
+    <a href="#growth-panel"><span aria-hidden="true">✦</span><span>성장력</span></a>
+    <a href="#tree-panel"><span aria-hidden="true">🌳</span><span>나무</span></a>
+    <a href="#influence-panel"><span aria-hidden="true">◎</span><span>영향력</span></a>
+    <a href="#system-panel"><span aria-hidden="true">⚙</span><span>설정</span></a>
+  </nav>
+</body>
+</html>
