@@ -2,7 +2,7 @@ import Decimal from "break_eternity.js";
 
 // Stable game-facing adapter. Treat game amounts as nonnegative and finite.
 // break_eternity.js is a layered-magnitude library, NOT exact arbitrary precision.
-const VALID_DECIMAL = /^(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)*$/i;
+const VALID_DECIMAL = /^(?:(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?|e{1,}\d+(?:\.\d+)?)$/i;
 const VALID_LAYERED = /^\(e\^\d+\)[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/i;
 const NATIVE_NUMBER_LIMIT = Number.MAX_SAFE_INTEGER;
 function checkedDecimal(decimal) {
