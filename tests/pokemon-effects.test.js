@@ -13,7 +13,7 @@ test("first owned Pokemon triggers effect once irrespective of extra copies",()=
  const base=withPokemon({});
  const one=withPokemon({rattata:1,pidgey:1,spearow:1});
  const many=withPokemon({rattata:99,pidgey:200,spearow:33});
- assert.equal(production(one).compare(production(base).mul(1.45)),0);
+ assert.equal(production(one).compare(production(base).mul(1.30)),0);
  assert.equal(production(one).compare(production(many)),0);
  const monkey=withPokemon({mankey:1});
  assert.ok(Math.abs(influence(monkey)/influence(base)-1.05)<1e-12);
@@ -21,8 +21,8 @@ test("first owned Pokemon triggers effect once irrespective of extra copies",()=
 test("discounts multiply without reducing energy costs",()=>{
  const s=withPokemon({weedle:1,caterpie:1,kakuna:1,metapod:1},{levels:{tree:1,leaves:0,root:0}});
  const price=upgradeCosts("leaves",0,s).growth;
- assert.equal(price.compare(Math.floor(upgradeCosts("leaves",0).growth.raw.toNumber()*Math.pow(.95,4))),0);
- assert.equal(upgradeCosts("root",0,s).growth.compare(Math.floor(upgradeCosts("root",0).growth.raw.toNumber()*.95**2)),0);
+ assert.equal(price.compare(Math.floor(upgradeCosts("leaves",0).growth.raw.toNumber()*Math.pow(.97,4))),0);
+ assert.equal(upgradeCosts("root",0,s).growth.compare(Math.floor(upgradeCosts("root",0).growth.raw.toNumber()*.97**2)),0);
  const gate=upgradeCosts("leaves",19,s),base=upgradeCosts("leaves",19);
  assert.equal(gate.energy.compare(base.energy),0);
  const rich={...s,growth:D.from("1e1000"),lifetime:D.from("1e1000")};
@@ -78,4 +78,26 @@ test("Bellsprout adds +10% GP exactly once and supports Grass and Poison energy"
  const restored=deserialize(serialize(one));
  assert.equal(restored.pokemon.bellsprout,1);
  assert.equal(production(restored).compare(production(one)),0);
+});
+
+test("Pidgey and Spearow give 10 percent GP, insects discount 3 percent per species",()=>{
+ for(const id of ["pidgey","spearow"]){
+  assert.equal(POKEMON_EFFECTS[id].value,.10);
+  assert.equal(POKEMON_EFFECTS[id].label,"GP 획득량 +10%");
+ }
+ for(const id of ["weedle","caterpie","kakuna","metapod"]){
+  assert.equal(POKEMON_EFFECTS[id].value,.03);
+  assert.match(POKEMON_EFFECTS[id].label,/3% 감소/);
+ }
+ const level={tree:3,leaves:4,root:2};
+ const without=withPokemon({}, {levels:level});
+ const all=withPokemon({rattata:1,pidgey:1,bellsprout:1,spearow:1},{levels:level});
+ assert.ok(Math.abs(production(all).raw.toNumber()/production(without).raw.toNumber()-1.4)<1e-12);
+ const species={weedle:1,caterpie:1,kakuna:1,metapod:1};
+ const state=withPokemon(species,{levels:level});
+ for(const id of ["leaves","root"]){
+  const n=id==="leaves"?4:2;
+  const raw=upgradeCosts(id,0).growth.raw.toNumber();
+  assert.equal(upgradeCosts(id,0,state).growth.compare(Math.floor(raw*.97**n)),0);
+ }
 });
