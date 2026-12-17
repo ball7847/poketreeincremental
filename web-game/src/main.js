@@ -2,7 +2,7 @@ import {freshState,UPGRADE_DEFS,cost,upgradeCosts,production,tick,buy,serialize,
 import {influenceAreaKm2,milestonesReached,growthPerSecond,effectiveLeafLevel} from "./balance-model.js";
 import {SPECIES,TYPE_IDS,eligibleSpecies,arrivalIntervalSeconds} from "./pokemon.js";
 import {BALANCE} from "./balance-config.js";
-import {owns} from "./pokemon-effects.js";
+import {owns,pokemonModifiers} from "./pokemon-effects.js";
 import {pokemonInfo,spriteUrl,ownedPokemon,hasOwnedPokemon} from "./pokemon-ui.js";
 import {encodeSaveCode,parseSaveCode,validateLocalSave,MAX_CODE_CHARS} from "./save-code.js";
 const STORAGE_KEY="poketree.incremental.demo.v1";
@@ -133,7 +133,7 @@ function render(){
  el("stem-level").textContent="SL "+(state.levels.stem??0).toLocaleString("ko-KR");
  el("population").textContent=Object.values(state.pokemon).reduce((a,b)=>a+b,0).toLocaleString("ko-KR")+"마리";
  const reached=milestonesReached(radius);el("milestones").textContent=reached.length?reached.map(x=>x+"km").join(", "):"없음";
- const candidates=eligibleSpecies(SPECIES,state,radius);const interval=arrivalIntervalSeconds(radius);
+ const candidates=eligibleSpecies(SPECIES,state,radius);const interval=arrivalIntervalSeconds(radius)*pokemonModifiers(state).arrivalIntervalMultiplier;
  el("arrival").textContent=candidates.length?Math.max(0,interval-state.arrivalElapsed).toFixed(2)+"초 / "+interval.toFixed(2)+"초":"대기 (등장 가능 0종)";
  const rates=typeRates(state);
  
