@@ -14,7 +14,7 @@ export const POKEMON_EFFECTS=Object.freeze({
  bulbasaur:{kind:"amplify",target:"grass",value:1.2,label:"풀 에너지 생산량 ×1.2"},
  charmander:{kind:"amplify",target:"fire",value:1.2,label:"불꽃 에너지 생산량 ×1.2"},
  squirtle:{kind:"amplify",target:"water",value:1.2,label:"물 에너지 생산량 ×1.2"},
- pikachu:{kind:"unlock",target:"automation",value:null,label:"TL·LL·RL 자동구매 해금"},
+ pikachu:{kind:"unlock",target:"automation",value:null,label:"TL·LL·RL·SL 자동구매 해금"},
  eevee:{kind:"amplify",target:"all-energy",value:1.08,label:"모든 타입 에너지 생산량 ×1.08"}
 });
 export const owns=(state,id)=>(state.pokemon?.[id]??0)>=1;
