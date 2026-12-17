@@ -68,7 +68,7 @@ test("v2 purchase and legacy save migration retain player resources",()=>{
   const restored=deserialize(serialize(purchased.state));
   assert.deepEqual(restored.levels,purchased.state.levels);
   const old=deserialize(JSON.stringify({version:1,growth:"100",lifetime:"100",levels:{leaves:2,trunk:3}}));
-  assert.deepEqual(old.levels,{tree:3,leaves:2,root:0});
+  assert.deepEqual(old.levels,{tree:3,leaves:2,root:0,stem:0});
   assert.equal(old.growth.compare(100),0);
   assert.throws(()=>deserialize(JSON.stringify({version:2,growth:"11",lifetime:"0",levels:{tree:0,leaves:0}})));
   assert.ok(cost(UPGRADE_DEFS[0],0).compare(10)===0);
