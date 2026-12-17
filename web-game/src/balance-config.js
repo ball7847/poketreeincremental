@@ -1,5 +1,5 @@
-// PokeTree experimental economy v0.4 (2026-12-16).
-// NUMBERS REMAIN PROVISIONAL. No TL10 time target is tracked.
+// PokeTree experimental economy v0.4 (updated 2026-12-17).
+// LL price calibrated to the exploratory 360-second TL10 ROI-policy simulation goal (no Pokemon).
 export const BALANCE = Object.freeze({
   id:"poketree-experimental-0.4",
   simulation:Object.freeze({purchaseCheckIntervalSeconds:0.25,tree10TargetSeconds:360}),
