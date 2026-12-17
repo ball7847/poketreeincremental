@@ -99,15 +99,18 @@ export function drawSpecies(species,counts,randomValue) {
  for(let i=0;i<species.length;i++){pick-=weights[i];if(pick<0)return species[i].id;}
  return species[species.length-1].id;
 }
-export function advanceArrival(state,seconds,radius,species=SPECIES,rng=Math.random) {
+export function advanceArrival(state,seconds,radius,species=SPECIES,rng=Math.random,intervalMultiplier=()=>1) {
  if(!Number.isFinite(seconds)||seconds<0)throw new RangeError("Invalid elapsed time");
  if(!eligibleSpecies(species,state,radius).length)return {...state};
- const period=arrivalIntervalSeconds(radius);
  let elapsed=state.arrivalElapsed+seconds;
  if(!Number.isFinite(elapsed))throw new RangeError("Arrival clock overflow");
  const nextCounts={...state.pokemon};
  let events=0;
- while(elapsed+1e-10>=period){
+ while(true){
+  const multiplier=intervalMultiplier(nextCounts);
+  if(!Number.isFinite(multiplier)||multiplier<=0)throw new RangeError("Invalid arrival speed modifier");
+  const period=arrivalIntervalSeconds(radius)*multiplier;
+  if(elapsed+1e-10<period)break;
   if(events++>=100000)throw new RangeError("Arrival simulation budget exceeded");
   elapsed-=period;
   const candidates=eligibleSpecies(species,{...state,pokemon:nextCounts},radius);
