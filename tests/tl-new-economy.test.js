@@ -56,7 +56,8 @@ test("TL0 cannot spend starter GP on LL/RL and block GP production",()=>{
  assert.equal(buy(start,"root").bought,false);
  assert.equal(start.growth.compare(10),0);
  const grown=buy(start,"tree").state;
- assert.equal(buy({...grown,growth:D.from(30),lifetime:D.from(30)},"leaves").bought,true);
+ assert.equal(buy({...grown,growth:D.from(30),lifetime:D.from(30)},"leaves").bought,false);
+ assert.equal(buy({...grown,levels:{...grown.levels,tree:5},growth:D.from(30),lifetime:D.from(30)},"leaves").bought,true);
 });
 
 test("LL pricing uses linear baseline with 1.4 scaling only above LL10",()=>{
@@ -78,7 +79,7 @@ test("Grass energy is required beginning on LL10 to LL11 and equals target level
  assert.equal(upgradeCosts("tree",18).energy.compare(0),0);
  assert.equal(upgradeCosts("tree",19).energy.compare(10),0);
  assert.equal(upgradeCosts("root",19).energy.compare(10),0);
- const state={...freshState(),levels:{tree:1,leaves:9,root:0},
+ const state={...freshState(),levels:{tree:5,leaves:9,root:0},
   growth:D.from(1e9),lifetime:D.from(1e9)};
  const toTen=buy(state,"leaves");
  assert.equal(toTen.bought,true);
