@@ -1,5 +1,5 @@
 // PokeTree experimental economy v0.4 (updated 2026-12-17).
-// LL price calibrated to the exploratory 360-second TL10 ROI-policy simulation goal (no Pokemon).
+// LL pricing: TL10 ~360s with an optimized TL/LL purchase policy; no Pokemon.
 export const BALANCE = Object.freeze({
   id:"poketree-experimental-0.4",
   simulation:Object.freeze({purchaseCheckIntervalSeconds:0.25,tree10TargetSeconds:360}),
@@ -10,7 +10,7 @@ export const BALANCE = Object.freeze({
     productionBase:"2",productionSubtractionPower:1.1
   }),
   leaves:Object.freeze({
-    baseCost:"1",geometric:"1.29",quadratic:"1.034",
+    baseCost:"10",geometric:"2.34",softcapStartLevel:10,postSoftcapGeometric:"1.30",
     additiveBonusPerLevel:"0.12"
   }),
   root:Object.freeze({
