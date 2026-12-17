@@ -1,0 +1,29 @@
+name: TL23 integrated Pokemon timewall analysis
+on:
+  push:
+    paths:
+      - "tools/analyze-tl23-timewalls.mjs"
+      - ".github/workflows/tl23-simulation.yml"
+  workflow_dispatch:
+jobs:
+  analyze-tl23:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Run TL23 trials
+        shell: bash
+        run: |
+          node tools/analyze-tl23-timewalls.mjs > tl23-results.log
+          grep '^TL23_SUMMARY' tl23-results.log
+          grep '^TL23_RUN' tl23-results.log
+          sed -n '/^TL23_FULL_JSON_START/,$p' tl23-results.log | tail -n +2 > tl23-results.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tl23-integrated-analysis
+          path: tl23-results.json
+          if-no-files-found: error
