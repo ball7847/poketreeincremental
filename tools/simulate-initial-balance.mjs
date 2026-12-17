@@ -11,7 +11,7 @@ export const POLICY_NAMES=["roi-affordable","tree-only","leaves-only"];
 export function simulate(mode, horizon=HORIZON){
   if(!POLICY_NAMES.includes(mode))throw new RangeError("Unknown purchase policy");
   if(!Number.isFinite(horizon)||horizon<=0)throw new RangeError("Invalid simulation horizon");
-  let t=0,l=0,balance=0,spent=0,purchases=0;
+  let t=0,l=0,balance=10,spent=0,purchases=0; // Starting grant makes TL1 purchasable at zero production.
   const events=[];
   const rate=(tree,leaves)=>growthPerSecond(tree,leaves).raw.toNumber();
   for(let step=1;step<=Math.ceil(horizon/DT);step++){
