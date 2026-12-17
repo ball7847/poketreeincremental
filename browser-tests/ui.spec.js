@@ -23,13 +23,13 @@ test("influence number opens and closes its modal; settings remain accessible",a
 test("purchase and auto-toggle are adjacent and independently operable when Pikachu is owned",async({page})=>{
  await page.goto("/",{waitUntil:"domcontentloaded"});
  const values={version:4,balanceId:"poketree-experimental-0.4",growth:"1000",lifetime:"1000",
-  levels:{tree:0,leaves:0,root:0},pokemon:{pikachu:1},
+  levels:{tree:20,leaves:0,root:0,stem:0},pokemon:{pikachu:1},
   energy:Object.fromEntries(types.map(type=>[type,"0"])),arrivalElapsed:0,regions:[],
   autoBuy:{tree:false,leaves:false,root:false}};
  await page.evaluate(value=>localStorage.setItem("poketree.incremental.demo.v1",JSON.stringify(value)),values);
  await page.reload({waitUntil:"domcontentloaded"});
- const cards=page.locator(".upgrade");await expect(cards).toHaveCount(3);
- for(let i=0;i<3;i++){
+ const cards=page.locator(".upgrade");await expect(cards).toHaveCount(4);
+ for(let i=0;i<4;i++){
   const card=cards.nth(i),purchase=card.locator(".upgrade-actions > button").first(),auto=card.locator(".auto-toggle");
   await expect(auto).toHaveText("자동 OFF");
   await expect(auto).toBeEnabled();
@@ -99,7 +99,7 @@ test("growth cards display TL base GP, LL +12% per level and RL influence contri
 test("LL9 to LL10 needs no Grass, LL10 to LL11 needs 11 Grass and Bellsprout boosts GP",async({page})=>{
  await page.goto("/",{waitUntil:"domcontentloaded"});
  const saved={version:4,balanceId:"poketree-experimental-0.4",growth:"1000000",lifetime:"1000000",
-  levels:{tree:1,leaves:9,root:0},pokemon:{},
+  levels:{tree:5,leaves:9,root:0},pokemon:{},
   energy:Object.fromEntries(types.map(t=>[t,"0"])),arrivalElapsed:0,regions:[],
   autoBuy:{tree:false,leaves:false,root:false}};
  await page.evaluate(value=>localStorage.setItem("poketree.incremental.demo.v1",JSON.stringify(value)),saved);
@@ -121,4 +121,29 @@ test("LL9 to LL10 needs no Grass, LL10 to LL11 needs 11 Grass and Bellsprout boo
  await expect(page.locator("#pokemon-dialog-effect")).toHaveText("GP 획득량 +10%");
  await expect(page.locator("#pokemon-dialog-condition")).toContainText("LL 10");
  await expect(page.locator("#pokemon-dialog-types")).toContainText("풀 / 독");
+});
+
+test("LL unlocks at TL5, RL at TL10, SL at TL20; SL exponent visible",async({page})=>{
+ await page.goto("/");
+ const state={version:4,balanceId:"poketree-experimental-0.4",growth:"100000000000",lifetime:"100000000000",
+  levels:{tree:4,leaves:0,root:0,stem:0},pokemon:{},
+  energy:Object.fromEntries(types.map(type=>[type,"0"])),arrivalElapsed:0,regions:[],
+  autoBuy:{tree:false,leaves:false,root:false,stem:false}};
+ await page.evaluate(value=>localStorage.setItem("poketree.incremental.demo.v1",JSON.stringify(value)),state);
+ await page.reload({waitUntil:"domcontentloaded"});
+ const cards=page.locator(".upgrade");
+ await expect(cards).toHaveCount(4);
+ await expect(cards.nth(1).locator(".upgrade-price")).toContainText("TL 5 해금");
+ await expect(cards.nth(2).locator(".upgrade-price")).toContainText("TL 10 해금");
+ await expect(cards.nth(3).locator(".upgrade-price")).toContainText("TL 20 해금");
+ await expect(cards.nth(1).locator(".upgrade-actions button").first()).toBeDisabled();
+ state.levels.tree=20;state.levels.leaves=20;
+ await page.evaluate(value=>localStorage.setItem("poketree.incremental.demo.v1",JSON.stringify(value)),state);
+ await page.reload({waitUntil:"domcontentloaded"});
+ await expect(page.locator("#stem-level")).toContainText("SL 0");
+ await expect(cards.nth(3).locator(".upgrade-price")).toContainText("100,000");
+ await cards.nth(3).locator(".upgrade-actions button").first().click();
+ await expect(page.locator("#stem-level")).toContainText("SL 1");
+ await expect(page.locator('[data-upgrade-effect="stem"]')).toContainText("지수 ^1.05");
+ await expect(cards.nth(3).locator(".upgrade-price")).toContainText("1,000,000");
 });
