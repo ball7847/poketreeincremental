@@ -5,7 +5,7 @@ import {SPECIES,TYPE_IDS,advanceArrival} from "./pokemon.js";
 import {owns,pokemonModifiers,energyEffectMultiplier} from "./pokemon-effects.js";
 export const UPGRADE_DEFS=Object.freeze([
  {id:"tree",name:"나무레벨 (TL)",description:"GP 생산량 증가 · TL20부터 노말 에너지 추가",resource:"growth"},
- {id:"leaves",name:"잎레벨 (LL)",description:"잎 보너스 단계당 +12%p 합연산 · LL10부터 풀 에너지(목표 레벨만큼) 추가",resource:"growth"},
+ {id:"leaves",name:"잎레벨 (LL)",description:"잎 보너스 단계당 +12%p 합연산 · LL11부터 풀 에너지(목표 레벨만큼) 추가",resource:"growth"},
  {id:"root",name:"뿌리레벨 (RL)",description:"GP로 영향력 확장 · RL20부터 땅 에너지 추가",resource:"growth"}
 ]);
 export const SAVE_VERSION=4;
