@@ -55,6 +55,8 @@ export function buy(state,id){
  if(!def)throw new RangeError("Unknown upgrade");
  const level=state.levels[id];
  if(level>=BALANCE.maxUpgradeLevel)return {state,bought:false};
+ // Prevent spending the 10 GP starter grant on non-producing upgrades before TL1.
+ if(id!=="tree"&&state.levels.tree===0)return {state,bought:false};
  const fee=upgradeCosts(id,level,state),held=state.energy[fee.energyType];
  if(!held||state.growth.compare(fee.growth)<0||held.compare(fee.energy)<0)return {state,bought:false};
  return {state:{...state,growth:state.growth.sub(fee.growth),
