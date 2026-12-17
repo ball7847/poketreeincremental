@@ -3,7 +3,7 @@ import {influenceAreaKm2,milestonesReached} from "./balance-model.js";
 import {SPECIES,TYPE_IDS,eligibleSpecies,arrivalIntervalSeconds} from "./pokemon.js";
 import {BALANCE} from "./balance-config.js";
 import {owns} from "./pokemon-effects.js";
-import {pokemonInfo,spriteUrl,ownedPokemon} from "./pokemon-ui.js";
+import {pokemonInfo,spriteUrl,ownedPokemon,hasOwnedPokemon} from "./pokemon-ui.js";
 const STORAGE_KEY="poketree.incremental.demo.v1";
 const el=id=>document.getElementById(id);
 let state=freshState();
@@ -62,6 +62,7 @@ function changeEnergyPage(delta){energyPage=Math.max(0,Math.min(Math.ceil(energy
 el("energy-prev").addEventListener("click",()=>changeEnergyPage(-1));
 el("energy-next").addEventListener("click",()=>changeEnergyPage(1));
 function selectTab(id){
+ if(id==="pokemon"&&!hasOwnedPokemon(state))return;
  for(const button of document.querySelectorAll(".nav-tab")){
   const active=button.dataset.tab===id;
   button.classList.toggle("active",active);
@@ -96,6 +97,12 @@ function render(){
 
  el("energy-pager").textContent=(energyPage+1)+" / "+Math.ceil(energyRows.length/ENERGY_PAGE_SIZE);
  const owned=ownedPokemon(SPECIES,state);
+ const unlocked=hasOwnedPokemon(state);
+ const pokemonTab=document.querySelector('.nav-tab[data-tab="pokemon"]');
+ pokemonTab.disabled=!unlocked;
+ pokemonTab.setAttribute("aria-disabled",String(!unlocked));
+ pokemonTab.title=unlocked?"보유 포켓몬 보기":"포켓몬을 처음 획득하면 열립니다";
+ if(!unlocked&&document.getElementById("tab-pokemon").classList.contains("active"))selectTab("tree");
  el("pokemon-page-label").textContent=owned.length+"종 보유";
  el("pokemon-empty").hidden=owned.length>0;
 
@@ -123,7 +130,7 @@ function render(){
  }
 }
 el("save").addEventListener("click",()=>save());
-el("reset").addEventListener("click",()=>{if(!window.confirm("이 브라우저의 테스트 진행 상황을 초기화할까요?"))return;state=freshState();save(true);render();el("status").textContent="테스트 진행이 초기화되었습니다.";});
+el("reset").addEventListener("click",()=>{if(!window.confirm("이 브라우저의 테스트 진행 상황을 초기화할까요?"))return;state=freshState();save(true);selectTab("tree");render();el("status").textContent="테스트 진행이 초기화되었습니다.";});
 let last=performance.now(),autosave=0;
 function frame(now){
  const seconds=Math.max(0,Math.min((now-last)/1000,1));last=now;
