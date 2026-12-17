@@ -73,7 +73,7 @@ export function buy(state,id){
 // One purchase of each enabled category per simulation tick avoids unbounded loops.
 export function toggleAutoBuy(state,id){
  if(!["tree","leaves","root","stem"].includes(id))throw new RangeError("Unknown automation");
- if(!owns(state,"pikachu"))return state;
+ if(!owns(state,"pikachu")||!isUpgradeUnlocked(state,id))return state;
  return {...state,autoBuy:{...state.autoBuy,[id]:!state.autoBuy[id]}};
 }
 export function runAutoBuy(state){
@@ -86,13 +86,13 @@ export function runAutoBuy(state){
 }
 
 export function serialize(state){
- return JSON.stringify({version:SAVE_VERSION,balanceId:BALANCE.id,growth:state.growth.toString(),lifetime:state.lifetime.toString(),levels:state.levels,pokemon:state.pokemon,energy:Object.fromEntries(TYPE_IDS.map(t=>[t,state.energy[t].toString()])),arrivalElapsed:state.arrivalElapsed,regions:state.regions,autoBuy:state.autoBuy});
+ return JSON.stringify({version:SAVE_VERSION,balanceId:BALANCE.id,growth:state.growth.toString(),lifetime:state.lifetime.toString(),levels:{...state.levels,stem:state.levels.stem??0},pokemon:state.pokemon,energy:Object.fromEntries(TYPE_IDS.map(t=>[t,state.energy[t].toString()])),arrivalElapsed:state.arrivalElapsed,regions:state.regions,autoBuy:{...state.autoBuy,stem:state.autoBuy.stem??false}});
 }
 export function deserialize(json){
  const raw=JSON.parse(json);
  if(!raw||![1,2,3,4].includes(raw.version)||!raw.levels||typeof raw.levels!=="object")throw new Error("Unsupported save");
  const state=freshState();
- const levels=raw.version===1?{tree:raw.levels.trunk,leaves:raw.levels.leaves,root:0}:{tree:raw.levels.tree,leaves:raw.levels.leaves,root:raw.version>=3?raw.levels.root:0};
+ const levels=raw.version===1?{tree:raw.levels.trunk,leaves:raw.levels.leaves,root:0}:{tree:raw.levels.tree,leaves:raw.levels.leaves,root:raw.version>=3?raw.levels.root:0,stem:raw.levels.stem??0};
  if(!Object.values(levels).every(validLevel))throw new Error("Corrupt levels");
  const growth=D.from(raw.growth),lifetime=D.from(raw.lifetime);
  // The 10 GP starter grant is not earned and is excluded from lifetime GP.
@@ -112,7 +112,7 @@ export function deserialize(json){
     !["leaves,root,tree","leaves,root,stem,tree"].includes(Object.keys(raw.autoBuy).sort().join(","))||
     !Object.values(raw.autoBuy).every(v=>typeof v==="boolean"))throw new Error("Corrupt automation");
   autoBuy={...state.autoBuy,...raw.autoBuy};
-  if(!raw.pokemon.pikachu)autoBuy={tree:false,leaves:false,root:false};
+  if(!raw.pokemon.pikachu)autoBuy={tree:false,leaves:false,root:false,stem:false};
  }
  return {...state,growth,lifetime,levels,pokemon:{...raw.pokemon},energy,arrivalElapsed:raw.arrivalElapsed,autoBuy};
 }
