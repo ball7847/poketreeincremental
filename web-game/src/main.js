@@ -21,7 +21,7 @@ const controls=UPGRADE_DEFS.map(def=>{
  const info=document.createElement("div");const name=document.createElement("h3");name.textContent=def.name;const level=document.createElement("span");level.className="upgrade-level";
  const description=document.createElement("p");description.textContent=def.description;info.append(name,level,description);head.append(icon,info);
  const foot=document.createElement("div");foot.className="upgrade-footer";const priceWrap=document.createElement("div");priceWrap.className="upgrade-price";const caption=document.createElement("small");caption.textContent="다음 강화 비용";const priceValue=document.createElement("strong");priceWrap.append(caption,priceValue);
- const button=document.createElement("button");button.type="button";button.className="btn";button.textContent="강화하기";button.setAttribute("aria-label",def.name+" 구매");
+ const button=document.createElement("button");button.type="button";button.className="btn";button.textContent="성장";button.setAttribute("aria-label",def.name+" 성장");
  button.addEventListener("click",()=>{const outcome=buy(state,def.id);if(!outcome.bought)return;state=outcome.state;save(true);render();el("status").textContent=def.name+" 강화 완료";});
  const autoButton=document.createElement("button");autoButton.type="button";autoButton.className="btn secondary auto-toggle";autoButton.setAttribute("aria-label",def.name+" 자동구매");
  autoButton.addEventListener("click",()=>{state=toggleAutoBuy(state,def.id);save(true);render();});
@@ -62,11 +62,6 @@ function renderPokemonDetails(){
 const energyRows=TYPE_IDS.map(type=>{
  const row=document.createElement("div");row.className="fact";const title=document.createElement("span");title.textContent=type;const value=document.createElement("strong");row.append(title,value);el("energy-list").append(row);return {type,value,row};
 });
-const ENERGY_PAGE_SIZE=6;
-let energyPage=0;
-function changeEnergyPage(delta){energyPage=Math.max(0,Math.min(Math.ceil(energyRows.length/ENERGY_PAGE_SIZE)-1,energyPage+delta));render();}
-el("energy-prev").addEventListener("click",()=>changeEnergyPage(-1));
-el("energy-next").addEventListener("click",()=>changeEnergyPage(1));
 function selectTab(id){
  if(id==="pokemon"&&!hasOwnedPokemon(state))return;
  for(const button of document.querySelectorAll(".nav-tab")){
@@ -141,9 +136,7 @@ function render(){
  el("arrival").textContent=candidates.length?Math.max(0,interval-state.arrivalElapsed).toFixed(2)+"초 / "+interval.toFixed(2)+"초":"대기 (등장 가능 0종)";
  const rates=typeRates(state);
  
- energyRows.forEach(({row},i)=>{row.hidden=Math.floor(i/ENERGY_PAGE_SIZE)!==energyPage;});
 
- el("energy-pager").textContent=(energyPage+1)+" / "+Math.ceil(energyRows.length/ENERGY_PAGE_SIZE);
  const owned=ownedPokemon(SPECIES,state);
  const unlocked=hasOwnedPokemon(state);
  const pokemonTab=document.querySelector('.nav-tab[data-tab="pokemon"]');
@@ -155,8 +148,6 @@ function render(){
  el("pokemon-empty").hidden=owned.length>0;
 
 
- el("energy-prev").disabled=energyPage===0;
- el("energy-next").disabled=(energyPage+1)*ENERGY_PAGE_SIZE>=energyRows.length;
  for(const {s,button,badge} of pokemonRows){
   const count=state.pokemon[s.id]||0;
   button.hidden=count===0;
