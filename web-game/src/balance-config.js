@@ -1,5 +1,5 @@
 // PokeTree experimental economy v0.4 (updated 2026-12-17).
-// LL pricing: TL10 ~360s with an optimized TL/LL purchase policy; no Pokemon.
+// LL uses one constant geometric multiplier at every level; no breakpoint or scaling.
 export const BALANCE = Object.freeze({
   id:"poketree-experimental-0.4",
   simulation:Object.freeze({purchaseCheckIntervalSeconds:0.25,tree10TargetSeconds:360}),
@@ -10,7 +10,7 @@ export const BALANCE = Object.freeze({
     productionBase:"2",productionSubtractionPower:1.1
   }),
   leaves:Object.freeze({
-    baseCost:"10",geometric:"2.34",softcapStartLevel:10,postSoftcapGeometric:"1.30",
+    baseCost:"10",geometric:"2.35",
     additiveBonusPerLevel:"0.12"
   }),
   root:Object.freeze({
