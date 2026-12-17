@@ -22,7 +22,8 @@ export function simulate(mode, horizon=HORIZON){
         const price=treeCost(t).raw.toNumber();
         if(price<=balance)candidates.push({id:"tree",price,gain:rate(t+1,l)-rate(t,l)});
       }
-      if(mode!=="tree-only"){
+      // This simulator has no Pokemon; no Grass energy is available before TL16.
+      if(mode!=="tree-only" && l < BALANCE.energyGate.leavesStartTargetLevel-1){
         const price=leafCost(l).raw.toNumber();
         if(price<=balance)candidates.push({id:"leaves",price,gain:rate(t,l+1)-rate(t,l)});
       }
@@ -51,7 +52,7 @@ if(direct){
   console.log(JSON.stringify({
     kind:"synthetic-early-game-only",
     limits:["0.25-second purchase polling","comparison of selected policies, not global optimum",
-      "no Pokemon/root/region/automation/offline/prestige",
+      "no Pokemon/root/region/automation/offline/prestige","LL capped at 9 because no Grass energy is produced",
       "does not predict human elapsed time","TL10 360s target is strategy-dependent; Pokemon effects excluded"],results
   },null,2));
 }
