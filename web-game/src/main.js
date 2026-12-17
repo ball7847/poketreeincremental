@@ -19,8 +19,10 @@ const controls=UPGRADE_DEFS.map(def=>{
  const foot=document.createElement("div");foot.className="upgrade-footer";const priceWrap=document.createElement("div");priceWrap.className="upgrade-price";const caption=document.createElement("small");caption.textContent="다음 강화 비용";const priceValue=document.createElement("strong");priceWrap.append(caption,priceValue);
  const button=document.createElement("button");button.type="button";button.className="btn";button.textContent="강화하기";button.setAttribute("aria-label",def.name+" 구매");
  button.addEventListener("click",()=>{const outcome=buy(state,def.id);if(!outcome.bought)return;state=outcome.state;save(true);render();el("status").textContent=def.name+" 강화 완료";});
- const autoButton=document.createElement("button");autoButton.type="button";autoButton.className="btn secondary";autoButton.addEventListener("click",()=>{state=toggleAutoBuy(state,def.id);save(true);render();});
- foot.append(priceWrap,button);row.append(head,foot,autoButton);el("upgrades").append(row);return {def,level,priceValue,button,autoButton};
+ const autoButton=document.createElement("button");autoButton.type="button";autoButton.className="btn secondary auto-toggle";autoButton.setAttribute("aria-label",def.name+" 자동구매");
+ autoButton.addEventListener("click",()=>{state=toggleAutoBuy(state,def.id);save(true);render();});
+ const actions=document.createElement("div");actions.className="upgrade-actions";actions.append(button,autoButton);
+ foot.append(priceWrap,actions);row.append(head,foot);el("upgrades").append(row);return {def,level,priceValue,button,autoButton};
 });
 let selectedPokemon=null,previousPokemonFocus=null;
 const pokemonRows=SPECIES.map(s=>{
@@ -77,10 +79,17 @@ function selectTab(id){
 }
 const overlayIds=["influence-dialog","settings-dialog"];
 let returnFocus=null;
+function syncUtilityDialogState(){
+ for(const id of overlayIds){
+  const trigger=el(id==="influence-dialog"?"influence-open":"settings-open");
+  trigger.setAttribute("aria-expanded",String(!el(id).hidden));
+ }
+}
 function closeUtilityDialog(){
  const open=overlayIds.find(id=>!el(id).hidden);
  if(!open)return;
  el(open).hidden=true;
+ syncUtilityDialogState();
  const focusTarget=returnFocus;returnFocus=null;
  if(focusTarget?.isConnected)focusTarget.focus();
 }
@@ -88,10 +97,13 @@ function openUtilityDialog(id,trigger){
  if(!el("pokemon-dialog").hidden)closePokemon();
  closeUtilityDialog();
  returnFocus=trigger;el(id).hidden=false;
+ syncUtilityDialogState();
  el(id==="influence-dialog"?"influence-close":"settings-close").focus();
 }
-el("influence-open").addEventListener("click",()=>openUtilityDialog("influence-dialog",el("influence-open")));
+// The entire influence stat, including its live numeric value, is an interactive button.
+el("influence-open").addEventListener("click",event=>{event.preventDefault();openUtilityDialog("influence-dialog",el("influence-open"));});
 el("settings-open").addEventListener("click",()=>openUtilityDialog("settings-dialog",el("settings-open")));
+syncUtilityDialogState();
 for(const [id,close] of [["influence-dialog","influence-close"],["settings-dialog","settings-close"]]){
  el(close).addEventListener("click",closeUtilityDialog);
  el(id).addEventListener("click",event=>{if(event.target===el(id))closeUtilityDialog();});
@@ -153,7 +165,11 @@ function render(){
  renderPokemonDetails();
  for(const {type,value} of energyRows)value.textContent=state.energy[type].format()+" (+"+(rates[type]||{format:()=> "0"}).format()+"/초)";
  for(const ctl of controls){
-  const lvl=state.levels[ctl.def.id];ctl.autoButton.textContent=owns(state,"pikachu")?"자동구매 "+(state.autoBuy[ctl.def.id]?"ON":"OFF"):"🔒 피카츄 획득 시 자동구매";ctl.autoButton.disabled=!owns(state,"pikachu");ctl.autoButton.setAttribute("aria-pressed",String(Boolean(state.autoBuy[ctl.def.id])));ctl.level.textContent="Lv. "+lvl.toLocaleString("ko-KR");
+  const lvl=state.levels[ctl.def.id];ctl.autoButton.textContent=owns(state,"pikachu")?(state.autoBuy[ctl.def.id]?"자동 ON":"자동 OFF"):"자동 🔒";
+  ctl.autoButton.disabled=!owns(state,"pikachu");
+  ctl.autoButton.classList.toggle("enabled",Boolean(state.autoBuy[ctl.def.id]&&owns(state,"pikachu")));
+  ctl.autoButton.setAttribute("aria-label",ctl.def.name+" "+(owns(state,"pikachu")?"자동구매 "+(state.autoBuy[ctl.def.id]?"켜짐":"꺼짐"):"피카츄 획득 후 자동구매 해금"));
+  ctl.autoButton.setAttribute("aria-pressed",String(Boolean(state.autoBuy[ctl.def.id])));ctl.level.textContent="Lv. "+lvl.toLocaleString("ko-KR");
   if(lvl>=BALANCE.maxUpgradeLevel){ctl.priceValue.textContent="최대 레벨";ctl.button.disabled=true;continue;}
   const fee=upgradeCosts(ctl.def.id,lvl,state);
   const names={normal:"노말",grass:"풀",ground:"땅"};

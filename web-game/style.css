@@ -91,3 +91,26 @@ h2{font-size:clamp(15px,3.9vw,19px);line-height:1.2;margin:0}
 .modal-settings{margin-top:14px}
 #influence-dialog .pokemon-modal-fields span{flex-basis:145px}
 #influence-dialog .note{margin-top:12px}
+
+/* 2026-12-17: keep upgrade purchase and automation buttons adjacent. */
+.upgrade-actions{grid-column:2;grid-row:1 / span 2;display:flex;align-items:center;justify-content:flex-end;gap:5px;min-width:0}
+.upgrade-actions .btn{grid-column:auto;grid-row:auto;min-width:0;min-height:42px;white-space:nowrap;padding:6px 9px}
+.upgrade-actions .auto-toggle{min-width:56px;border-color:#779a84;background:#294638}
+.upgrade-actions .auto-toggle.enabled{background:#1f7450;border-color:#a7e4bc;color:white}
+.upgrade-actions .auto-toggle:disabled{opacity:.48}
+.stat-action{position:relative;z-index:1;display:flex;align-items:flex-start;justify-content:center;cursor:pointer;pointer-events:auto;touch-action:manipulation;background:#203a2b}
+.stat-action>*{pointer-events:none}
+.stat-action:hover,.stat-action:active{background:#2d573d}
+.stat-action[aria-expanded="true"]{border-color:#9ddbb2;background:#2b5540}
+@media(min-width:620px){
+ .upgrade-footer{display:flex;align-items:center;gap:6px}
+ .upgrade-actions{display:flex;flex:none;align-self:flex-end}
+ .upgrade-actions .btn{font-size:11px;padding:7px}
+ .upgrade-actions .auto-toggle{min-width:60px}
+}
+@media(max-width:360px){
+ .upgrade{column-gap:4px;padding-left:6px;padding-right:6px}
+ .upgrade-actions{gap:3px}
+ .upgrade-actions .btn{font-size:10px;padding:5px 6px}
+ .upgrade-actions .auto-toggle{min-width:49px}
+}
