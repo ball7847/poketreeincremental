@@ -32,12 +32,26 @@ function describe(result){
    followingWait:next===null?null:next-at,
    nearestEarlierSample:sample?.atSeconds??null});
  }
+ const intervalCauses=rows.filter(r=>r.level>=2).map(r=>{
+  const lv=r.level-1,start=result.milestones.TL[lv];
+  const until=r.atSeconds;
+  const llBuys=(result.diagnostics?.purchaseRecords??[]).filter(p=>p.kind==="leaves"&&p.atSeconds>=start&&p.atSeconds<=until);
+  const wait=result.diagnostics?.wallStats[lv]??null;
+  const spend=llBuys.reduce((sum,p)=>sum+Number(p.GPcost),0);
+  return {from:lv,to:r.level,seconds:r.waitSincePrevious,
+   leafPurchases:llBuys.length,leafGPSpent:spend,
+   leafUpgradeLevels:llBuys.map(p=>p.level),
+   GPBlockedSeconds:wait?.gpShort??null,
+   normalEnergyBlockedSeconds:wait?.energyShort??null,
+   blockedBothSeconds:wait?.bothShort??null,
+   affordableSeconds:wait?.affordable??null};
+ });
  const waits=rows.filter(r=>r.waitSincePrevious!==null).sort((a,b)=>b.waitSincePrevious-a.waitSincePrevious);
  const firstCatch=result.milestones.firstCatch;
  const highLevel=rows.filter(r=>r.level>=10);
  return {policy:result.policy,seed:result.seed,reachedTL20:result.reachedTL20,
   TL20AtSeconds:result.TL20AtSeconds,finalTL:result.final.tree,
-  topWaits:waits.slice(0,8),perTL:rows,
+  topWaits:waits.slice(0,8),perTL:rows,intervalCauses,
   waitsPostTL16:highLevel.filter(r=>r.level>16).reduce((sum,r)=>sum+r.waitSincePrevious,0),
   firstCatch:{
    rattata:firstCatch.rattata??null,pidgey:firstCatch.pidgey??null,
@@ -53,7 +67,7 @@ function describe(result){
 const {seeds,policies,horizonSeconds}=parseArgs();
 const records=[];
 for(const policy of policies)for(const seed of seeds){
- const result=simulateTl20({policy,seed,horizonSeconds,stepSeconds:1,sampleEverySeconds:120});
+ const result=simulateTl20({policy,seed,horizonSeconds,stepSeconds:1,sampleEverySeconds:120,diagnostics:true});
  records.push(describe(result));
 }
 const comparisons=policies.map(policy=>{
@@ -70,4 +84,4 @@ const comparisons=policies.map(policy=>{
 console.log(JSON.stringify({kind:"TL20-timewall-diagnostics",horizonSeconds,seeds,policies,
  caveats:["uses actual game engine and fixed purchasing policy, no offline/human reaction times",
   "level intervals include any LL/RL purchases, RNG and resource delays; not pure GP wait",
-  "Normal energy vs GP cause must be confirmed from fee/energy state separately"],comparisons,records},null,2));
+  "Wait classification is based on state at each tick start, not a causal counterfactual of alternative purchases"],comparisons,records},null,2));
