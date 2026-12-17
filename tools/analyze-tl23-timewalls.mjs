@@ -17,7 +17,7 @@ for(const policy of POLICIES){
   for(let from=1;from<=22;from++){
    const start=r.milestones.TL[from],end=r.milestones.TL[from+1];
    if(start==null||end==null)continue;
-   const inWindow=purchases.filter(p=>p.atSeconds>start&&p.atSeconds<=end);
+   const inWindow=purchases.filter(p=>p.atSeconds>=start&&p.atSeconds<end);
    const leaf=inWindow.filter(p=>p.kind==="leaves");
    const stem=inWindow.filter(p=>p.kind==="stem");
    const wall=r.diagnostics.wallStats[from]||{};
