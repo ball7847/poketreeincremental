@@ -68,22 +68,26 @@ test("LL pricing uses linear baseline with 1.4 scaling only above LL10",()=>{
  assert.equal(leafCost(10).compare(560),0);
  assert.equal(leafCost(20).compare(32107),0);
 });
-test("Grass energy is required beginning on the upgrade to LL10 and equals target level",()=>{
+test("Grass energy is required beginning on LL10 to LL11 and equals target level",()=>{
  for(const current of [0,8,9,10,11,18,19,20,29]){
   const fee=upgradeCosts("leaves",current);
   const target=current+1;
   assert.equal(fee.energyType,"grass");
-  assert.equal(fee.energy.compare(target>=10?target:0),0);
+  assert.equal(fee.energy.compare(target>=11?target:0),0);
  }
  assert.equal(upgradeCosts("tree",18).energy.compare(0),0);
  assert.equal(upgradeCosts("tree",19).energy.compare(10),0);
  assert.equal(upgradeCosts("root",19).energy.compare(10),0);
  const state={...freshState(),levels:{tree:1,leaves:9,root:0},
   growth:D.from(1e9),lifetime:D.from(1e9)};
- assert.equal(buy(state,"leaves").bought,false);
- const ready={...state,energy:{...state.energy,grass:D.from(10)}};
+ const toTen=buy(state,"leaves");
+ assert.equal(toTen.bought,true);
+ assert.equal(toTen.state.levels.leaves,10);
+ assert.equal(toTen.state.energy.grass.compare(0),0);
+ assert.equal(buy(toTen.state,"leaves").bought,false);
+ const ready={...toTen.state,energy:{...toTen.state.energy,grass:D.from(11)}};
  const purchased=buy(ready,"leaves");
  assert.equal(purchased.bought,true);
- assert.equal(purchased.state.levels.leaves,10);
+ assert.equal(purchased.state.levels.leaves,11);
  assert.equal(purchased.state.energy.grass.compare(0),0);
 });
