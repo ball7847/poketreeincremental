@@ -1,8 +1,9 @@
 import {freshState,UPGRADE_DEFS,cost,upgradeCosts,production,tick,buy,serialize,deserialize,influence,typeRates,toggleAutoBuy} from "./game.js";
 import {influenceAreaKm2,milestonesReached} from "./balance-model.js";
-import {SPECIES,TYPE_IDS,eligibleSpecies,arrivalIntervalSeconds,weightForCount,describeRequirements} from "./pokemon.js";
+import {SPECIES,TYPE_IDS,eligibleSpecies,arrivalIntervalSeconds} from "./pokemon.js";
 import {BALANCE} from "./balance-config.js";
-import {POKEMON_EFFECTS,owns} from "./pokemon-effects.js";
+import {owns} from "./pokemon-effects.js";
+import {pokemonInfo,spriteUrl} from "./pokemon-ui.js";
 const STORAGE_KEY="poketree.incremental.demo.v1";
 const el=id=>document.getElementById(id);
 let state=freshState();
@@ -21,23 +22,45 @@ const controls=UPGRADE_DEFS.map(def=>{
  const autoButton=document.createElement("button");autoButton.type="button";autoButton.className="btn secondary";autoButton.addEventListener("click",()=>{state=toggleAutoBuy(state,def.id);save(true);render();});
  foot.append(priceWrap,button);row.append(head,foot,autoButton);el("upgrades").append(row);return {def,level,priceValue,button,autoButton};
 });
+let selectedPokemon=null,previousPokemonFocus=null;
 const pokemonRows=SPECIES.map(s=>{
- const row=document.createElement("div");row.className="fact";const title=document.createElement("span");const value=document.createElement("strong");row.append(title,value);el("pokemon-list").append(row);return {s,title,value,row};
+ const button=document.createElement("button");button.type="button";button.className="pokemon-tile";button.setAttribute("aria-haspopup","dialog");
+ const image=document.createElement("img");image.src=spriteUrl(s.id);image.alt="";image.loading="lazy";
+ image.addEventListener("error",()=>{image.hidden=true;fallback.hidden=false;});
+ const fallback=document.createElement("span");fallback.textContent="🐾";fallback.hidden=true;
+ const badge=document.createElement("span");badge.className="pokemon-count";
+ const imageWrap=document.createElement("span");imageWrap.className="pokemon-image";imageWrap.append(image,fallback,badge);
+ const name=document.createElement("span");name.className="pokemon-label";name.textContent=s.name;
+ button.append(imageWrap,name);button.addEventListener("click",()=>openPokemon(s.id,button));
+ el("pokemon-list").append(button);return {s,button,badge};
 });
+function openPokemon(id,source){selectedPokemon=id;previousPokemonFocus=source;el("pokemon-dialog").hidden=false;renderPokemonDetails();el("pokemon-dialog-close").focus();}
+function closePokemon(){el("pokemon-dialog").hidden=true;selectedPokemon=null;if(previousPokemonFocus?.isConnected)previousPokemonFocus.focus();}
+el("pokemon-dialog-close").addEventListener("click",closePokemon);
+el("pokemon-dialog").addEventListener("click",e=>{if(e.target===el("pokemon-dialog"))closePokemon();});
+document.addEventListener("keydown",e=>{if(el("pokemon-dialog").hidden)return;if(e.key==="Escape"){e.preventDefault();closePokemon();}else if(e.key==="Tab"){e.preventDefault();el("pokemon-dialog-close").focus();}});
+function renderPokemonDetails(){
+ if(!selectedPokemon)return;
+ const species=SPECIES.find(s=>s.id===selectedPokemon);if(!species)return;
+ const p=pokemonInfo(species,state,influence(state));
+ el("pokemon-dialog-title").textContent=p.name+" · No."+String(p.pokedex).padStart(3,"0");
+ el("pokemon-dialog-image").src=p.sprite;
+ el("pokemon-dialog-image").alt=p.name;
+ el("pokemon-dialog-types").textContent=p.types;
+ el("pokemon-dialog-count").textContent=p.count.toLocaleString("ko-KR")+"마리";
+ el("pokemon-dialog-condition").textContent=p.condition;
+ el("pokemon-dialog-effect").textContent=p.effect;
+ el("pokemon-dialog-effect-status").textContent=p.active?"활성화":"미활성화 (최초 1마리 획득 시 활성화)";
+ el("pokemon-dialog-availability").textContent=p.canArrive?"유입 가능 · 현재 추첨 확률 "+p.chance.toFixed(2)+"%":"등장 조건 미충족";
+}
 const energyRows=TYPE_IDS.map(type=>{
  const row=document.createElement("div");row.className="fact";const title=document.createElement("span");title.textContent=type;const value=document.createElement("strong");row.append(title,value);el("energy-list").append(row);return {type,value,row};
 });
-const POKEMON_PAGE_SIZE=3,ENERGY_PAGE_SIZE=6;
-let pokemonPage=0,energyPage=0;
-function changePage(kind,delta){
- if(kind==="pokemon")pokemonPage=Math.max(0,Math.min(Math.ceil(pokemonRows.length/POKEMON_PAGE_SIZE)-1,pokemonPage+delta));
- else energyPage=Math.max(0,Math.min(Math.ceil(energyRows.length/ENERGY_PAGE_SIZE)-1,energyPage+delta));
- render();
-}
-for(const kind of ["pokemon","energy"]){
- el(kind+"-prev").addEventListener("click",()=>changePage(kind,-1));
- el(kind+"-next").addEventListener("click",()=>changePage(kind,1));
-}
+const ENERGY_PAGE_SIZE=6;
+let energyPage=0;
+function changeEnergyPage(delta){energyPage=Math.max(0,Math.min(Math.ceil(energyRows.length/ENERGY_PAGE_SIZE)-1,energyPage+delta));render();}
+el("energy-prev").addEventListener("click",()=>changeEnergyPage(-1));
+el("energy-next").addEventListener("click",()=>changeEnergyPage(1));
 function selectTab(id){
  for(const button of document.querySelectorAll(".nav-tab")){
   const active=button.dataset.tab===id;
@@ -49,6 +72,7 @@ function selectTab(id){
   section.classList.toggle("active",active);
   section.hidden=!active;
  }
+ if(!el("pokemon-dialog").hidden)closePokemon();
 }
 for(const button of document.querySelectorAll(".nav-tab"))button.addEventListener("click",()=>selectTab(button.dataset.tab));
 selectTab("tree");
@@ -66,17 +90,24 @@ function render(){
  const reached=milestonesReached(radius);el("milestones").textContent=reached.length?reached.map(x=>x+"km").join(", "):"없음";
  const candidates=eligibleSpecies(SPECIES,state,radius);const interval=arrivalIntervalSeconds(radius);
  el("arrival").textContent=candidates.length?Math.max(0,interval-state.arrivalElapsed).toFixed(2)+"초 / "+interval.toFixed(2)+"초":"대기 (등장 가능 0종)";
- const rates=typeRates(state);const total=candidates.reduce((a,s)=>a+weightForCount(state.pokemon[s.id]||0),0);
- pokemonRows.forEach(({row},i)=>{row.hidden=Math.floor(i/POKEMON_PAGE_SIZE)!==pokemonPage;});
+ const rates=typeRates(state);
+ 
  energyRows.forEach(({row},i)=>{row.hidden=Math.floor(i/ENERGY_PAGE_SIZE)!==energyPage;});
- el("pokemon-pager").textContent=(pokemonPage+1)+" / "+Math.ceil(pokemonRows.length/POKEMON_PAGE_SIZE);
+
  el("energy-pager").textContent=(energyPage+1)+" / "+Math.ceil(energyRows.length/ENERGY_PAGE_SIZE);
- el("pokemon-page-label").textContent=(pokemonPage*POKEMON_PAGE_SIZE+1)+"~"+Math.min(pokemonRows.length,(pokemonPage+1)*POKEMON_PAGE_SIZE)+"종";
- el("pokemon-prev").disabled=pokemonPage===0;
- el("pokemon-next").disabled=(pokemonPage+1)*POKEMON_PAGE_SIZE>=pokemonRows.length;
+ el("pokemon-page-label").textContent=SPECIES.length+"종 전체";
+
+
  el("energy-prev").disabled=energyPage===0;
  el("energy-next").disabled=(energyPage+1)*ENERGY_PAGE_SIZE>=energyRows.length;
- for(const {s,title,value,row} of pokemonRows){const count=state.pokemon[s.id]||0;const available=candidates.includes(s);title.textContent=s.name+" · "+s.types.join("/")+(available?"":" · "+describeRequirements(s))+" · "+POKEMON_EFFECTS[s.id].label;value.textContent=count.toLocaleString("ko-KR")+"마리"+(available?" · "+(100*weightForCount(count)/total).toFixed(1)+"%":" · 잠금")+(count>=1?" · 효과 활성":"");row.title=POKEMON_EFFECTS[s.id].label;}
+ for(const {s,button,badge} of pokemonRows){
+  const p=pokemonInfo(s,state,radius);
+  badge.textContent=p.count.toLocaleString("ko-KR");
+  button.classList.toggle("unowned",!p.active);
+  button.classList.toggle("eligible",p.canArrive&&!p.active);
+  button.setAttribute("aria-label",p.name+" "+p.count+"마리, 정보 보기");
+ }
+ renderPokemonDetails();
  for(const {type,value} of energyRows)value.textContent=state.energy[type].format()+" (+"+(rates[type]||{format:()=> "0"}).format()+"/초)";
  for(const ctl of controls){
   const lvl=state.levels[ctl.def.id];ctl.autoButton.textContent=owns(state,"pikachu")?"자동구매 "+(state.autoBuy[ctl.def.id]?"ON":"OFF"):"🔒 피카츄 획득 시 자동구매";ctl.autoButton.disabled=!owns(state,"pikachu");ctl.autoButton.setAttribute("aria-pressed",String(Boolean(state.autoBuy[ctl.def.id])));ctl.level.textContent="Lv. "+lvl.toLocaleString("ko-KR");
