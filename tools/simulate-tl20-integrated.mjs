@@ -1,0 +1,167 @@
+// TL20 integrated simulation: exercise the actual game tick(), buy(), Pokemon
+// lottery, GP effects, discounts, energy gates, radius and optional auto-buy.
+// This is a deterministic *policy experiment*, not a prediction of human play.
+import {freshState,tick,buy,upgradeCosts,production,influence,typeRates,toggleAutoBuy} from "../web-game/src/game.js";
+import {growthPerSecond} from "../web-game/src/balance-model.js";
+import {SPECIES} from "../web-game/src/pokemon.js";
+import {BALANCE} from "../web-game/src/balance-config.js";
+
+export const POLICIES=Object.freeze(["tree-only","roi-affordable","root10-roi"]);
+export const AUTO_MODES=Object.freeze(["none","tree","tree-leaves"]);
+const MARKER_LEVELS={tree:new Set([1,5,8,10,16,19,20]),leaves:new Set([1,5,10,11,20]),root:new Set([1,5,10])};
+const num=value=>value.raw.toNumber();
+function seededRng(seed){
+ let a=seed>>>0;
+ return ()=>{a=(a+0x6D2B79F5)>>>0;let t=Math.imul(a^(a>>>15),1|a);t^=t+Math.imul(t^(t>>>7),61|t);return ((t^(t>>>14))>>>0)/4294967296;};
+}
+function validateOptions({policy,seed,horizonSeconds,stepSeconds,auto,limitPurchasesPerStep}){
+ if(!POLICIES.includes(policy))throw new RangeError("Unknown purchase policy");
+ if(!AUTO_MODES.includes(auto))throw new RangeError("Unknown automation mode");
+ if(!Number.isSafeInteger(seed)||seed<0||seed>4294967295)throw new RangeError("Invalid RNG seed");
+ if(!Number.isSafeInteger(horizonSeconds)||horizonSeconds<1||horizonSeconds>7*86400)throw new RangeError("Invalid horizon");
+ if(![1,0.5,0.25].includes(stepSeconds))throw new RangeError("Invalid tick step");
+ if(!Number.isSafeInteger(limitPurchasesPerStep)||limitPurchasesPerStep<1||limitPurchasesPerStep>100)throw new RangeError("Invalid purchase limit");
+}
+function canBuy(state,id){
+ if(id!=="tree"&&state.levels.tree===0)return false;
+ const level=state.levels[id];
+ if(level>=BALANCE.maxUpgradeLevel)return false;
+ const fees=upgradeCosts(id,level,state);
+ return state.growth.compare(fees.growth)>=0&&state.energy[fees.energyType].compare(fees.energy)>=0;
+}
+function choosePurchase(state,policy){
+ if(policy==="tree-only")return canBuy(state,"tree")?"tree":null;
+ // root10-roi is an explicit RL10 Geodude unlocking scenario; RL gains
+ // radius/Pokemon access instead of immediate GP, so ROI alone cannot rank it.
+ if(policy==="root10-roi"&&state.levels.root<10&&canBuy(state,"root"))return "root";
+ const originalRate=num(production(state));
+ const candidates=[];
+ for(const id of ["tree","leaves"]){
+  if(!canBuy(state,id))continue;
+  const growthPrice=num(upgradeCosts(id,state.levels[id],state).growth);
+  const next={...state,levels:{...state.levels,[id]:state.levels[id]+1}};
+  const gain=num(production(next))-originalRate;
+  const score=gain>0?growthPrice/gain:Infinity;
+  candidates.push({id,score});
+ }
+ candidates.sort((a,b)=>a.score-b.score|| (a.id==="tree"?-1:1));
+ return candidates[0]?.id??null;
+}
+function snapshot(state,atSeconds){
+ const rates=typeRates(state);
+ return {atSeconds,tree:state.levels.tree,leaves:state.levels.leaves,
+  root:state.levels.root,GP:state.growth.toString(),GPperSecond:production(state).toString(),
+  grass:state.energy.grass.toString(),normal:state.energy.normal.toString(),
+  grassPerSecond:(rates.grass?.toString()??"0"),
+  normalPerSecond:(rates.normal?.toString()??"0"),
+  radiusKm:Number(influence(state).toFixed(5)),
+  pokemonTotal:Object.values(state.pokemon).reduce((a,b)=>a+b,0)};
+}
+export function simulateTl20({
+ policy="roi-affordable",seed=20261217,horizonSeconds=6*3600,
+ stepSeconds=1,auto="none",limitPurchasesPerStep=40,
+ sampleEverySeconds=300
+}={}){
+ validateOptions({policy,seed,horizonSeconds,stepSeconds,auto,limitPurchasesPerStep});
+ if(!Number.isFinite(sampleEverySeconds)||sampleEverySeconds<=0)throw new RangeError("Invalid sampling interval");
+ let state=freshState(),rng=seededRng(seed),rngDraws=0;
+ const random=()=>{rngDraws++;return rng();};
+ const events=[],samples=[],firstCatch={},milestones={TL:{},LL:{},RL:{}};
+ let manualPurchases=0,autoPurchases=0,lastSample=-Infinity,elapsed=0;
+ const recordUpgrade=(id,level,time,source)=>{
+  const kind={tree:"TL",leaves:"LL",root:"RL"}[id];
+  if(MARKER_LEVELS[id].has(level))events.push({atSeconds:time,kind,level,source});
+  if(milestones[kind][level]===undefined)milestones[kind][level]=time;
+ };
+ const compareLevels=(before,after,time,source)=>{
+  for(const id of ["tree","leaves","root"]){
+   for(let n=before.levels[id]+1;n<=after.levels[id];n++)recordUpgrade(id,n,time,source);
+  }
+ };
+ const purchase=atSeconds=>{
+  for(let j=0;j<limitPurchasesPerStep;j++){
+   const id=choosePurchase(state,policy);
+   if(!id)break;
+   const result=buy(state,id);
+   if(!result.bought)throw new Error("Policy chose an unaffordable upgrade");
+   state=result.state;manualPurchases++;
+   recordUpgrade(id,state.levels[id],atSeconds,"manual");
+  }
+ };
+ // Player may buy starting TL1 immediately from the 10 GP grant.
+ purchase(0);
+ for(let step=1;step<=Math.ceil(horizonSeconds/stepSeconds);step++){
+  const dt=Math.min(stepSeconds,horizonSeconds-elapsed);
+  if(dt<=0)break;
+  const before=state;
+  state=tick(state,dt,random);elapsed=Number((elapsed+dt).toFixed(8));
+  const autoDelta=["tree","leaves","root"].reduce((n,id)=>n+state.levels[id]-before.levels[id],0);
+  autoPurchases+=autoDelta;
+  compareLevels(before,state,elapsed,"auto");
+  for(const species of SPECIES){
+   const beforeCount=before.pokemon[species.id]??0,afterCount=state.pokemon[species.id]??0;
+   if(beforeCount===0&&afterCount>0){
+    firstCatch[species.id]=elapsed;
+    events.push({atSeconds:elapsed,kind:"first-catch",id:species.id,name:species.name});
+   }
+  }
+  // Pikachu unlock is game-driven; automation is player policy, never assumed.
+  if(auto!=="none" && (state.pokemon.pikachu??0)>0){
+   const requested=auto==="tree"?["tree"]:["tree","leaves"];
+   for(const id of requested)if(!state.autoBuy[id])state=toggleAutoBuy(state,id);
+  }
+  purchase(elapsed);
+  if(elapsed-lastSample>=sampleEverySeconds || state.levels.tree>=20){
+   samples.push(snapshot(state,elapsed));lastSample=elapsed;
+  }
+  if(state.levels.tree>=20)break;
+ }
+ const success=state.levels.tree>=20;
+ const last=snapshot(state,elapsed);
+ const bottlenecks={};
+ for(const id of ["tree","leaves","root"]){
+  const fees=upgradeCosts(id,state.levels[id],state);
+  bottlenecks[id]={nextLevel:state.levels[id]+1,
+   GPcost:fees.growth.toString(),type:fees.energyType,
+   energyCost:fees.energy.toString(),
+   lacksGP:state.growth.compare(fees.growth)<0,
+   lacksEnergy:state.energy[fees.energyType].compare(fees.energy)<0};
+ }
+ return {
+  kind:"integrated-game-engine-tl20-simulation",
+  policy,seed,horizonSeconds,stepSeconds,auto,elapsedSeconds:elapsed,
+  reachedTL20:success,TL20AtSeconds:success?elapsed:null,
+  TL10AtSeconds:milestones.TL[10]??null,
+  TL16AtSeconds:milestones.TL[16]??null,
+  rngDraws,manualPurchases,autoPurchases,
+  assumptions:["runs actual tick/buy/upgradeCosts, including all 15 Pokemon, weighted arrival RNG and first-catch bonuses",
+   "includes all 18 type energies and their production/multipliers, GP discounts and TL20 Normal-energy gate",
+   "root10-roi purchases RL to 10 to test Geodude/radius impact; other policies do not buy RL",
+   "manual purchases have zero reaction latency, with decisions only at each tick",
+   "auto-buy flags require Pikachu and follow actual engine order/one upgrade per enabled type per tick",
+   "no offline progression, region unlock, prestige, or human decision modeling",
+   "single seed is NOT a mean or an optimal player result"],
+  milestones:{TL:milestones.TL,LL:milestones.LL,RL:milestones.RL,firstCatch},
+  final:last,bottlenecks,events,samples
+ };
+}
+function cli(){
+ const args=Object.fromEntries(process.argv.slice(2).map(a=>{
+  const m=/^--([a-z-]+)=(.*)$/.exec(a);
+  if(!m)throw new RangeError("Expected --name=value argument");
+  return [m[1],m[2]];
+ }));
+ const allowed=new Set(["policy","seed","horizon","step","auto","sample"]);
+ for(const key of Object.keys(args))if(!allowed.has(key))throw new RangeError("Unknown option "+key);
+ return simulateTl20({
+  policy:args.policy??"roi-affordable",
+  seed:args.seed===undefined?20261217:Number(args.seed),
+  horizonSeconds:args.horizon===undefined?21600:Number(args.horizon),
+  stepSeconds:args.step===undefined?1:Number(args.step),
+  auto:args.auto??"none",
+  sampleEverySeconds:args.sample===undefined?300:Number(args.sample)
+ });
+}
+if(process.argv[1]&&import.meta.url.endsWith("/"+process.argv[1].replaceAll("\\","/").split("/").pop())){
+ console.log(JSON.stringify(cli(),null,2));
+}
