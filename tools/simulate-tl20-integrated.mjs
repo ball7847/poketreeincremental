@@ -169,7 +169,7 @@ export function simulateTl20({
   TL10AtSeconds:milestones.TL[10]??null,
   TL16AtSeconds:milestones.TL[16]??null,
   rngDraws,manualPurchases,autoPurchases,
-  assumptions:["runs actual tick/buy/upgradeCosts, including all 15 Pokemon, weighted arrival RNG and first-catch bonuses",
+  assumptions:["runs actual tick/buy/upgradeCosts, including all 41 Pokemon species/forms, weighted arrival RNG and first-catch bonuses",
    "includes all 18 type energies and their production/multipliers, GP discounts and TL20 Normal-energy gate",
    "after TL20 the ROI policy may purchase SL; SL GP-only costs scale x10 and amplify LL by LL^(1+SL/20)",
    "root10-roi purchases RL to 10 to test Geodude/radius impact; other policies do not buy RL",
