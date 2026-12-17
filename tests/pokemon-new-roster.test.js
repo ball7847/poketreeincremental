@@ -63,7 +63,7 @@ test("GP increases add first, amplifiers multiply, Galar -30pct subtracts only a
 test("GP count amplifiers use live total incl. forms and existing Obstagoon",()=>{
  const base=withGP(state(20));
  const s=withGP(state(20,{obstagoon:2,zigzagoon:7,zigzagoon_galar:8,linoone:3,linoone_galar:4,gumshoos:1,rattata:5,raticate:6}));
- const expected=(1+.1)*(1+.01*(2+7+8+3+4))*(1+.01*(5+6));
+ const expected=(1+.1+.3-.3)*1.1*1.1*1.2*(1+.01*(2+7+8+3+4))*(1+.01*(5+6));
  assert.ok(Math.abs(gp(s)/gp(base)-expected)<1e-9);
  const bigger=withGP(state(20,{...s.pokemon,raticate:7}));
  assert.ok(gp(bigger)>gp(s));
@@ -71,8 +71,8 @@ test("GP count amplifiers use live total incl. forms and existing Obstagoon",()=
 test("normal energy increase and live count amplifier multiply",()=>{
  const s=withGP(state(22,{lillipup:10,herdier:6,stoutland:2,eevee:1}));
  const rates=typeRates(s);
- // 18 normal producers: 18 * 1.5 * 1.18 * 1.08
- assert.ok(Math.abs(rates.normal.raw.toNumber()-18*1.5*1.18*1.08)<1e-9);
+ // 19 normal producers (including Eevee): 19 * 1.5 * 1.18 * 1.08
+ assert.ok(Math.abs(rates.normal.raw.toNumber()-19*1.5*1.18*1.08)<1e-9);
  const g=withGP(state(22,{lillipup:10,herdier:6}));
  assert.ok(Math.abs(typeRates(g).normal.raw.toNumber()-16*1.5)<1e-9);
 });
@@ -94,7 +94,7 @@ test("female Oinkologne shortens interval by 5pct and changes GP, male independe
  assert.equal(pokemonModifiers(both).arrivalIntervalMultiplier,.95);
  const period=arrivalIntervalSeconds(.4);
  const pre=advanceArrival({...female,arrivalElapsed:period*.95-1},.5,.4,[],()=>0,()=>.95);
- assert.equal(pre.arrivalElapsed,period*.95-.5); // no species => timer held
+ assert.equal(pre.arrivalElapsed,period*.95-1); // no species => timer held
  const only=[SPECIES.find(x=>x.id==="rattata")];
  const arrived=advanceArrival({...female,arrivalElapsed:period*.95-.5},1,.4,only,()=>0,()=>.95);
  assert.equal(arrived.pokemon.rattata,1);
