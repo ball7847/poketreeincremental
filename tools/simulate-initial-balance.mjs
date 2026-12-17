@@ -52,7 +52,7 @@ if(direct){
   console.log(JSON.stringify({
     kind:"synthetic-early-game-only",
     limits:["0.25-second purchase polling","comparison of selected policies, not global optimum",
-      "no Pokemon/root/region/automation/offline/prestige","LL capped at 9 because no Grass energy is produced",
+      "no Pokemon/root/region/automation/offline/prestige","LL capped at 10 because no Grass energy is produced",
       "does not predict human elapsed time","TL10 360s target is strategy-dependent; Pokemon effects excluded"],results
   },null,2));
 }
