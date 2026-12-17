@@ -6,7 +6,7 @@ import {treeCost,leafCost,growthPerSecond} from "../web-game/src/balance-model.j
 import {BALANCE} from "../web-game/src/balance-config.js";
 
 export function optimizeTree10({
- targetTree=10,maxLeaf=9,maxSeconds=600,
+ targetTree=10,maxLeaf=10,maxSeconds=600,
  stepSeconds=BALANCE.simulation.purchaseCheckIntervalSeconds,
  maxLabelsPerPair=500
 }={}){
