@@ -21,7 +21,7 @@ export function cost(def,level,state=null){
  const base=def.id==="tree"?treeCost(level):def.id==="leaves"?leafCost(level):def.id==="root"?rootCost(level):def.id==="stem"?stemCost(level):null;
  if(!base)throw new RangeError("Unknown upgrade");
  // Apply discounts first, then round the actual GP purchase price down.
- return (state?base.mul(pokemonModifiers(state).discount[def.id]):base).floor();
+ return (state?base.mul(pokemonModifiers(state).discount[def.id]??1):base).floor();
 }
 // Only energy type and level threshold are approved; amounts use experimental tuning.
 export function upgradeCosts(id,level,state=null){
