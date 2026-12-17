@@ -26,9 +26,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
-      HORIZON: ${{ github.event_name == 'workflow_dispatch' && inputs.horizon_seconds || '900' }}
+      HORIZON: ${{ github.event_name == 'workflow_dispatch' && inputs.horizon_seconds || '21600' }}
       SEEDS: ${{ github.event_name == 'workflow_dispatch' && inputs.seeds || '20261217' }}
-      POLICIES: ${{ github.event_name == 'workflow_dispatch' && inputs.policies || 'roi-affordable' }}
+      POLICIES: ${{ github.event_name == 'workflow_dispatch' && inputs.policies || 'roi-affordable,tree-only,root10-roi' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
