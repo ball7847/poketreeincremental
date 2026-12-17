@@ -40,7 +40,7 @@ export const POKEMON_EFFECTS=Object.freeze({
  wooloo:{"kind":"increase","target":"gp","value":0.8,"label":"GP 획득량 +80%"},
  dubwool:{"kind":"amplify","target":"gp","value":1.8,"label":"GP 획득량 ×1.80"},
  lechonk:{"kind":"increase","target":"gp","value":0.9,"label":"GP 획득량 +90%"},
- oinkologne_female:{"kind":"compound","components":[{"kind":"amplify","target":"gp","value":1.5},{"kind":"arrival-interval","value":0.95}],"label":"GP 획득량 ×1.50 · 포켓몬 유입 간격 -5%"},
+ oinkologne_female:{"kind":"compound","components":[{"kind":"amplify","target":"gp","value":1.5},{"kind":"arrival-interval","value":0.95}],"label":"GP 획득량 ×1.50 · 포켓몬 등장속도 -5%"},
  oinkologne_male:{"kind":"compound","components":[{"kind":"amplify","target":"gp","value":1.5},{"kind":"discount","target":"root","value":0.1}],"label":"GP 획득량 ×1.50 · RL 비용 10% 감소"}
 });
 export const owns=(state,id)=>(state.pokemon?.[id]??0)>=1;
@@ -61,7 +61,7 @@ export function pokemonModifiers(state){
     if(effect.target==="gp")result.gpAmplify*=factor;
     else result.energyAmplify[effect.target]=(result.energyAmplify[effect.target]??1)*factor;
    }else if(effect.kind==="arrival-interval"){
-    result.arrivalIntervalMultiplier*=effect.value;
+    result.arrivalIntervalMultiplier/=effect.value;
    }
   }
  }
