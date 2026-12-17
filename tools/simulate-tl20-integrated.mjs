@@ -6,7 +6,7 @@ import {growthPerSecond} from "../web-game/src/balance-model.js";
 import {SPECIES} from "../web-game/src/pokemon.js";
 import {BALANCE} from "../web-game/src/balance-config.js";
 
-export const POLICIES=Object.freeze(["tree-only","roi-affordable","root10-roi"]);
+export const POLICIES=Object.freeze(["tree-only","roi-affordable","root10-roi","freeze-ll-at-tl18","freeze-ll-at-tl19"]);
 export const AUTO_MODES=Object.freeze(["none","tree","tree-leaves"]);
 const MARKER_LEVELS={tree:new Set([1,5,8,10,16,19,20]),leaves:new Set([1,5,10,11,20]),root:new Set([1,5,10])};
 const num=value=>value.raw.toNumber();
@@ -31,6 +31,9 @@ function canBuy(state,id){
 }
 function choosePurchase(state,policy){
  if(policy==="tree-only")return canBuy(state,"tree")?"tree":null;
+ if((policy==="freeze-ll-at-tl18"&&state.levels.tree>=18)||
+    (policy==="freeze-ll-at-tl19"&&state.levels.tree>=19))
+   return canBuy(state,"tree")?"tree":null;
  // root10-roi is an explicit RL10 Geodude unlocking scenario; RL gains
  // radius/Pokemon access instead of immediate GP, so ROI alone cannot rank it.
  if(policy==="root10-roi"&&state.levels.root<10&&canBuy(state,"root"))return "root";
