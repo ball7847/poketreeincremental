@@ -19,7 +19,7 @@ test("first owned Pokemon triggers effect once irrespective of extra copies",()=
  assert.ok(Math.abs(influence(monkey)/influence(base)-1.05)<1e-12);
 });
 test("discounts multiply without reducing energy costs",()=>{
- const s=withPokemon({weedle:1,caterpie:1,kakuna:1,metapod:1},{levels:{tree:1,leaves:0,root:0}});
+ const s=withPokemon({weedle:1,caterpie:1,kakuna:1,metapod:1},{levels:{tree:10,leaves:0,root:0}});
  const price=upgradeCosts("leaves",0,s).growth;
  assert.equal(price.compare(Math.floor(upgradeCosts("leaves",0).growth.raw.toNumber()*Math.pow(.97,4))),0);
  assert.equal(upgradeCosts("root",0,s).growth.compare(Math.floor(upgradeCosts("root",0).growth.raw.toNumber()*.97**2)),0);
@@ -50,14 +50,14 @@ test("Pikachu unlocks toggles and auto-buy uses normal GP/energy costs",()=>{
  assert.equal(s.autoBuy.leaves,false);
  s=toggleAutoBuy(s,"tree");
  assert.equal(runAutoBuy(s).levels.tree,1);
- const target=withPokemon({pikachu:1},{growth:D.from("1e1000"),lifetime:D.from("1e1000"),levels:{tree:19,leaves:0,root:0}});
+ const target=withPokemon({pikachu:1},{growth:D.from("1e1000"),lifetime:D.from("1e1000"),levels:{tree:19,leaves:0,root:0,stem:0}});
  const auto=runAutoBuy(toggleAutoBuy(target,"tree"));
  assert.equal(auto.levels.tree,19); // required normal energy not available
  const active=toggleAutoBuy(target,"tree");
  const save=deserialize(serialize(active));
  assert.equal(save.autoBuy.tree,true);
  const noPikachu=withPokemon({},{autoBuy:{tree:true,leaves:true,root:true}});
- assert.deepEqual(deserialize(serialize(noPikachu)).autoBuy,{tree:false,leaves:false,root:false});
+ assert.deepEqual(deserialize(serialize(noPikachu)).autoBuy,{tree:false,leaves:false,root:false,stem:false});
  const fromOld={...JSON.parse(serialize(s)),version:3};
  delete fromOld.autoBuy;
  assert.deepEqual(deserialize(JSON.stringify(fromOld)).autoBuy,{tree:false,leaves:false,root:false});
