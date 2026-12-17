@@ -27,7 +27,7 @@ jobs:
     timeout-minutes: 25
     env:
       HORIZON: ${{ github.event_name == 'workflow_dispatch' && inputs.horizon_seconds || '21600' }}
-      SEEDS: ${{ github.event_name == 'workflow_dispatch' && inputs.seeds || '20261217' }}
+      SEEDS: ${{ github.event_name == 'workflow_dispatch' && inputs.seeds || '20261217,20261218,20261219' }}
       POLICIES: ${{ github.event_name == 'workflow_dispatch' && inputs.policies || 'roi-affordable,tree-only,root10-roi' }}
     steps:
       - uses: actions/checkout@v4
@@ -44,7 +44,7 @@ jobs:
           node --input-type=module -e '
             import fs from "node:fs";
             const result=JSON.parse(fs.readFileSync("tl20-results.json","utf8"));
-            console.log(JSON.stringify({kind:result.kind,horizon:result.horizon,groups:result.groups},null,2));
+            console.log(JSON.stringify({kind:result.kind,horizon:result.horizon,groups:result.groups,runs:result.runs},null,2));
             fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, 
               "## TL20 integrated simulation\\n\\n" +
               "Full JSON is attached as tl20-results. Incomplete runs are censored, NOT counted as finishes.\\n\\n" +
