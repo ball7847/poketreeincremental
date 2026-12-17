@@ -18,7 +18,7 @@ test("integrated TL20 sim is deterministic for identical seed, policy and tick h
 });
 test("integrated engine respects TL20 normal gate, LL11 grass gate and first-catch GP effects",()=>{
  assert.equal(SPECIES.length,15);
- const state={...freshState(),levels:{tree:19,leaves:10,root:0},growth:D.from("1e12"),lifetime:D.from("1e12")};
+ const state={...freshState(),levels:{tree:19,leaves:10,root:0,stem:0},growth:D.from("1e12"),lifetime:D.from("1e12")};
  const tlFee=upgradeCosts("tree",19,state),llFee=upgradeCosts("leaves",10,state);
  assert.equal(tlFee.energyType,"normal");
  assert.equal(tlFee.energy.compare(10),0);
