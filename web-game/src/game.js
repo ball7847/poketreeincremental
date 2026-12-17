@@ -17,7 +17,8 @@ export function freshState(){return {growth:D.from(10),lifetime:ZERO,levels:{tre
 export function cost(def,level,state=null){
  const base=def.id==="tree"?treeCost(level):def.id==="leaves"?leafCost(level):def.id==="root"?rootCost(level):null;
  if(!base)throw new RangeError("Unknown upgrade");
- return state?base.mul(pokemonModifiers(state).discount[def.id]):base;
+ // Apply discounts first, then round the actual GP purchase price down.
+ return (state?base.mul(pokemonModifiers(state).discount[def.id]):base).floor();
 }
 // Only energy type and level threshold are approved; amounts use experimental tuning.
 export function upgradeCosts(id,level,state=null){
@@ -25,7 +26,7 @@ export function upgradeCosts(id,level,state=null){
  const growth=cost({id},level,state);
  const target=level+1,energyType=BALANCE.energyGate.types[id];
  const energy=target>=BALANCE.energyGate.startTargetLevel
-   ?D.from(BALANCE.energyGate.baseCost).mul(D.from(BALANCE.energyGate.geometric).powInt(target-BALANCE.energyGate.startTargetLevel)):ZERO;
+   ?D.from(BALANCE.energyGate.baseCost).mul(D.from(BALANCE.energyGate.geometric).powInt(target-BALANCE.energyGate.startTargetLevel)).floor():ZERO;
  return {growth,energyType,energy};
 }
 export function rootCosts(level){
