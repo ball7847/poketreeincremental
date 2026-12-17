@@ -28,7 +28,7 @@ test("all three upgrade costs are floored, including discounted GP and energy ga
    assert.equal(costs.energy.compare(costs.energy.floor()),0);
   }
  }
- assert.equal(leafCost(1).compare(23),0);
+ assert.equal(leafCost(1).compare(65),0);
  assert.equal(rootCost(1).compare(17),0);
  assert.equal(upgradeCosts("tree",19).energy.compare(10),0);
  assert.equal(upgradeCosts("tree",20).energy.compare(15),0);
@@ -59,11 +59,31 @@ test("TL0 cannot spend starter GP on LL/RL and block GP production",()=>{
  assert.equal(buy({...grown,growth:D.from(30),lifetime:D.from(30)},"leaves").bought,true);
 });
 
-test("LL pricing is a single 2.35 geometric curve at every level without a breakpoint",()=>{
- for(const n of [0,1,2,5,9,10,11,15,19,20,21,25,30]){
-  const expected=Math.floor(10*Math.pow(2.35,n));
+test("LL pricing uses linear baseline with 1.4 scaling only above LL10",()=>{
+ for(const n of [0,1,2,5,9,10,11,12,15,19,20,21,25,30]){
+  const expected=Math.floor((10+55*n)*Math.pow(1.4,Math.max(0,n-10)));
   assert.equal(leafCost(n).compare(expected),0,"LL "+n);
  }
  assert.equal(leafCost(0).compare(10),0);
- assert.equal(leafCost(20).compare(263850089),0);
+ assert.equal(leafCost(10).compare(560),0);
+ assert.equal(leafCost(20).compare(32107),0);
+});
+test("Grass energy is required beginning on the upgrade to LL10 and equals target level",()=>{
+ for(const current of [0,8,9,10,11,18,19,20,29]){
+  const fee=upgradeCosts("leaves",current);
+  const target=current+1;
+  assert.equal(fee.energyType,"grass");
+  assert.equal(fee.energy.compare(target>=10?target:0),0);
+ }
+ assert.equal(upgradeCosts("tree",18).energy.compare(0),0);
+ assert.equal(upgradeCosts("tree",19).energy.compare(10),0);
+ assert.equal(upgradeCosts("root",19).energy.compare(10),0);
+ const state={...freshState(),levels:{tree:1,leaves:9,root:0},
+  growth:D.from(1e9),lifetime:D.from(1e9)};
+ assert.equal(buy(state,"leaves").bought,false);
+ const ready={...state,energy:{...state.energy,grass:D.from(10)}};
+ const purchased=buy(ready,"leaves");
+ assert.equal(purchased.bought,true);
+ assert.equal(purchased.state.levels.leaves,10);
+ assert.equal(purchased.state.energy.grass.compare(0),0);
 });
