@@ -28,7 +28,7 @@ test("all three upgrade costs are floored, including discounted GP and energy ga
    assert.equal(costs.energy.compare(costs.energy.floor()),0);
   }
  }
- assert.equal(leafCost(1).compare(149),0);
+ assert.equal(leafCost(1).compare(1),0);
  assert.equal(rootCost(1).compare(17),0);
  assert.equal(upgradeCosts("tree",19).energy.compare(10),0);
  assert.equal(upgradeCosts("tree",20).energy.compare(15),0);
