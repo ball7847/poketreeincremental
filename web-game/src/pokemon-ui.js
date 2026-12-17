@@ -6,7 +6,7 @@ const TYPES={normal:"노말",fire:"불꽃",water:"물",electric:"전기",grass:"
 const FORM_SPRITE_IDS=Object.freeze({zigzagoon_galar:10174,linoone_galar:10175,oinkologne_female:10254});
 export function spriteUrl(id){
  if(!POKEDEX[id])throw new RangeError("Unknown Pokemon");
- return "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/"+POKEDEX[id]+".png";
+ return "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/"+(FORM_SPRITE_IDS[id]??POKEDEX[id])+".png";
 }
 export function pokemonInfo(species,state,radius){
  const available=eligibleSpecies(SPECIES,state,radius);
