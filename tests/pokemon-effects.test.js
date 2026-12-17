@@ -60,7 +60,7 @@ test("Pikachu unlocks toggles and auto-buy uses normal GP/energy costs",()=>{
  assert.deepEqual(deserialize(serialize(noPikachu)).autoBuy,{tree:false,leaves:false,root:false,stem:false});
  const fromOld={...JSON.parse(serialize(s)),version:3};
  delete fromOld.autoBuy;
- assert.deepEqual(deserialize(JSON.stringify(fromOld)).autoBuy,{tree:false,leaves:false,root:false});
+ assert.deepEqual(deserialize(JSON.stringify(fromOld)).autoBuy,{tree:false,leaves:false,root:false,stem:false});
  assert.throws(()=>deserialize(JSON.stringify({...JSON.parse(serialize(s)),autoBuy:{tree:"yes",leaves:false,root:false}})));
 });
 
