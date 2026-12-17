@@ -1,5 +1,5 @@
 import {freshState,UPGRADE_DEFS,cost,upgradeCosts,production,tick,buy,serialize,deserialize,influence,typeRates,toggleAutoBuy} from "./game.js";
-import {influenceAreaKm2,milestonesReached} from "./balance-model.js";
+import {influenceAreaKm2,milestonesReached,growthPerSecond} from "./balance-model.js";
 import {SPECIES,TYPE_IDS,eligibleSpecies,arrivalIntervalSeconds} from "./pokemon.js";
 import {BALANCE} from "./balance-config.js";
 import {owns} from "./pokemon-effects.js";
@@ -19,14 +19,14 @@ const controls=UPGRADE_DEFS.map(def=>{
  const head=document.createElement("div");head.className="upgrade-heading";
  const icon=document.createElement("span");icon.className="upgrade-icon";icon.setAttribute("aria-hidden","true");icon.textContent=def.id==="tree"?"🌳":def.id==="leaves"?"🍃":"🌱";
  const info=document.createElement("div");const name=document.createElement("h3");name.textContent=def.name;const level=document.createElement("span");level.className="upgrade-level";
- const description=document.createElement("p");description.textContent=def.description;info.append(name,level,description);head.append(icon,info);
+ const description=document.createElement("p");description.textContent=def.description;const currentEffect=document.createElement("p");currentEffect.className="upgrade-current-effect";currentEffect.setAttribute("data-upgrade-effect",def.id);info.append(name,level,description,currentEffect);head.append(icon,info);
  const foot=document.createElement("div");foot.className="upgrade-footer";const priceWrap=document.createElement("div");priceWrap.className="upgrade-price";const caption=document.createElement("small");caption.textContent="다음 강화 비용";const priceValue=document.createElement("strong");priceWrap.append(caption,priceValue);
  const button=document.createElement("button");button.type="button";button.className="btn";button.textContent="성장";button.setAttribute("aria-label",def.name+" 성장");
  button.addEventListener("click",()=>{const outcome=buy(state,def.id);if(!outcome.bought)return;state=outcome.state;save(true);render();el("status").textContent=def.name+" 강화 완료";});
  const autoButton=document.createElement("button");autoButton.type="button";autoButton.className="btn secondary auto-toggle";autoButton.setAttribute("aria-label",def.name+" 자동구매");
  autoButton.addEventListener("click",()=>{state=toggleAutoBuy(state,def.id);save(true);render();});
  const actions=document.createElement("div");actions.className="upgrade-actions";actions.append(button,autoButton);
- foot.append(priceWrap,actions);row.append(head,foot);el("upgrades").append(row);return {def,level,priceValue,button,autoButton};
+ foot.append(priceWrap,actions);row.append(head,foot);el("upgrades").append(row);return {def,level,priceValue,button,autoButton,currentEffect};
 });
 let selectedPokemon=null,previousPokemonFocus=null;
 const pokemonRows=SPECIES.map(s=>{
@@ -159,7 +159,15 @@ function render(){
  }
  renderPokemonDetails();
  for(const {type,value} of energyRows)value.textContent=state.energy[type].format()+" (+"+(rates[type]||{format:()=> "0"}).format()+"/초)";
+ const baseGp=growthPerSecond(state.levels.tree,0);
+ const leafBonus=state.levels.leaves*Number(BALANCE.leaves.additiveBonusPerLevel);
+ const leafExtra=baseGp.mul(leafBonus);
+ const rootZeroState={...state,levels:{...state.levels,root:0}};
+ const rootRadiusContribution=Math.max(0,influence(state)-influence(rootZeroState));
  for(const ctl of controls){
+  if(ctl.def.id==="tree")ctl.currentEffect.textContent="기본 GP 생산: "+baseGp.format()+" GP/초";
+  if(ctl.def.id==="leaves")ctl.currentEffect.textContent="현재 GP 증가: +"+(leafBonus*100).toLocaleString("ko-KR",{maximumFractionDigits:2})+"% (+"+leafExtra.format()+" GP/초)";
+  if(ctl.def.id==="root")ctl.currentEffect.textContent="현재 영향력 증가: +"+rootRadiusContribution.toFixed(5)+" km";
   const lvl=state.levels[ctl.def.id];ctl.autoButton.textContent=owns(state,"pikachu")?(state.autoBuy[ctl.def.id]?"자동 ON":"자동 OFF"):"자동 🔒";
   ctl.autoButton.disabled=!owns(state,"pikachu");
   ctl.autoButton.classList.toggle("enabled",Boolean(state.autoBuy[ctl.def.id]&&owns(state,"pikachu")));
