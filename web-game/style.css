@@ -128,3 +128,12 @@ h2{font-size:clamp(15px,3.9vw,19px);line-height:1.2;margin:0}
 .save-danger{display:flex;align-items:center;gap:12px;padding-top:8px;border-top:1px solid #47634e}
 .save-danger .status{min-width:0;flex:1}
 @media(max-height:690px){#settings-dialog .pokemon-modal{max-height:94dvh}.save-manager{gap:7px}.save-section{padding:8px;gap:6px}}
+
+
+/* 18 type energies: 2 columns × 9 rows, all visible without pagination. */
+.energy-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(9,minmax(0,1fr));gap:4px 6px;flex:1;min-height:0;padding:7px;overflow:hidden;align-content:stretch}
+.energy-grid .fact{display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:2px;min-width:0;min-height:0;padding:4px 6px;border:1px solid #355a43;border-radius:8px;background:#203b2b;font-size:10px}
+.energy-grid .fact span{font-size:10px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.energy-grid .fact strong{max-width:none;font-size:clamp(8px,2.25vw,11px);line-height:1.15;white-space:nowrap;text-align:left;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+@media(min-width:620px){.energy-grid{gap:7px;padding:12px}.energy-grid .fact{padding:7px 10px}.energy-grid .fact span{font-size:12px}.energy-grid .fact strong{font-size:12px}}
+@media(max-height:690px){.energy-grid{gap:2px;padding:4px}.energy-grid .fact{padding:2px 5px}.energy-grid .fact span{font-size:9px}.energy-grid .fact strong{font-size:9px}}
