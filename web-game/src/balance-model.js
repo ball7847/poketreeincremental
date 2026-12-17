@@ -16,10 +16,10 @@ export const treeCost = level => {
   return D.from(BALANCE.tree.baseCost).mul(D.from(BALANCE.tree.geometric).powInt(n)).floor();
 };
 export const leafCost = level => {
-  const n=integerLevel(level);
-  return D.from(BALANCE.leaves.baseCost)
-    .mul(D.from(BALANCE.leaves.geometric).powInt(n))
-    .floor();
+  const n=integerLevel(level),params=BALANCE.leaves;
+  const linear=D.from(params.baseCost).add(D.from(params.linearIncrement).mul(n));
+  const scaledLevels=Math.max(0,n-params.scalingStartLevel);
+  return linear.mul(D.from(params.scalingMultiplier).powInt(scaledLevels)).floor();
 };
 export const rootCost = level => scaledPrice(BALANCE.root,level);
 
