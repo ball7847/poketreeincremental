@@ -5,9 +5,9 @@ import {weightForCount,arrivalIntervalSeconds,drawSpecies,eligibleSpecies,advanc
 import {freshState,upgradeCosts,tick,buy,serialize,deserialize,influence} from "../web-game/src/game.js";
 const eligible=state=>eligibleSpecies(SPECIES,state,influence(state)).map(s=>s.id);
 const stateWith=(patch={})=>({...freshState(),...patch,levels:{...freshState().levels,...patch.levels}});
-test("approved roster has exactly 15 unique species; no Pokemon at start",()=>{
- assert.equal(SPECIES.length,15);
- assert.equal(new Set(SPECIES.map(s=>s.id)).size,15);
+test("approved roster has exactly 41 unique species; no Pokemon at start",()=>{
+ assert.equal(SPECIES.length,41);
+ assert.equal(new Set(SPECIES.map(s=>s.id)).size,41);
  assert.deepEqual(eligible(freshState()),[]);
  const inactive=tick(freshState(),1);
  assert.equal(inactive.arrivalElapsed,0);
