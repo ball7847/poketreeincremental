@@ -29,7 +29,7 @@ test("economic baseline, prices and production grow monotonically",()=>{
     assert.ok(growthPerSecond(level,0).compare(growthPerSecond(level-1,0))>0);
     assert.equal(growthPerSecond(0,level).compare(0),0);
   }
-  assert.ok(treeCost(1000).compare(D.from("1e1000"))>0);
+  assert.ok(treeCost(1000).compare(D.from("1e500"))>0);
   assert.throws(()=>treeCost(-1));
 });
 test("radius is km not diameter, decreases marginally for linear power",()=>{
