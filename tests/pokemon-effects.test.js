@@ -1,0 +1,65 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {LargeNumber as D} from "../web-game/src/large-number.js";
+import {SPECIES} from "../web-game/src/pokemon.js";
+import {POKEMON_EFFECTS} from "../web-game/src/pokemon-effects.js";
+import {freshState,production,influence,typeRates,upgradeCosts,buy,toggleAutoBuy,runAutoBuy,tick,serialize,deserialize} from "../web-game/src/game.js";
+const withPokemon=(pokemon,patch={})=>({...freshState(),...patch,pokemon});
+test("all 14 species have unique effect definitions and correct Eevee multiplier",()=>{
+ assert.deepEqual(Object.keys(POKEMON_EFFECTS).sort(),SPECIES.map(s=>s.id).sort());
+ assert.equal(POKEMON_EFFECTS.eevee.value,1.08);
+});
+test("first owned Pokemon triggers effect once irrespective of extra copies",()=>{
+ const base=withPokemon({});
+ const one=withPokemon({rattata:1,pidgey:1,spearow:1});
+ const many=withPokemon({rattata:99,pidgey:200,spearow:33});
+ assert.equal(production(one).compare(production(base).mul(1.45)),0);
+ assert.equal(production(one).compare(production(many)),0);
+ const monkey=withPokemon({mankey:1});
+ assert.ok(Math.abs(influence(monkey)/influence(base)-1.05)<1e-12);
+});
+test("discounts multiply without reducing energy costs",()=>{
+ const s=withPokemon({weedle:1,caterpie:1,kakuna:1,metapod:1});
+ const price=upgradeCosts("leaves",0,s).growth;
+ assert.ok(Math.abs(price.raw.toNumber()/upgradeCosts("leaves",0).growth.raw.toNumber()-Math.pow(.95,4))<1e-12);
+ assert.ok(Math.abs(upgradeCosts("root",0,s).growth.raw.toNumber()/upgradeCosts("root",0).growth.raw.toNumber()-.95**2)<1e-12);
+ const gate=upgradeCosts("leaves",19,s),base=upgradeCosts("leaves",19);
+ assert.equal(gate.energy.compare(base.energy),0);
+ const rich={...s,growth:D.from("1e1000"),lifetime:D.from("1e1000")};
+ assert.equal(buy(rich,"leaves").state.growth.compare(rich.growth),0); // large-number precision may swallow small costs
+ const small={...s,growth:D.from(100),lifetime:D.from(100)};
+ assert.equal(buy(small,"leaves").state.growth.compare(D.from(100).sub(price)),0);
+});
+test("type energy increase and amplification follow separate operators",()=>{
+ const s=withPokemon({geodude:1,bulbasaur:1,charmander:1,squirtle:1,eevee:1});
+ const rates=typeRates(s);
+ assert.ok(Math.abs(rates.ground.raw.toNumber()-1.188)<1e-12);
+ for(const t of ["grass","fire","water"])assert.ok(Math.abs(rates[t].raw.toNumber()-1.296)<1e-12);
+ assert.ok(Math.abs(rates.poison.raw.toNumber()-1.08)<1e-12);
+ assert.ok(Math.abs(rates.normal.raw.toNumber()-1.08)<1e-12);
+});
+test("Pikachu unlocks toggles and auto-buy uses normal GP/energy costs",()=>{
+ const before=freshState();
+ assert.equal(toggleAutoBuy(before,"tree"),before);
+ let s=withPokemon({pikachu:1},{growth:D.from(100),lifetime:D.from(100)});
+ s=toggleAutoBuy(s,"tree");
+ assert.equal(s.autoBuy.tree,true);
+ s=runAutoBuy(s);
+ assert.equal(s.levels.tree,1);
+ assert.equal(s.growth.compare(90),0);
+ assert.equal(s.autoBuy.leaves,false);
+ s=toggleAutoBuy(s,"tree");
+ assert.equal(runAutoBuy(s).levels.tree,1);
+ const target=withPokemon({pikachu:1},{growth:D.from("1e1000"),lifetime:D.from("1e1000"),levels:{tree:19,leaves:0,root:0}});
+ const auto=runAutoBuy(toggleAutoBuy(target,"tree"));
+ assert.equal(auto.levels.tree,19); // required normal energy not available
+ const active=toggleAutoBuy(target,"tree");
+ const save=deserialize(serialize(active));
+ assert.equal(save.autoBuy.tree,true);
+ const noPikachu=withPokemon({},{autoBuy:{tree:true,leaves:true,root:true}});
+ assert.deepEqual(deserialize(serialize(noPikachu)).autoBuy,{tree:false,leaves:false,root:false});
+ const fromOld={...JSON.parse(serialize(s)),version:3};
+ delete fromOld.autoBuy;
+ assert.deepEqual(deserialize(JSON.stringify(fromOld)).autoBuy,{tree:false,leaves:false,root:false});
+ assert.throws(()=>deserialize(JSON.stringify({...JSON.parse(serialize(s)),autoBuy:{tree:"yes",leaves:false,root:false}})));
+});
