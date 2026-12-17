@@ -3,10 +3,11 @@ import assert from "node:assert/strict";
 import {SPECIES} from "../web-game/src/pokemon.js";
 import {freshState,influence} from "../web-game/src/game.js";
 import {POKEDEX,spriteUrl,pokemonInfo,ownedPokemon,hasOwnedPokemon} from "../web-game/src/pokemon-ui.js";
-test("approved 14 Pokemon have unique national dex numbers and icon paths",()=>{
- assert.equal(SPECIES.length,14);
+test("approved 15 Pokemon have unique national dex numbers and icon paths",()=>{
+ assert.equal(SPECIES.length,15);
  assert.deepEqual(Object.keys(POKEDEX).sort(),SPECIES.map(s=>s.id).sort());
- assert.equal(new Set(Object.values(POKEDEX)).size,14);
+ assert.equal(new Set(Object.values(POKEDEX)).size,15);
+ assert.equal(spriteUrl("bellsprout"),"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/69.png");
  assert.equal(spriteUrl("pikachu"),"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png");
  assert.equal(spriteUrl("eevee"),"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/133.png");
  assert.throws(()=>spriteUrl("unknown"));
@@ -49,4 +50,14 @@ test("Pokemon navigation unlocks after first catch and relocks on reset",()=>{
  assert.equal(hasOwnedPokemon({...start,pokemon:{rattata:1}}),true);
  assert.equal(hasOwnedPokemon({...start,pokemon:{rattata:0,eevee:2}}),true);
  assert.equal(hasOwnedPokemon(freshState()),false);
+});
+
+test("Bellsprout detail shows LL10, Grass/Poison and first-catch GP +10%",()=>{
+ const bellsprout=SPECIES.find(s=>s.id==="bellsprout");
+ const state={...freshState(),levels:{tree:1,leaves:10,root:0}};
+ const info=pokemonInfo(bellsprout,state,influence(state));
+ assert.equal(info.canArrive,true);
+ assert.equal(info.types,"풀 / 독");
+ assert.match(info.condition,/LL 10/);
+ assert.equal(info.effect,"GP 획득량 +10%");
 });
