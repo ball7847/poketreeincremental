@@ -75,6 +75,38 @@ function selectTab(id){
  }
  if(!el("pokemon-dialog").hidden)closePokemon();
 }
+const overlayIds=["influence-dialog","settings-dialog"];
+let returnFocus=null;
+function closeUtilityDialog(){
+ const open=overlayIds.find(id=>!el(id).hidden);
+ if(!open)return;
+ el(open).hidden=true;
+ const focusTarget=returnFocus;returnFocus=null;
+ if(focusTarget?.isConnected)focusTarget.focus();
+}
+function openUtilityDialog(id,trigger){
+ if(!el("pokemon-dialog").hidden)closePokemon();
+ closeUtilityDialog();
+ returnFocus=trigger;el(id).hidden=false;
+ el(id==="influence-dialog"?"influence-close":"settings-close").focus();
+}
+el("influence-open").addEventListener("click",()=>openUtilityDialog("influence-dialog",el("influence-open")));
+el("settings-open").addEventListener("click",()=>openUtilityDialog("settings-dialog",el("settings-open")));
+for(const [id,close] of [["influence-dialog","influence-close"],["settings-dialog","settings-close"]]){
+ el(close).addEventListener("click",closeUtilityDialog);
+ el(id).addEventListener("click",event=>{if(event.target===el(id))closeUtilityDialog();});
+}
+document.addEventListener("keydown",event=>{
+ const open=overlayIds.find(id=>!el(id).hidden);
+ if(!open)return;
+ if(event.key==="Escape"){event.preventDefault();closeUtilityDialog();}
+ if(event.key==="Tab"){
+  const elements=Array.from(el(open).querySelectorAll("button:not(:disabled)"));
+  const index=elements.indexOf(document.activeElement);
+  if(event.shiftKey&&index<=0){event.preventDefault();elements[elements.length-1].focus();}
+  else if(!event.shiftKey&&index===elements.length-1){event.preventDefault();elements[0].focus();}
+ }
+});
 for(const button of document.querySelectorAll(".nav-tab"))button.addEventListener("click",()=>selectTab(button.dataset.tab));
 selectTab("tree");
 function render(){

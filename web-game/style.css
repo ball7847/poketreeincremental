@@ -44,7 +44,7 @@ h2{font-size:clamp(15px,3.9vw,19px);line-height:1.2;margin:0}
 .page-button:disabled{opacity:.35;cursor:default}.settings{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .settings .btn{grid-column:auto;grid-row:auto;min-width:0}
 .status{grid-column:1 / -1;color:#b8e9c9;font-size:11px;line-height:1.25;margin:0;min-height:16px}
-.bottom-nav{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:6px 2px;border-top:1px solid #46694f;background:rgba(15,33,24,.96)}
+.bottom-nav{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:6px 2px;border-top:1px solid #46694f;background:rgba(15,33,24,.96)}
 .nav-tab{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px;min-width:0;min-height:48px;border:0;border-radius:9px;color:#c9dfd0;background:transparent;font-size:10px;font-weight:700;cursor:pointer}
 .nav-tab span{font-size:19px}.nav-tab.active{background:#285b3a;color:#fff}
 @media(min-width:620px){.app{padding-left:22px;padding-right:22px;gap:12px}.site-header{padding-top:16px}.upgrades{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr}.upgrade{display:flex;flex-direction:column;justify-content:space-between;padding:15px}.upgrade-footer{display:flex;justify-content:space-between;align-items:center;gap:8px}.upgrade-price{display:flex;flex-direction:column}.btn{grid-column:auto;grid-row:auto}.quick-stats{gap:11px}.stat{padding:15px}.hero{padding:19px 22px}.bottom-nav{max-width:570px;justify-self:center;width:100%;border-radius:12px}}
@@ -81,3 +81,13 @@ h2{font-size:clamp(15px,3.9vw,19px);line-height:1.2;margin:0}
 
 /* First Pokemon unlocks its bottom navigation tab. */
 .nav-tab:disabled{opacity:.33;filter:grayscale(1);cursor:not-allowed;pointer-events:none}
+
+.header-actions{display:flex;align-items:center;gap:6px}
+.header-settings{display:grid;place-items:center;min-width:38px;min-height:38px;border:1px solid #4e6c58;color:#d9f4e2;background:#244534;border-radius:10px;font-size:19px;cursor:pointer}
+.stat-action{text-align:left;color:inherit;font:inherit;cursor:pointer}
+.stat-action small{display:block;color:#8edaab;font-size:9px;font-weight:500}
+.stat-action:hover{background:#244b34;border-color:#7bb58c}
+.stat-action:focus-visible,.header-settings:focus-visible{outline:2px solid #b6f7cb;outline-offset:2px}
+.modal-settings{margin-top:14px}
+#influence-dialog .pokemon-modal-fields span{flex-basis:145px}
+#influence-dialog .note{margin-top:12px}
