@@ -84,19 +84,19 @@ test("Bibarel reduces only SL cost and male Oinkologne reduces RL, not type-ener
  assert.equal(upgradeCosts("tree",19,male).energy.compare(upgradeCosts("tree",19,base).energy),0);
  assert.equal(upgradeCosts("root",19,male).energy.compare(upgradeCosts("root",19,base).energy),0);
 });
-test("female Oinkologne shortens interval by 5pct and changes GP, male independently boosts GP",()=>{
+test("female Oinkologne slows arrival rate by 5pct and changes GP, male independently boosts GP",()=>{
  const base=withGP(state(20));
  const female=withGP(state(20,{oinkologne_female:1}));
  const both=withGP(state(20,{oinkologne_female:1,oinkologne_male:1}));
  assert.ok(Math.abs(gp(female)/gp(base)-1.5)<1e-10);
  assert.ok(Math.abs(gp(both)/gp(base)-2.25)<1e-10);
- assert.equal(pokemonModifiers(female).arrivalIntervalMultiplier,.95);
+ assert.equal(pokemonModifiers(female).arrivalIntervalMultiplier,1/.95);
  assert.equal(pokemonModifiers(both).arrivalIntervalMultiplier,.95);
  const period=arrivalIntervalSeconds(.4);
- const pre=advanceArrival({...female,arrivalElapsed:period*.95-1},.5,.4,[],()=>0,()=>.95);
- assert.equal(pre.arrivalElapsed,period*.95-1); // no species => timer held
+ const pre=advanceArrival({...female,arrivalElapsed:period/.95-1},.5,.4,[],()=>0,()=>1/.95);
+ assert.equal(pre.arrivalElapsed,period/.95-1); // no species => timer held
  const only=[SPECIES.find(x=>x.id==="rattata")];
- const arrived=advanceArrival({...female,arrivalElapsed:period*.95-.5},1,.4,only,()=>0,()=>.95);
+ const arrived=advanceArrival({...female,arrivalElapsed:period/.95-.5},1,.4,only,()=>0,()=>1/.95);
  assert.equal(arrived.pokemon.rattata,1);
 });
 test("Greedent fruit synergy remains inactive pending fruit-system implementation",()=>{
