@@ -17,7 +17,33 @@ export const SPECIES=Object.freeze([
  {id:"charmander",name:"파이리",types:["fire"],requires:{tree:16}},
  {id:"squirtle",name:"꼬부기",types:["water"],requires:{tree:16}},
  {id:"pikachu",name:"피카츄",types:["electric"],requires:{pokemon:{bulbasaur:1,charmander:1,squirtle:1}}},
- {id:"eevee",name:"이브이",types:["normal"],requires:{pokemon:{bulbasaur:1,charmander:1,squirtle:1}}}
+ {id:"eevee",name:"이브이",types:["normal"],requires:{pokemon:{bulbasaur:1,charmander:1,squirtle:1}}},
+ {"id":"raticate","name":"레트라","types":["normal"],"requires":{"pokemon":{"rattata":20}}},
+ {"id":"sentret","name":"꼬리선","types":["normal"],"requires":{"tree":12}},
+ {"id":"furret","name":"다꼬리","types":["normal"],"requires":{"pokemon":{"sentret":15}}},
+ {"id":"zigzagoon","name":"지그제구리(원종)","types":["normal"],"requires":{"anyOf":[{"tree":40},{"tree":16,"pokemonZero":{"zigzagoon_galar":0}}]}},
+ {"id":"linoone","name":"직구리(원종)","types":["normal"],"requires":{"pokemon":{"zigzagoon":20}}},
+ {"id":"zigzagoon_galar","name":"지그제구리(가라르)","types":["dark","normal"],"requires":{"anyOf":[{"tree":40},{"tree":16,"pokemonZero":{"zigzagoon":0}}]}},
+ {"id":"linoone_galar","name":"직구리(가라르)","types":["dark","normal"],"requires":{"pokemon":{"zigzagoon_galar":20}}},
+ {"id":"obstagoon","name":"가로막구리","types":["dark","normal"],"requires":{"pokemonAny":{"zigzagoon_galar":35,"linoone_galar":35}}},
+ {"id":"bidoof","name":"비버니","types":["normal"],"requires":{"tree":20}},
+ {"id":"bibarel","name":"비버통","types":["normal","water"],"requires":{"pokemon":{"bidoof":15}}},
+ {"id":"patrat","name":"보르쥐","types":["normal"],"requires":{"tree":20}},
+ {"id":"watchog","name":"보르그","types":["normal"],"requires":{"pokemon":{"patrat":20}}},
+ {"id":"lillipup","name":"요테리","types":["normal"],"requires":{"tree":22}},
+ {"id":"herdier","name":"하데리어","types":["normal"],"requires":{"pokemon":{"lillipup":16}}},
+ {"id":"stoutland","name":"바랜드","types":["normal"],"requires":{"pokemon":{"herdier":16}}},
+ {"id":"bunnelby","name":"파르빗","types":["normal"],"requires":{"tree":24}},
+ {"id":"diggersby","name":"파르토","types":["normal","ground"],"requires":{"pokemon":{"bunnelby":20}}},
+ {"id":"yungoos","name":"영구스","types":["normal"],"requires":{"tree":28}},
+ {"id":"gumshoos","name":"형사구스","types":["normal"],"requires":{"pokemon":{"yungoos":20}}},
+ {"id":"skwovet","name":"탐리스","types":["normal"],"requires":{"tree":30}},
+ {"id":"greedent","name":"요씽리스","types":["normal"],"requires":{"pokemon":{"skwovet":24}}},
+ {"id":"wooloo","name":"우르","types":["normal"],"requires":{"tree":32}},
+ {"id":"dubwool","name":"배우르","types":["normal"],"requires":{"pokemon":{"wooloo":24}}},
+ {"id":"lechonk","name":"맛보돈","types":["normal"],"requires":{"tree":36}},
+ {"id":"oinkologne_female","name":"퍼퓨돈(암컷)","types":["normal"],"requires":{"pokemon":{"lechonk":18}}},
+ {"id":"oinkologne_male","name":"퍼퓨돈(수컷)","types":["normal"],"requires":{"pokemon":{"lechonk":18}}}
 ]);
 export const POKEMON_ROSTER_EXPERIMENTAL=false;
 export function weightForCount(count) {
@@ -27,9 +53,10 @@ export function weightForCount(count) {
  if(count===2)return 5;
  return 5+Math.floor(Math.sqrt(count-2));
 }
-export function eligibleSpecies(species,state,radius) {
- return species.filter(s=>{
-  const q=s.requires||{};
+function meetsRequirements(q,state,radius){
+ if(q.anyOf&&!q.anyOf.some(part=>meetsRequirements(part,state,radius)))return false;
+ if(q.pokemonZero&&!Object.entries(q.pokemonZero).every(([id,n])=>(state.pokemon[id]??0)===n))return false;
+ return (q.tree===undefined||state.levels.tree>=q.tree)&&
   return (q.tree===undefined||state.levels.tree>=q.tree)&&
    (q.leaves===undefined||state.levels.leaves>=q.leaves)&&
    (q.root===undefined||state.levels.root>=q.root)&&
@@ -38,10 +65,16 @@ export function eligibleSpecies(species,state,radius) {
    (q.region===undefined||(state.regions||[]).includes(q.region))&&
    (q.pokemon===undefined||Object.entries(q.pokemon).every(([id,n])=>(state.pokemon[id]||0)>=n))&&
    (q.pokemonAny===undefined||Object.entries(q.pokemonAny).some(([id,n])=>(state.pokemon[id]||0)>=n));
- });
+}
+export function eligibleSpecies(species,state,radius){
+ return species.filter(s=>meetsRequirements(s.requires||{},state,radius));
 }
 export function describeRequirements(species){
  const q=species.requires||{};
+ if(q.anyOf)return "("+q.anyOf.map(part=>describeRequirementParts(part)).join(" 또는 ")+")";
+ return describeRequirementParts(q);
+}
+function describeRequirementParts(q){
  const terms=[];
  if(q.tree!==undefined)terms.push("TL "+q.tree);
  if(q.leaves!==undefined)terms.push("LL "+q.leaves);
@@ -50,6 +83,7 @@ export function describeRequirements(species){
  if(q.lifetimeGP!==undefined)terms.push("누적 GP "+q.lifetimeGP);
  if(q.pokemon!==undefined)for(const [id,n] of Object.entries(q.pokemon))terms.push((SPECIES.find(s=>s.id===id)?.name||id)+" "+n+"마리");
  if(q.pokemonAny!==undefined)terms.push("("+Object.entries(q.pokemonAny).map(([id,n])=>(SPECIES.find(s=>s.id===id)?.name||id)+" "+n+"마리 이상").join(" 또는 ")+")");
+ if(q.pokemonZero!==undefined)for(const [id,n] of Object.entries(q.pokemonZero))terms.push((SPECIES.find(s=>s.id===id)?.name||id)+" "+n+"마리");
  if(q.region!==undefined)terms.push("지역 "+q.region);
  return terms.length?terms.join(" 그리고 ")+" 이상":"조건 없음";
 }
