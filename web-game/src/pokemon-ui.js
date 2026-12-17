@@ -16,3 +16,7 @@ export function pokemonInfo(species,state,radius){
   condition:describeRequirements(species),effect:POKEMON_EFFECTS[species.id].label,
   chance:canArrive&&total?100*weightForCount(count)/total:0};
 }
+// Only species with at least one owned individual appear in the collection UI.
+export function ownedPokemon(species,state){
+ return species.filter(s=>(state.pokemon?.[s.id]??0)>0);
+}
