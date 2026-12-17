@@ -177,7 +177,7 @@ function render(){
   const fee=upgradeCosts(ctl.def.id,lvl,state);
   const names={normal:"노말",grass:"풀",ground:"땅"};
   ctl.priceValue.textContent=fee.growth.format()+" GP"+(fee.energy.compare(0)>0?" + "+fee.energy.format()+" "+names[fee.energyType]+" 에너지":"");
-  ctl.button.disabled=state.growth.compare(fee.growth)<0||state.energy[fee.energyType].compare(fee.energy)<0;
+  ctl.button.disabled=(ctl.def.id!=="tree"&&state.levels.tree===0)||state.growth.compare(fee.growth)<0||state.energy[fee.energyType].compare(fee.energy)<0;
  }
 }
 const saveInput=el("save-code-input");
