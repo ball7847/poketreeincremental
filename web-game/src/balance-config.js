@@ -1,8 +1,8 @@
 // PokeTree experimental economy v0.4 (updated 2026-12-17).
-// LL uses one constant geometric multiplier at every level; no breakpoint or scaling.
+// LL: linear GP cost with added 1.4x scaling beyond LL10. Energy gate at target LL10.
 export const BALANCE = Object.freeze({
   id:"poketree-experimental-0.4",
-  simulation:Object.freeze({purchaseCheckIntervalSeconds:0.25,tree10TargetSeconds:360}),
+  simulation:Object.freeze({purchaseCheckIntervalSeconds:0.25,tree10TargetSeconds:300,tree16TargetSeconds:1800}),
   baseGrowthPerSecond:"1",
   maxUpgradeLevel:100000,
   tree:Object.freeze({
@@ -10,15 +10,15 @@ export const BALANCE = Object.freeze({
     productionBase:"2",productionSubtractionPower:1.1
   }),
   leaves:Object.freeze({
-    baseCost:"10",geometric:"2.35",
+    baseCost:"10",linearIncrement:"55",scalingStartLevel:10,scalingMultiplier:"1.4",
     additiveBonusPerLevel:"0.12"
   }),
   root:Object.freeze({
     // GP root price is experimental; Ground energy is required from target RL20.
     baseCost:"12",geometric:"1.42",quadratic:"1.01"
   }),
-  // Energy types and level 20 gates are approved; numeric energy costs are provisional.
-  energyGate:Object.freeze({startTargetLevel:20,baseCost:"10",geometric:"1.5",types:Object.freeze({tree:"normal",leaves:"grass",root:"ground"})}),
+  // LL target level 10+ uses exactly the target level in Grass energy. TL/RL retain provisional target-20 gate.
+  energyGate:Object.freeze({startTargetLevel:20,baseCost:"10",geometric:"1.5",leavesStartTargetLevel:10,leavesCostMode:"target-level",types:Object.freeze({tree:"normal",leaves:"grass",root:"ground"})}),
   influence:Object.freeze({
     basePower:0.12,treePower:0.014,rootPower:0.025,synergy:0.00025,
     populationDensityPerKm2:0.9
