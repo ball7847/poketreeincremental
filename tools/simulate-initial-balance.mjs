@@ -31,7 +31,7 @@ export function simulate(mode, horizon=HORIZON){
       balance-=best.price;spent+=best.price;purchases++;
       if(best.id==="tree"){
         t++;
-        if([1,5,20].includes(t))events.push({atSeconds:step*DT,event:"tree",level:t});
+        if([1,5,10,20].includes(t))events.push({atSeconds:step*DT,event:"tree",level:t});
       } else {
         l++;
         if([1,5,20].includes(l))events.push({atSeconds:step*DT,event:"leaves",level:l});
@@ -39,6 +39,7 @@ export function simulate(mode, horizon=HORIZON){
     }
   }
   return {policy:mode,simulationSeconds:horizon,stepSeconds:DT,
+    tree10AtSeconds:events.find(x=>x.event==="tree"&&x.level===10)?.atSeconds??null,
     treeLevel:t,leafLevel:l,growthPerSecond:Number(rate(t,l).toFixed(4)),
     radiusKm:Number(influenceRadiusKm(t,0).toFixed(4)),
     remainingGrowth:Number(balance.toFixed(2)),
@@ -51,6 +52,6 @@ if(direct){
     kind:"synthetic-early-game-only",
     limits:["0.25-second purchase polling","comparison of selected policies, not global optimum",
       "no Pokemon/root/region/automation/offline/prestige",
-      "does not predict human elapsed time"],results
+      "does not predict human elapsed time","TL10 360s target is strategy-dependent; Pokemon effects excluded"],results
   },null,2));
 }
