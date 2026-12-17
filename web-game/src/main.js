@@ -4,12 +4,16 @@ import {SPECIES,TYPE_IDS,eligibleSpecies,arrivalIntervalSeconds} from "./pokemon
 import {BALANCE} from "./balance-config.js";
 import {owns} from "./pokemon-effects.js";
 import {pokemonInfo,spriteUrl,ownedPokemon,hasOwnedPokemon} from "./pokemon-ui.js";
+import {encodeSaveCode,parseSaveCode,validateLocalSave,MAX_CODE_CHARS} from "./save-code.js";
 const STORAGE_KEY="poketree.incremental.demo.v1";
 const el=id=>document.getElementById(id);
 let state=freshState();
 try{const raw=localStorage.getItem(STORAGE_KEY);if(raw)state=deserialize(raw);}
 catch(error){el("status").textContent="저장 데이터 읽기 실패: "+error.message;}
-function save(silent=false){try{localStorage.setItem(STORAGE_KEY,serialize(state));if(!silent)el("status").textContent="브라우저에 저장했습니다.";}catch{el("status").textContent="저장 실패: 저장 공간을 확인하세요.";}}
+function save(silent=false){
+ try{localStorage.setItem(STORAGE_KEY,serialize(state));if(!silent)el("status").textContent="로컬 저장 완료";return true;}
+ catch{el("status").textContent="저장 실패: 저장 공간을 확인하세요.";return false;}
+}
 const controls=UPGRADE_DEFS.map(def=>{
  const row=document.createElement("article");row.className="upgrade";
  const head=document.createElement("div");head.className="upgrade-heading";
@@ -177,7 +181,77 @@ function render(){
   ctl.button.disabled=state.growth.compare(fee.growth)<0||state.energy[fee.energyType].compare(fee.energy)<0;
  }
 }
-el("save").addEventListener("click",()=>save());
+const saveInput=el("save-code-input");
+const fileInput=el("save-file-input");
+function saveMessage(message){el("save-feedback").textContent=message;}
+function applySave(json,source){
+ let candidate;
+ try{candidate=validateLocalSave(json);}
+ catch(error){saveMessage("불러오기 실패: "+error.message);return false;}
+ if(!window.confirm(source+" 세이브로 현재 진행을 교체할까요? 현재 진행은 덮어써집니다.")){
+  saveMessage("불러오기를 취소했습니다.");return false;
+ }
+ try{localStorage.setItem(STORAGE_KEY,serialize(candidate));}
+ catch{saveMessage("저장 공간 오류: 기존 진행을 유지했습니다.");return false;}
+ state=candidate;selectTab("tree");render();
+ saveMessage(source+" 불러오기 완료");
+ el("status").textContent=source+" 세이브를 불러왔습니다.";
+ return true;
+}
+function importCode(value,source){
+ try{return applySave(parseSaveCode(value).json,source);}
+ catch(error){saveMessage("불러오기 실패: "+error.message);return false;}
+}
+el("save").addEventListener("click",()=>{if(save())saveMessage("로컬 저장 완료");else saveMessage("로컬 저장 실패");});
+el("local-load").addEventListener("click",()=>{
+ try{
+  const raw=localStorage.getItem(STORAGE_KEY);
+  if(!raw)throw new Error("로컬 저장 데이터가 없습니다.");
+  applySave(raw,"로컬");
+ }catch(error){saveMessage("불러오기 실패: "+error.message);}
+});
+el("clipboard-save").addEventListener("click",async()=>{
+ const value=encodeSaveCode(serialize(state));
+ saveInput.value=value;
+ try{
+  if(!navigator.clipboard?.writeText)throw new Error("클립보드 사용 불가");
+  await navigator.clipboard.writeText(value);
+  saveMessage("세이브 코드 복사 완료");
+ }catch{saveInput.focus();saveInput.select();saveMessage("클립보드 권한 없음: 아래 코드를 직접 복사하세요.");}
+});
+el("clipboard-read").addEventListener("click",async()=>{
+ try{
+  if(!navigator.clipboard?.readText)throw new Error("클립보드 읽기 권한 없음");
+  const value=await navigator.clipboard.readText();
+  if(value.length>MAX_CODE_CHARS)throw new Error("세이브 코드가 너무 큽니다.");
+  saveInput.value=value;importCode(value,"클립보드");
+ }catch(error){saveMessage("자동 읽기 실패: "+error.message+" 입력창에 붙여넣어 불러오세요.");saveInput.focus();}
+});
+el("clipboard-import").addEventListener("click",()=>importCode(saveInput.value,"클립보드"));
+el("file-save").addEventListener("click",()=>{
+ try{
+  const code=encodeSaveCode(serialize(state));
+  const blob=new Blob([code+"\n"],{type:"text/plain;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;
+  const d=new Date(),pad=n=>String(n).padStart(2,"0");
+  a.download="PokeTree_Save_"+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"_"+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())+".txt";
+  document.body.append(a);a.click();a.remove();
+  window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+  saveMessage("TXT 다운로드 요청 완료");
+ }catch(error){saveMessage("파일 내보내기 실패: "+error.message);}
+});
+el("file-load").addEventListener("click",()=>fileInput.click());
+fileInput.addEventListener("change",async()=>{
+ const file=fileInput.files?.[0];
+ if(!file)return;
+ try{
+  if(file.size>MAX_CODE_CHARS)throw new Error("파일 크기가 허용 범위를 넘었습니다.");
+  if(!/\.txt$/i.test(file.name))throw new Error("TXT 파일만 불러올 수 있습니다.");
+  importCode(await file.text(),"TXT 파일");
+ }catch(error){saveMessage("파일 불러오기 실패: "+error.message);}
+ finally{fileInput.value="";}
+});
 el("reset").addEventListener("click",()=>{if(!window.confirm("이 브라우저의 테스트 진행 상황을 초기화할까요?"))return;state=freshState();save(true);selectTab("tree");render();el("status").textContent="테스트 진행이 초기화되었습니다.";});
 let last=performance.now(),autosave=0;
 function frame(now){
