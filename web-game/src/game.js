@@ -92,7 +92,7 @@ export function deserialize(json){
  const raw=JSON.parse(json);
  if(!raw||![1,2,3,4].includes(raw.version)||!raw.levels||typeof raw.levels!=="object")throw new Error("Unsupported save");
  const state=freshState();
- const levels=raw.version===1?{tree:raw.levels.trunk,leaves:raw.levels.leaves,root:0}:{tree:raw.levels.tree,leaves:raw.levels.leaves,root:raw.version>=3?raw.levels.root:0,stem:raw.levels.stem??0};
+ const levels=raw.version===1?{tree:raw.levels.trunk,leaves:raw.levels.leaves,root:0,stem:0}:{tree:raw.levels.tree,leaves:raw.levels.leaves,root:raw.version>=3?raw.levels.root:0,stem:raw.levels.stem??0};
  if(!Object.values(levels).every(validLevel))throw new Error("Corrupt levels");
  const growth=D.from(raw.growth),lifetime=D.from(raw.lifetime);
  // The 10 GP starter grant is not earned and is excluded from lifetime GP.
