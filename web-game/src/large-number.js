@@ -48,6 +48,7 @@ export class LargeNumber {
     if (x.raw.sign===0) throw new RangeError("Division by zero");
     return new LargeNumber(checkedDecimal(this.raw.div(x.raw)));
   }
+  floor() { return new LargeNumber(checkedDecimal(this.raw.floor())); }
   powInt(value) {
     if (!Number.isSafeInteger(value) || value<0) throw new RangeError("Invalid integer power");
     return new LargeNumber(checkedDecimal(this.raw.pow(value)));
