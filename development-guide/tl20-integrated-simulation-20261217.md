@@ -22,7 +22,7 @@
 - 단일 게임 경로: `npm run simulate:tl20 -- --policy=roi-affordable --seed=20261217 --horizon=21600 --step=1 --auto=none`.
 - 다중 시드/정책: `node tools/simulate-tl20-batch.mjs --seeds=20261217,20261218,20261219 --policies=roi-affordable,tree-only,root10-roi --horizon=21600`.
 - GitHub Actions → **TL20 integrated Pokemon simulation** → **Run workflow**. 실행시간/시드/구매 정책 선택 가능. `tl20-results.json` 결과물을 artifact로 보관.
-- 이 워크플로 신규 배포 최초 검증용 자동 실행은 900초 1시드 ROI 정책이며 TL20 도달 여부를 결론 내기에는 부족할 수 있다.
+- 워크플로 최초 스모크 테스트는 900초 1시드 ROI 정책으로 통과했고 목표 TL20 미도달(검열)이었다. 이후 6시간 1시드·3정책 비교 실행을 워크플로 변경으로 추가했다. 장시간 실행의 실제 성과는 해당 Actions 실행 기록으로 검증하며 미완료 결과를 성공으로 간주하지 않는다.
 - 단위 검증: `npm test`에 `tests/tl20-integrated.test.js` 포함.
 
 ## 해석 주의
