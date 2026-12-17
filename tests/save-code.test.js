@@ -5,7 +5,7 @@ import {LargeNumber as D} from "../web-game/src/large-number.js";
 import {encodeSaveCode,decodeSaveCode,parseSaveCode,validateLocalSave,MAX_SAVE_BYTES} from "../web-game/src/save-code.js";
 test("UTF-8 Base64 and TXT code round-trip without changing resources",()=>{
  const source={...freshState(),growth:D.from("1e1000"),lifetime:D.from("1e1000"),pokemon:{rattata:4,pikachu:1},
-  levels:{tree:16,leaves:19,root:10},autoBuy:{tree:true,leaves:false,root:true},arrivalElapsed:12.5};
+  levels:{tree:20,leaves:19,root:10,stem:2},autoBuy:{tree:true,leaves:false,root:true,stem:true},arrivalElapsed:12.5};
  const json=serialize(source),code=encodeSaveCode(json);
  assert.match(code,/^POKETREE4:/);
  assert.equal(decodeSaveCode(code),json);
