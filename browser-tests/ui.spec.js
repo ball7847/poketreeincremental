@@ -56,7 +56,7 @@ test("new save starts with 10 GP, TL0 generates zero, and all upgrade buttons sa
  await page.goto("/");
  await expect(page.locator("#growth")).toHaveText("10");
  await expect(page.locator("#rate")).toContainText("0 GP/초");
- await expect(page.locator(".upgrade-actions > .btn:not(.auto-toggle)")).toHaveCount(3);
+ await expect(page.locator(".upgrade-actions > .btn:not(.auto-toggle)")).toHaveCount(4);
  for(const button of await page.locator(".upgrade-actions > .btn:not(.auto-toggle)").all())await expect(button).toHaveText("성장");
  await page.waitForTimeout(1300);
  await expect(page.locator("#growth")).toHaveText("10");
@@ -145,5 +145,5 @@ test("LL unlocks at TL5, RL at TL10, SL at TL20; SL exponent visible",async({pag
  await cards.nth(3).locator(".upgrade-actions button").first().click();
  await expect(page.locator("#stem-level")).toContainText("SL 1");
  await expect(page.locator('[data-upgrade-effect="stem"]')).toContainText("지수 ^1.05");
- await expect(cards.nth(3).locator(".upgrade-price")).toContainText("1,000,000");
+ await expect(cards.nth(3).locator(".upgrade-price")).toContainText("1000000");
 });
