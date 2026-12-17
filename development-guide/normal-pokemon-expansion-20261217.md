@@ -47,7 +47,7 @@
 - `web-game/src/pokemon.js`: 도감 종/폼 목록과 OR/AND/0마리 예외 조건, 유입속도 동적 콜백.
 - `web-game/src/pokemon-effects.js`: 증가·증폭·동적 카운트·복합 효과·보류 효과.
 - `web-game/src/game.js`: GP 증가/증폭 결합, 유입 조건/속도 반영, 할인 및 타입 생산.
-- `web-game/src/pokemon-ui.js`: 신규 26개 항목 전국도감 번호. **일부 형태는 해당 전국도감 번호 기본 스프라이트를 임시로 공유**: 가라르 지그제구리·직구리, 퍼퓨돈 암/수 형태별 이미지는 향후 검증된 별도 그림 리소스로 교체 필요.
+- `web-game/src/pokemon-ui.js`: 신규 26개 항목 전국도감 번호. 형태별 스프라이트는 PokeAPI 포켓몬 고유 ID를 사용(가라르 지그제구리 10174, 가라르 직구리 10175, 퍼퓨돈 암컷 10254). 전국도감 번호는 263·264·916으로 유지하며, 퍼퓨돈 수컷은 기본 916 이미지를 사용.
 - `web-game/src/main.js`, `index.html`: 유입 간격·41개 목록 표시.
 - `tests/pokemon-new-roster.test.js`: 26종별 해금 임계, 원종/가라르 배타·TL40 예외, GP 합연산/곱연산/개체수, 노말 에너지, SL/RL 할인, 유입속도, 나무열매 보류, 세이브 호환성.
 - 기존 `tests/pokemon-loop.test.js`, `pokemon-effects.test.js`, `pokemon-ui.test.js`, `tl20-integrated.test.js` 업데이트.
