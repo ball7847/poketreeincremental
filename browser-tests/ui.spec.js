@@ -147,3 +147,29 @@ test("LL unlocks at TL5, RL at TL10, SL at TL20; SL exponent visible",async({pag
  await expect(page.locator('[data-upgrade-effect="stem"]')).toContainText("지수 ^1.05");
  await expect(cards.nth(3).locator(".upgrade-price")).toContainText("1000000");
 });
+
+test("new Pokemon variants and count-based boosts appear in owned collection",async({page})=>{
+ await page.goto("/",{waitUntil:"domcontentloaded"});
+ const types=["normal","fire","water","electric","grass","ice","fighting","poison","ground","flying","psychic","bug","rock","ghost","dragon","dark","steel","fairy"];
+ const save={version:4,balanceId:"poketree-experimental-0.4",growth:"100000000",lifetime:"100000000",
+  levels:{tree:40,leaves:10,root:10,stem:3},
+  pokemon:{zigzagoon:1,zigzagoon_galar:1,oinkologne_female:1,oinkologne_male:1,obstagoon:2,greedent:1},
+  energy:Object.fromEntries(types.map(t=>[t,"0"])),arrivalElapsed:0,regions:[],
+  autoBuy:{tree:false,leaves:false,root:false,stem:false}};
+ await page.evaluate(value=>localStorage.setItem("poketree.incremental.demo.v1",JSON.stringify(value)),save);
+ await page.reload({waitUntil:"domcontentloaded"});
+ await page.locator('.nav-tab[data-tab="pokemon"]').click();
+ const tiles=page.locator(".pokemon-tile");
+ await expect(tiles.filter({hasText:"지그제구리(원종)"})).toBeVisible();
+ await expect(tiles.filter({hasText:"지그제구리(가라르)"})).toBeVisible();
+ await expect(tiles.filter({hasText:"퍼퓨돈(암컷)"})).toBeVisible();
+ await expect(tiles.filter({hasText:"퍼퓨돈(수컷)"})).toBeVisible();
+ await tiles.filter({hasText:"가로막구리"}).click();
+ await expect(page.locator("#pokemon-dialog-effect")).toContainText("총 개체수");
+ await page.locator("#pokemon-dialog-close").click();
+ await tiles.filter({hasText:"요씽리스"}).click();
+ await expect(page.locator("#pokemon-dialog-effect")).toContainText("보류");
+ await page.locator("#pokemon-dialog-close").click();
+ await page.locator('.nav-tab[data-tab="tree"]').click();
+ await expect(page.locator("#arrival")).toContainText("초");
+});
