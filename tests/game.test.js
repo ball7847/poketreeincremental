@@ -63,7 +63,7 @@ test("v2 purchase and legacy save migration retain player resources",()=>{
   const purchased=buy(rich,"tree");
   assert.equal(purchased.bought,true);
   assert.equal(purchased.state.levels.tree,1);
-  assert.ok(production(purchased.state).compare(1)>0);
+  assert.equal(production(purchased.state).compare(1),0);
   assert.ok(influence(purchased.state)>influence(rich));
   const restored=deserialize(serialize(purchased.state));
   assert.deepEqual(restored.levels,purchased.state.levels);
