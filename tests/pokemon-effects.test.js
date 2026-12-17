@@ -5,7 +5,7 @@ import {SPECIES} from "../web-game/src/pokemon.js";
 import {POKEMON_EFFECTS} from "../web-game/src/pokemon-effects.js";
 import {freshState,production,influence,typeRates,upgradeCosts,buy,toggleAutoBuy,runAutoBuy,tick,serialize,deserialize} from "../web-game/src/game.js";
 const withPokemon=(pokemon,patch={})=>({...freshState(),...patch,pokemon});
-test("all 14 species have unique effect definitions and correct Eevee multiplier",()=>{
+test("all 15 species have unique effect definitions and correct Eevee multiplier",()=>{
  assert.deepEqual(Object.keys(POKEMON_EFFECTS).sort(),SPECIES.map(s=>s.id).sort());
  assert.equal(POKEMON_EFFECTS.eevee.value,1.08);
 });
@@ -62,4 +62,20 @@ test("Pikachu unlocks toggles and auto-buy uses normal GP/energy costs",()=>{
  delete fromOld.autoBuy;
  assert.deepEqual(deserialize(JSON.stringify(fromOld)).autoBuy,{tree:false,leaves:false,root:false});
  assert.throws(()=>deserialize(JSON.stringify({...JSON.parse(serialize(s)),autoBuy:{tree:"yes",leaves:false,root:false}})));
+});
+
+test("Bellsprout adds +10% GP exactly once and supports Grass and Poison energy",()=>{
+ const state={...freshState(),levels:{tree:4,leaves:10,root:0}};
+ const one={...state,pokemon:{bellsprout:1}};
+ const many={...state,pokemon:{bellsprout:10}};
+ assert.ok(Math.abs(production(one).raw.toNumber()/production(state).raw.toNumber()-1.1)<1e-12);
+ assert.equal(production(many).compare(production(one)),0);
+ const first=typeRates(one),extra=typeRates(many);
+ assert.equal(first.grass.compare(1),0);
+ assert.equal(first.poison.compare(1),0);
+ assert.equal(extra.grass.compare(10),0);
+ assert.equal(extra.poison.compare(10),0);
+ const restored=deserialize(serialize(one));
+ assert.equal(restored.pokemon.bellsprout,1);
+ assert.equal(production(restored).compare(production(one)),0);
 });
