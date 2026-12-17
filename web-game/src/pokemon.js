@@ -5,6 +5,7 @@ export const TYPE_IDS=Object.freeze(["normal","fire","water","electric","grass",
 export const SPECIES=Object.freeze([
  {id:"rattata",name:"꼬렛",types:["normal"],requires:{tree:8}},
  {id:"pidgey",name:"구구",types:["normal","flying"],requires:{tree:8,leaves:10}},
+ {id:"bellsprout",name:"모다피",types:["grass","poison"],requires:{leaves:10}},
  {id:"mankey",name:"망키",types:["fighting"],requires:{radius:1}},
  {id:"spearow",name:"깨비참",types:["normal","flying"],requires:{pokemonAny:{weedle:1,caterpie:1}}},
  {id:"weedle",name:"뿔충이",types:["bug","poison"],requires:{lifetimeGP:"2000"}},
