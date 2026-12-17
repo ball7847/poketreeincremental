@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import {SPECIES} from "../web-game/src/pokemon.js";
 import {freshState,influence} from "../web-game/src/game.js";
 import {POKEDEX,spriteUrl,pokemonInfo,ownedPokemon,hasOwnedPokemon} from "../web-game/src/pokemon-ui.js";
-test("approved 15 Pokemon have unique national dex numbers and icon paths",()=>{
- assert.equal(SPECIES.length,15);
+test("approved 41 species/forms have distinct IDs and valid sprites",()=>{
+ assert.equal(SPECIES.length,41);
  assert.deepEqual(Object.keys(POKEDEX).sort(),SPECIES.map(s=>s.id).sort());
- assert.equal(new Set(Object.values(POKEDEX)).size,15);
+ assert.equal(new Set(Object.values(POKEDEX)).size,38); // 3 form pairs share a National Dex number
  assert.equal(spriteUrl("bellsprout"),"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/69.png");
  assert.equal(spriteUrl("pikachu"),"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png");
  assert.equal(spriteUrl("eevee"),"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/133.png");
