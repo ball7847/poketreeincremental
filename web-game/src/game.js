@@ -5,7 +5,7 @@ import {SPECIES,TYPE_IDS,advanceArrival} from "./pokemon.js";
 import {owns,pokemonModifiers,energyEffectMultiplier} from "./pokemon-effects.js";
 export const UPGRADE_DEFS=Object.freeze([
  {id:"tree",name:"나무레벨 (TL)",description:"GP 생산량 증가 · TL20부터 노말 에너지 추가",resource:"growth"},
- {id:"leaves",name:"잎레벨 (LL)",description:"잎 보너스 단계당 +12%p 합연산 · LL20부터 풀 에너지 추가",resource:"growth"},
+ {id:"leaves",name:"잎레벨 (LL)",description:"잎 보너스 단계당 +12%p 합연산 · LL10부터 풀 에너지(목표 레벨만큼) 추가",resource:"growth"},
  {id:"root",name:"뿌리레벨 (RL)",description:"GP로 영향력 확장 · RL20부터 땅 에너지 추가",resource:"growth"}
 ]);
 export const SAVE_VERSION=4;
@@ -25,8 +25,10 @@ export function upgradeCosts(id,level,state=null){
  if(!["tree","leaves","root"].includes(id)||!validLevel(level)||level>=BALANCE.maxUpgradeLevel)throw new RangeError("Invalid upgrade");
  const growth=cost({id},level,state);
  const target=level+1,energyType=BALANCE.energyGate.types[id];
- const energy=target>=BALANCE.energyGate.startTargetLevel
-   ?D.from(BALANCE.energyGate.baseCost).mul(D.from(BALANCE.energyGate.geometric).powInt(target-BALANCE.energyGate.startTargetLevel)).floor():ZERO;
+ const energy=id==="leaves"
+   ?(target>=BALANCE.energyGate.leavesStartTargetLevel?D.from(target):ZERO)
+   :(target>=BALANCE.energyGate.startTargetLevel
+     ?D.from(BALANCE.energyGate.baseCost).mul(D.from(BALANCE.energyGate.geometric).powInt(target-BALANCE.energyGate.startTargetLevel)).floor():ZERO);
  return {growth,energyType,energy};
 }
 export function rootCosts(level){
