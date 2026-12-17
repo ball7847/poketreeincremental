@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {SPECIES} from "../web-game/src/pokemon.js";
 import {freshState,influence} from "../web-game/src/game.js";
-import {POKEDEX,spriteUrl,pokemonInfo,ownedPokemon} from "../web-game/src/pokemon-ui.js";
+import {POKEDEX,spriteUrl,pokemonInfo,ownedPokemon,hasOwnedPokemon} from "../web-game/src/pokemon-ui.js";
 test("approved 14 Pokemon have unique national dex numbers and icon paths",()=>{
  assert.equal(SPECIES.length,14);
  assert.deepEqual(Object.keys(POKEDEX).sort(),SPECIES.map(s=>s.id).sort());
@@ -39,4 +39,14 @@ test("collection excludes all unowned species, including species eligible but no
  assert.deepEqual(ownedPokemon(SPECIES,owned).map(s=>s.id),["rattata","eevee"]);
  const reset={...owned,pokemon:{}};
  assert.deepEqual(ownedPokemon(SPECIES,reset),[]);
+});
+
+test("Pokemon navigation unlocks after first catch and relocks on reset",()=>{
+ const start=freshState();
+ assert.equal(hasOwnedPokemon(start),false);
+ assert.equal(hasOwnedPokemon({...start,levels:{...start.levels,tree:8}}),false);
+ assert.equal(hasOwnedPokemon({...start,pokemon:{rattata:0}}),false);
+ assert.equal(hasOwnedPokemon({...start,pokemon:{rattata:1}}),true);
+ assert.equal(hasOwnedPokemon({...start,pokemon:{rattata:0,eevee:2}}),true);
+ assert.equal(hasOwnedPokemon(freshState()),false);
 });
