@@ -1,0 +1,58 @@
+name: TL20 integrated Pokemon simulation
+on:
+  workflow_dispatch:
+    inputs:
+      horizon_seconds:
+        description: "Simulated seconds per run (21600 = 6h)"
+        required: true
+        default: "21600"
+        type: choice
+        options: ["1800", "7200", "21600", "43200", "86400"]
+      seeds:
+        description: "Comma-separated integer RNG seeds"
+        required: true
+        default: "20261217,20261218,20261219"
+        type: string
+      policies:
+        description: "Comma-separated strategies"
+        required: true
+        default: "roi-affordable,tree-only,root10-roi"
+        type: string
+  push:
+    paths:
+      - ".github/workflows/tl20-simulation.yml"
+jobs:
+  integrated-tl20-simulation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      HORIZON: ${{ github.event_name == 'workflow_dispatch' && inputs.horizon_seconds || '900' }}
+      SEEDS: ${{ github.event_name == 'workflow_dispatch' && inputs.seeds || '20261217' }}
+      POLICIES: ${{ github.event_name == 'workflow_dispatch' && inputs.policies || 'roi-affordable' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Integrated TL20 Pokemon batch
+        shell: bash
+        run: |
+          node tools/simulate-tl20-batch.mjs \
+            "--horizon=${HORIZON}" "--seeds=${SEEDS}" "--policies=${POLICIES}" \
+            > tl20-results.json
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const result=JSON.parse(fs.readFileSync("tl20-results.json","utf8"));
+            console.log(JSON.stringify({kind:result.kind,horizon:result.horizon,groups:result.groups},null,2));
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, 
+              "## TL20 integrated simulation\\n\\n" +
+              "Full JSON is attached as tl20-results. Incomplete runs are censored, NOT counted as finishes.\\n\\n" +
+              result.groups.map(x=>"- "+x.policy+": "+x.reachedTL20+"/"+x.totalRuns+
+                " achieved TL20; fastest "+(x.observedMinimumSeconds??"not reached")+" seconds").join("\\n")+"\\n");
+          '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tl20-results
+          path: tl20-results.json
+          if-no-files-found: error
