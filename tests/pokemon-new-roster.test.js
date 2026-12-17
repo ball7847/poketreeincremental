@@ -91,7 +91,7 @@ test("female Oinkologne slows arrival rate by 5pct and changes GP, male independ
  assert.ok(Math.abs(gp(female)/gp(base)-1.5)<1e-10);
  assert.ok(Math.abs(gp(both)/gp(base)-2.25)<1e-10);
  assert.equal(pokemonModifiers(female).arrivalIntervalMultiplier,1/.95);
- assert.equal(pokemonModifiers(both).arrivalIntervalMultiplier,.95);
+ assert.equal(pokemonModifiers(both).arrivalIntervalMultiplier,1/.95);
  const period=arrivalIntervalSeconds(.4);
  const pre=advanceArrival({...female,arrivalElapsed:period/.95-1},.5,.4,[],()=>0,()=>1/.95);
  assert.equal(pre.arrivalElapsed,period/.95-1); // no species => timer held
