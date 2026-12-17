@@ -9,9 +9,12 @@ function scaledPrice(params,level) {
   const n=integerLevel(level);
   return D.from(params.baseCost)
     .mul(D.from(params.geometric).powInt(n))
-    .mul(D.from(params.quadratic).powInt(n*n));
+    .mul(D.from(params.quadratic).powInt(n*n)).floor();
 }
-export const treeCost = level => scaledPrice(BALANCE.tree,level);
+export const treeCost = level => {
+  const n=integerLevel(level);
+  return D.from(BALANCE.tree.baseCost).mul(D.from(BALANCE.tree.geometric).powInt(n)).floor();
+};
 export const leafCost = level => scaledPrice(BALANCE.leaves,level);
 export const rootCost = level => scaledPrice(BALANCE.root,level);
 
@@ -19,8 +22,9 @@ export function growthPerSecond(treeLevel,leafLevel,otherMultipliers=[]) {
   integerLevel(treeLevel);integerLevel(leafLevel);
   if (!Array.isArray(otherMultipliers)) throw new TypeError("Expected multipliers array");
   if (treeLevel===0) return D.from(0);
-  let result=D.from(BALANCE.baseGrowthPerSecond)
-    .mul(D.from(treeLevel+1).raw.pow(BALANCE.tree.productionPower));
+  const exponential=D.from(BALANCE.tree.productionBase).powInt(treeLevel);
+  const correction=D.from(D.from(treeLevel).raw.pow(BALANCE.tree.productionSubtractionPower));
+  let result=exponential.sub(correction).mul(treeLevel).mul(BALANCE.baseGrowthPerSecond);
   result=result.mul(D.from(1).add(D.from(BALANCE.leaves.additiveBonusPerLevel).mul(leafLevel)));
   for(const multiplier of otherMultipliers) result=result.mul(D.from(multiplier));
   return result;
