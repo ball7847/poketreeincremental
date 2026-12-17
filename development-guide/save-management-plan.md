@@ -1,3 +1,5 @@
+> **구현 상태 (2026-12-17):** 아래 내용은 초기 설계안이며, 로컬·클립보드·TXT 저장/불러오기가 실제 게임에 구현되었습니다. 최신 사용법과 구현 경계는 [save-management-implementation.md](save-management-implementation.md)를 우선 참조하세요. 코드/파일 공통 포맷은 `POKETREE4:` 접두어와 Base64 인코딩 UTF-8 JSON입니다.
+
 # 세이브 관리 확장 구현 준비 — 2026-12-17
 
 ## 현재 상태(실제 코드 확인)
