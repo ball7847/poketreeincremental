@@ -2,7 +2,7 @@
 // NUMBERS REMAIN PROVISIONAL. No TL10 time target is tracked.
 export const BALANCE = Object.freeze({
   id:"poketree-experimental-0.4",
-  simulation:Object.freeze({purchaseCheckIntervalSeconds:0.25}),
+  simulation:Object.freeze({purchaseCheckIntervalSeconds:0.25,tree10TargetSeconds:360}),
   baseGrowthPerSecond:"1",
   maxUpgradeLevel:100000,
   tree:Object.freeze({
@@ -10,7 +10,7 @@ export const BALANCE = Object.freeze({
     productionBase:"2",productionSubtractionPower:1.1
   }),
   leaves:Object.freeze({
-    baseCost:"80",geometric:"1.85",quadratic:"1.01",
+    baseCost:"1",geometric:"1.29",quadratic:"1.034",
     additiveBonusPerLevel:"0.12"
   }),
   root:Object.freeze({
