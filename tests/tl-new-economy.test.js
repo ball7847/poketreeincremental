@@ -58,3 +58,12 @@ test("TL0 cannot spend starter GP on LL/RL and block GP production",()=>{
  const grown=buy(start,"tree").state;
  assert.equal(buy({...grown,growth:D.from(30),lifetime:D.from(30)},"leaves").bought,true);
 });
+
+test("LL pricing is a single 2.35 geometric curve at every level without a breakpoint",()=>{
+ for(const n of [0,1,2,5,9,10,11,15,19,20,21,25,30]){
+  const expected=Math.floor(10*Math.pow(2.35,n));
+  assert.equal(leafCost(n).compare(expected),0,"LL "+n);
+ }
+ assert.equal(leafCost(0).compare(10),0);
+ assert.equal(leafCost(20).compare(263850089),0);
+});
