@@ -9,7 +9,7 @@ const parseArgs=()=>{
  }));
  for(const k of Object.keys(args))if(!["seeds","policies","horizon"].includes(k))throw new Error("Unknown option: "+k);
  const seeds=(args.seeds??"20261217,20261218,20261219").split(",").map(Number);
- const policies=(args.policies??"roi-affordable,tree-only,root10-roi").split(",");
+ const policies=(args.policies??"roi-affordable,tree-only,root10-roi,freeze-ll-at-tl18,freeze-ll-at-tl19").split(",");
  const horizonSeconds=Number(args.horizon??21600);
  if(!seeds.length||seeds.length>100||!seeds.every(s=>Number.isSafeInteger(s)&&s>=0&&s<=4294967295))throw new Error("Invalid seeds");
  if(!policies.length||!policies.every(p=>POLICIES.includes(p)))throw new Error("Invalid policies");
