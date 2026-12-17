@@ -87,7 +87,8 @@ export function deserialize(json){
  const levels=raw.version===1?{tree:raw.levels.trunk,leaves:raw.levels.leaves,root:0}:{tree:raw.levels.tree,leaves:raw.levels.leaves,root:raw.version>=3?raw.levels.root:0};
  if(!Object.values(levels).every(validLevel))throw new Error("Corrupt levels");
  const growth=D.from(raw.growth),lifetime=D.from(raw.lifetime);
- if(growth.compare(lifetime)>0)throw new Error("Corrupt save balance");
+ // The 10 GP starter grant is not earned and is excluded from lifetime GP.
+ if(growth.compare(lifetime.add(10))>0)throw new Error("Corrupt save balance");
  if(raw.version<3)return {...state,growth,lifetime,levels};
  if(!raw.pokemon||typeof raw.pokemon!=="object"||Array.isArray(raw.pokemon))throw new Error("Corrupt Pokemon");
  const known=new Set(SPECIES.map(s=>s.id));
