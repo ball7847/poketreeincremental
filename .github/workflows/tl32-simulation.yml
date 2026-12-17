@@ -1,0 +1,37 @@
+name: TL32 full Pokemon timewall simulation
+on:
+  push:
+    paths:
+      - "tools/analyze-tl32-timewalls.mjs"
+      - ".github/workflows/tl32-simulation.yml"
+  workflow_dispatch:
+jobs:
+  tl32:
+    name: TL32 ${{ matrix.policy }} seed ${{ matrix.seed }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        policy: [roi-affordable, freeze-ll-at-tl18-with-stem, root10-roi]
+        seed: [20261217, 20261218]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Simulate TL0 through TL32, 41 Pokemon and diagnose timewalls
+        shell: bash
+        run: |
+          node tools/analyze-tl32-timewalls.mjs \
+            "--policy=${{ matrix.policy }}" "--seed=${{ matrix.seed }}" \
+            "--horizon=172800" > tl32.log
+          grep '^TL32_SUMMARY' tl32.log
+          grep '^TL32_LEVEL' tl32.log
+          sed -n '/^TL32_FULL_JSON_START/,$p' tl32.log | tail -n +2 > tl32-${{ matrix.policy }}-${{ matrix.seed }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tl32-${{ matrix.policy }}-${{ matrix.seed }}
+          path: tl32-${{ matrix.policy }}-${{ matrix.seed }}.json
+          if-no-files-found: error
