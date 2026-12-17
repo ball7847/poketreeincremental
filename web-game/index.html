@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#101f19">
   <meta name="description" content="나무가 세계수로 성장하는 방치형 증분 게임 PokeTree">
   <title>PokeTree — 세계수의 영역</title>
-  <link rel="stylesheet" href="./style.css?v=20261217b">
-  <script type="module" src="./src/main.js?v=20261217b"></script>
+  <link rel="stylesheet" href="./style.css?v=20261217save1">
+  <script type="module" src="./src/main.js?v=20261217save1"></script>
 </head>
 <body>
   <main class="app" id="app">
@@ -64,10 +64,38 @@
     <div id="settings-dialog" class="pokemon-modal-overlay" hidden>
       <section class="pokemon-modal card" role="dialog" aria-modal="true" aria-labelledby="settings-dialog-title">
         <div class="pokemon-modal-heading"><h2 id="settings-dialog-title">⚙ 저장·설정</h2><button type="button" id="settings-close" aria-label="설정 닫기">✕</button></div>
-        <div class="settings modal-settings">
-          <button id="save" class="btn secondary" type="button">지금 저장</button>
-          <button id="reset" class="btn danger" type="button">테스트 초기화</button>
-          <p class="status" id="status" role="status">준비됨</p>
+        <div class="save-manager">
+          <div class="save-section">
+            <h3>1. 로컬 데이터</h3>
+            <div class="save-actions">
+              <button id="save" class="btn secondary" type="button">로컬 저장</button>
+              <button id="local-load" class="btn secondary" type="button">로컬 불러오기</button>
+            </div>
+            <p class="note">15초마다 자동 저장됩니다. 같은 브라우저의 데이터를 사용합니다.</p>
+          </div>
+          <div class="save-section">
+            <h3>2. 클립보드</h3>
+            <div class="save-actions">
+              <button id="clipboard-save" class="btn secondary" type="button">코드 복사</button>
+              <button id="clipboard-read" class="btn secondary" type="button">클립보드 불러오기</button>
+            </div>
+            <label for="save-code-input" class="save-label">세이브 코드 (Base64)</label>
+            <textarea id="save-code-input" rows="3" spellcheck="false" placeholder="세이브 코드를 붙여넣으세요."></textarea>
+            <button id="clipboard-import" class="btn secondary save-full" type="button">입력한 코드 불러오기</button>
+          </div>
+          <div class="save-section">
+            <h3>3. 텍스트 파일</h3>
+            <div class="save-actions">
+              <button id="file-save" class="btn secondary" type="button">TXT 내보내기</button>
+              <button id="file-load" class="btn secondary" type="button">TXT 불러오기</button>
+            </div>
+            <input id="save-file-input" type="file" accept=".txt,text/plain" hidden />
+          </div>
+          <p id="save-feedback" class="save-feedback" role="status" aria-live="polite"></p>
+          <div class="save-danger">
+            <button id="reset" class="btn danger" type="button">테스트 초기화</button>
+            <p class="status" id="status" role="status">준비됨</p>
+          </div>
         </div>
       </section>
     </div>
