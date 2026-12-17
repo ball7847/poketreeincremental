@@ -3,6 +3,7 @@
 export const POKEMON_EFFECTS=Object.freeze({
  rattata:{kind:"increase",target:"gp",value:0.10,label:"GP 획득량 +10%"},
  pidgey:{kind:"increase",target:"gp",value:0.15,label:"GP 획득량 +15%"},
+ bellsprout:{kind:"increase",target:"gp",value:0.10,label:"GP 획득량 +10%"},
  mankey:{kind:"increase",target:"radius",value:0.05,label:"영향력 반지름 +5%"},
  spearow:{kind:"increase",target:"gp",value:0.20,label:"GP 획득량 +20%"},
  weedle:{kind:"discount",target:"leaves",value:0.05,label:"LL GP 비용 5% 감소"},
