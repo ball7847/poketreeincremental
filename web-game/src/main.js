@@ -1,5 +1,5 @@
-import {freshState,UPGRADE_DEFS,cost,upgradeCosts,production,tick,buy,serialize,deserialize,influence,typeRates,toggleAutoBuy} from "./game.js";
-import {influenceAreaKm2,milestonesReached,growthPerSecond} from "./balance-model.js";
+import {freshState,UPGRADE_DEFS,cost,upgradeCosts,production,tick,buy,serialize,deserialize,influence,typeRates,toggleAutoBuy,isUpgradeUnlocked,unlockTreeLevel} from "./game.js";
+import {influenceAreaKm2,milestonesReached,growthPerSecond,effectiveLeafLevel} from "./balance-model.js";
 import {SPECIES,TYPE_IDS,eligibleSpecies,arrivalIntervalSeconds} from "./pokemon.js";
 import {BALANCE} from "./balance-config.js";
 import {owns} from "./pokemon-effects.js";
@@ -17,7 +17,7 @@ function save(silent=false){
 const controls=UPGRADE_DEFS.map(def=>{
  const row=document.createElement("article");row.className="upgrade";
  const head=document.createElement("div");head.className="upgrade-heading";
- const icon=document.createElement("span");icon.className="upgrade-icon";icon.setAttribute("aria-hidden","true");icon.textContent=def.id==="tree"?"🌳":def.id==="leaves"?"🍃":"🌱";
+ const icon=document.createElement("span");icon.className="upgrade-icon";icon.setAttribute("aria-hidden","true");icon.textContent=def.id==="tree"?"🌳":def.id==="leaves"?"🍃":def.id==="root"?"🌱":"🪵";
  const info=document.createElement("div");const name=document.createElement("h3");name.textContent=def.name;const level=document.createElement("span");level.className="upgrade-level";
  const description=document.createElement("p");description.textContent=def.description;const currentEffect=document.createElement("p");currentEffect.className="upgrade-current-effect";currentEffect.setAttribute("data-upgrade-effect",def.id);info.append(name,level,description,currentEffect);head.append(icon,info);
  const foot=document.createElement("div");foot.className="upgrade-footer";const priceWrap=document.createElement("div");priceWrap.className="upgrade-price";const caption=document.createElement("small");caption.textContent="다음 강화 비용";const priceValue=document.createElement("strong");priceWrap.append(caption,priceValue);
@@ -130,6 +130,7 @@ function render(){
  el("area").textContent=influenceAreaKm2(radius).toFixed(2)+" km²";
  el("region-radius").textContent=radius.toFixed(3)+" km";
  el("root-level").textContent="RL "+state.levels.root.toLocaleString("ko-KR");
+ el("stem-level").textContent="SL "+(state.levels.stem??0).toLocaleString("ko-KR");
  el("population").textContent=Object.values(state.pokemon).reduce((a,b)=>a+b,0).toLocaleString("ko-KR")+"마리";
  const reached=milestonesReached(radius);el("milestones").textContent=reached.length?reached.map(x=>x+"km").join(", "):"없음";
  const candidates=eligibleSpecies(SPECIES,state,radius);const interval=arrivalIntervalSeconds(radius);
@@ -160,7 +161,8 @@ function render(){
  renderPokemonDetails();
  for(const {type,value} of energyRows)value.textContent=state.energy[type].format()+" (+"+(rates[type]||{format:()=> "0"}).format()+"/초)";
  const baseGp=growthPerSecond(state.levels.tree,0);
- const leafBonus=state.levels.leaves*Number(BALANCE.leaves.additiveBonusPerLevel);
+ const effLeaves=effectiveLeafLevel(state.levels.leaves,state.levels.stem??0);
+ const leafBonus=effLeaves.raw.toNumber()*Number(BALANCE.leaves.additiveBonusPerLevel);
  const leafExtra=baseGp.mul(leafBonus);
  const rootZeroState={...state,levels:{...state.levels,root:0}};
  const rootRadiusContribution=Math.max(0,influence(state)-influence(rootZeroState));
@@ -168,16 +170,18 @@ function render(){
   if(ctl.def.id==="tree")ctl.currentEffect.textContent="기본 GP 생산: "+baseGp.format()+" GP/초";
   if(ctl.def.id==="leaves")ctl.currentEffect.textContent="현재 GP 증가: +"+(leafBonus*100).toLocaleString("ko-KR",{maximumFractionDigits:2})+"% (+"+leafExtra.format()+" GP/초)";
   if(ctl.def.id==="root")ctl.currentEffect.textContent="현재 영향력 증가: +"+rootRadiusContribution.toFixed(5)+" km";
-  const lvl=state.levels[ctl.def.id];ctl.autoButton.textContent=owns(state,"pikachu")?(state.autoBuy[ctl.def.id]?"자동 ON":"자동 OFF"):"자동 🔒";
-  ctl.autoButton.disabled=!owns(state,"pikachu");
+  const lvl=state.levels[ctl.def.id];const available=isUpgradeUnlocked(state,ctl.def.id);
+  ctl.autoButton.textContent=owns(state,"pikachu")&&available?(state.autoBuy[ctl.def.id]?"자동 ON":"자동 OFF"):"자동 🔒";
+  ctl.autoButton.disabled=!owns(state,"pikachu")||!available;
   ctl.autoButton.classList.toggle("enabled",Boolean(state.autoBuy[ctl.def.id]&&owns(state,"pikachu")));
   ctl.autoButton.setAttribute("aria-label",ctl.def.name+" "+(owns(state,"pikachu")?"자동구매 "+(state.autoBuy[ctl.def.id]?"켜짐":"꺼짐"):"피카츄 획득 후 자동구매 해금"));
   ctl.autoButton.setAttribute("aria-pressed",String(Boolean(state.autoBuy[ctl.def.id])));ctl.level.textContent="Lv. "+lvl.toLocaleString("ko-KR");
+  if(!available){ctl.priceValue.textContent="TL "+unlockTreeLevel(ctl.def.id)+" 해금";ctl.button.disabled=true;continue;}
   if(lvl>=BALANCE.maxUpgradeLevel){ctl.priceValue.textContent="최대 레벨";ctl.button.disabled=true;continue;}
   const fee=upgradeCosts(ctl.def.id,lvl,state);
   const names={normal:"노말",grass:"풀",ground:"땅"};
   ctl.priceValue.textContent=fee.growth.format()+" GP"+(fee.energy.compare(0)>0?" + "+fee.energy.format()+" "+names[fee.energyType]+" 에너지":"");
-  ctl.button.disabled=(ctl.def.id!=="tree"&&state.levels.tree===0)||state.growth.compare(fee.growth)<0||state.energy[fee.energyType].compare(fee.energy)<0;
+  ctl.button.disabled=!available||state.growth.compare(fee.growth)<0||(fee.energy.compare(0)>0&&state.energy[fee.energyType].compare(fee.energy)<0);
  }
 }
 const saveInput=el("save-code-input");
