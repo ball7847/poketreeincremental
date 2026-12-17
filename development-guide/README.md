@@ -1,12 +1,16 @@
 # PokeTree 개발가이드
 
+## 최신 작업 안내 (2026-12-17)
+- **[pokemon-effects-next-session.md](pokemon-effects-next-session.md) — 다음 대화 우선 읽기: 포켓몬 성장 효과 미확정 기획, 40회 시뮬레이션 진단, 연구 도구 개선 우선순위.** 실제 게임 수치·효과는 이번 기록으로 변경되지 않음.
+- 현재 실제 게임은 TL·LL·RL 구매, 포켓몬 14종 유입 및 타입 에너지 생산이 구현됨. 오래된 v0.2/v0.3 문서의 '미구현' 상태는 역사 기록이므로 현재 코드 및 이 문서를 우선함.
+
 ## 문서 구조
 - [pokemon-unlocks-14.md](pokemon-unlocks-14.md) — **확정 14종 등장 조건**, 누적 GP/복합 조건/체인 해금 및 테스트
 - [implementation-v0.4.md](implementation-v0.4.md) — LL 합연산·IR 1km·전체 전환형 탭·실험 가격 재보정
 - [implementation-v0.3.md](implementation-v0.3.md) — 현재 실제 구현/실험 수치/미구현 명세
 - [game-design.md](game-design.md) — 사용자 확정 게임 규칙, 미확정 항목, 폐기된 구 기획 (v0.6)
 - [pokemon-arrival.md](pokemon-arrival.md) — **확정** 포켓몬 유입 60초→10km에서 1초, 무제한 개체 수, 가중치·유입 타이머 계약
-- [root-level-costs.md](root-level-costs.md) — **확정** Root Level(RL) GP/풀 에너지 결합 구매 경계
+- [root-level-costs.md](root-level-costs.md) — **확정** Root Level(RL) GP/땅 에너지 결합 구매 경계
 - [pokemon-conditions.md](pokemon-conditions.md) — 포켓몬별 다양한 등장 조건의 선언형 데이터 설계 **제안**
 - [energy-production.md](energy-production.md) — 타입 에너지 개체당 생산, 복합타입, 곱연산 확정 명세
 - [development-readiness.md](development-readiness.md) — 플레이 가능한 개발 초안 착수 가능 여부
@@ -29,7 +33,7 @@
 ## 상태 구분
 - **확정:** 사용자가 직접 지정한 규칙.
 - **제안/미확정:** 영향력 공식, km 기준, 비용/생산량, 버프 개별 수치(곱연산 자체는 확정), 포켓몬 정착 속도, 환생 영구 보상.
-- **시연용 구현:** 기존 v0.2 GP/TL/LL·영향력 미리보기, 실험 비용·배율. RL 구매·포켓몬 유입은 아직 미구현.
+- **현재 실제 구현:** GP/TL/LL/RL 구매, 포켓몬 14종 등장/유입/타입 에너지, 저장 v3, 모바일 탭 UI. 지역·환생·포켓몬 고유 성장 효과는 미구현. 비용·성장 공식 수치는 여전히 실험값.
 - **마이닝 결과:** `ball7847/incrementalheesoo`의 제한된 원본 구간 증거만 참조. 새 게임의 전체 밸런스가 검증된 것은 아님.
 
 기획 문서의 확정 요구사항은 웹게임에 구현되었다는 뜻이 아니다.
