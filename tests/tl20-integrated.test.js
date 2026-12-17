@@ -51,3 +51,28 @@ test("invalid simulation configurations are rejected",()=>{
  assert.throws(()=>simulateTl20({stepSeconds:2}),RangeError);
  assert.throws(()=>simulateTl20({horizonSeconds:8*86400}),RangeError);
 });
+
+test("TL23 horizon does not stop at TL20 and tracks SL marker independently",()=>{
+ const output=simulateTl20({policy:"freeze-ll-at-tl18-with-stem",seed:91,horizonSeconds:30,
+  stepSeconds:1,targetTreeLevel:23,diagnostics:true});
+ assert.equal(output.targetTreeLevel,23);
+ assert.equal(output.reachedTarget,false);
+ assert.equal(output.targetAtSeconds,null);
+ assert.equal(output.TL23AtSeconds,null);
+ assert.equal(output.elapsedSeconds,30);
+ assert.equal(output.milestones.SL[1],undefined);
+ assert.equal(output.diagnostics.purchaseRecords.length>0,true);
+ assert.equal(output.bottlenecks.stem.energyCost,"0");
+ assert.equal(output.bottlenecks.stem.lacksEnergy,false);
+ const legacy=simulateTl20({policy:"tree-only",seed:91,horizonSeconds:30});
+ assert.equal(legacy.targetTreeLevel,20);
+ assert.equal(legacy.reachedTarget,false);
+});
+test("five TL23 policies are distinct and available after unlock",()=>{
+ for(const name of ["roi-affordable","no-stem-roi","freeze-ll-at-tl20",
+  "freeze-ll-at-tl18-with-stem","freeze-ll-at-tl19-with-stem"]){
+  assert.ok(POLICIES.includes(name),name);
+ }
+ assert.throws(()=>simulateTl20({targetTreeLevel:0}),RangeError);
+ assert.throws(()=>simulateTl20({targetTreeLevel:101}),RangeError);
+});
