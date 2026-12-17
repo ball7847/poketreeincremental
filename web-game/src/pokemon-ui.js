@@ -20,3 +20,7 @@ export function pokemonInfo(species,state,radius){
 export function ownedPokemon(species,state){
  return species.filter(s=>(state.pokemon?.[s.id]??0)>0);
 }
+
+export function hasOwnedPokemon(state){
+ return Object.values(state.pokemon??{}).some(count=>count>0);
+}
