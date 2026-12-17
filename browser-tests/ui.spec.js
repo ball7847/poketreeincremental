@@ -78,3 +78,20 @@ test("all 18 energies are displayed together in a 2-column x 9-row grid",async({
  await expect(page.locator("#energy-prev")).toHaveCount(0);
  await expect(page.locator("#energy-next")).toHaveCount(0);
 });
+
+test("growth cards display TL base GP, LL +12% per level and RL influence contribution",async({page})=>{
+ await page.goto("/");
+ const data={version:4,balanceId:"poketree-experimental-0.4",growth:"1000",lifetime:"1000",
+  levels:{tree:20,leaves:10,root:20},pokemon:{},
+  energy:Object.fromEntries(types.map(t=>[t,"0"])),arrivalElapsed:0,regions:[],
+  autoBuy:{tree:false,leaves:false,root:false}};
+ await page.evaluate(value=>localStorage.setItem("poketree.incremental.demo.v1",JSON.stringify(value)),data);
+ await page.reload({waitUntil:"domcontentloaded"});
+ const tl=page.locator('[data-upgrade-effect="tree"]');
+ const ll=page.locator('[data-upgrade-effect="leaves"]');
+ const rl=page.locator('[data-upgrade-effect="root"]');
+ await expect(tl).toContainText("기본 GP 생산:");
+ await expect(tl).toContainText("GP/초");
+ await expect(ll).toContainText("현재 GP 증가: +120%");
+ await expect(rl).toContainText("현재 영향력 증가: +0.36754 km");
+});
