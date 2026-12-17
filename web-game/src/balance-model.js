@@ -18,6 +18,7 @@ export const rootCost = level => scaledPrice(BALANCE.root,level);
 export function growthPerSecond(treeLevel,leafLevel,otherMultipliers=[]) {
   integerLevel(treeLevel);integerLevel(leafLevel);
   if (!Array.isArray(otherMultipliers)) throw new TypeError("Expected multipliers array");
+  if (treeLevel===0) return D.from(0);
   let result=D.from(BALANCE.baseGrowthPerSecond)
     .mul(D.from(treeLevel+1).raw.pow(BALANCE.tree.productionPower));
   result=result.mul(D.from(1).add(D.from(BALANCE.leaves.additiveBonusPerLevel).mul(leafLevel)));
