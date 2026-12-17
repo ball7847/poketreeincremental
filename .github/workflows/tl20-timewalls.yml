@@ -1,0 +1,42 @@
+name: TL20 timewall diagnostics
+on:
+  push:
+    paths:
+      - "tools/analyze-tl20-timewalls.mjs"
+      - ".github/workflows/tl20-timewalls.yml"
+  workflow_dispatch:
+jobs:
+  diagnose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Diagnose every TL timewall
+        shell: bash
+        run: |
+          node tools/analyze-tl20-timewalls.mjs > tl20-timewalls.json
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const d=JSON.parse(fs.readFileSync("tl20-timewalls.json","utf8"));
+            for(const group of d.comparisons){
+              console.log("POLICY "+group.policy);
+              for(const row of group.intervals)console.log("TL"+row.from+" -> TL"+row.to+
+                ": "+row.averageSeconds.toFixed(1)+" s average, range "+row.minSeconds+".."+row.maxSeconds+
+                " ("+row.observed+" runs)");
+            }
+            for(const record of d.records){
+              console.log("RUN "+record.policy+" seed "+record.seed+" TL20 "+record.TL20AtSeconds);
+              console.log("Top waits "+JSON.stringify(record.topWaits.slice(0,6)));
+              console.log("First catch "+JSON.stringify(record.firstCatch));
+              console.log("Final "+JSON.stringify(record.final));
+            }
+          '
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tl20-timewall-diagnostics
+          path: tl20-timewalls.json
+          if-no-files-found: error
