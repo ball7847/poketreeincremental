@@ -162,14 +162,15 @@ function render(){
  for(const {type,value} of energyRows)value.textContent=state.energy[type].format()+" (+"+(rates[type]||{format:()=> "0"}).format()+"/초)";
  const baseGp=growthPerSecond(state.levels.tree,0);
  const effLeaves=effectiveLeafLevel(state.levels.leaves,state.levels.stem??0);
- const leafBonus=effLeaves.raw.toNumber()*Number(BALANCE.leaves.additiveBonusPerLevel);
+ const leafBonus=effLeaves.mul(BALANCE.leaves.additiveBonusPerLevel);
  const leafExtra=baseGp.mul(leafBonus);
  const rootZeroState={...state,levels:{...state.levels,root:0}};
  const rootRadiusContribution=Math.max(0,influence(state)-influence(rootZeroState));
  for(const ctl of controls){
   if(ctl.def.id==="tree")ctl.currentEffect.textContent="기본 GP 생산: "+baseGp.format()+" GP/초";
-  if(ctl.def.id==="leaves")ctl.currentEffect.textContent="현재 GP 증가: +"+(leafBonus*100).toLocaleString("ko-KR",{maximumFractionDigits:2})+"% (+"+leafExtra.format()+" GP/초)";
+  if(ctl.def.id==="leaves")ctl.currentEffect.textContent="현재 GP 증가: +"+leafBonus.mul(100).format()+"% (+"+leafExtra.format()+" GP/초)";
   if(ctl.def.id==="root")ctl.currentEffect.textContent="현재 영향력 증가: +"+rootRadiusContribution.toFixed(5)+" km";
+  if(ctl.def.id==="stem")ctl.currentEffect.textContent="LL 유효 레벨: "+effLeaves.format()+" · 지수 ^"+(1+(state.levels.stem??0)/20).toFixed(2);
   const lvl=state.levels[ctl.def.id];const available=isUpgradeUnlocked(state,ctl.def.id);
   ctl.autoButton.textContent=owns(state,"pikachu")&&available?(state.autoBuy[ctl.def.id]?"자동 ON":"자동 OFF"):"자동 🔒";
   ctl.autoButton.disabled=!owns(state,"pikachu")||!available;
