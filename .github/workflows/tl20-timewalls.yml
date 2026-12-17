@@ -33,6 +33,7 @@ jobs:
               console.log("Top waits "+JSON.stringify(record.topWaits.slice(0,6)));
               console.log("First catch "+JSON.stringify(record.firstCatch));
               console.log("Final "+JSON.stringify(record.final));
+              if(record.policy==="roi-affordable")console.log("CAUSES "+JSON.stringify(record.intervalCauses.filter(x=>x.to>=14)));
             }
           '
       - uses: actions/upload-artifact@v4
