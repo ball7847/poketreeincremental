@@ -1,7 +1,7 @@
 // TL20 integrated simulation: exercise the actual game tick(), buy(), Pokemon
 // lottery, GP effects, discounts, energy gates, radius and optional auto-buy.
 // This is a deterministic *policy experiment*, not a prediction of human play.
-import {freshState,tick,buy,upgradeCosts,production,influence,typeRates,toggleAutoBuy} from "../web-game/src/game.js";
+import {freshState,tick,buy,upgradeCosts,production,influence,typeRates,toggleAutoBuy,isUpgradeUnlocked} from "../web-game/src/game.js";
 import {growthPerSecond} from "../web-game/src/balance-model.js";
 import {SPECIES} from "../web-game/src/pokemon.js";
 import {BALANCE} from "../web-game/src/balance-config.js";
@@ -23,7 +23,7 @@ function validateOptions({policy,seed,horizonSeconds,stepSeconds,auto,limitPurch
  if(!Number.isSafeInteger(limitPurchasesPerStep)||limitPurchasesPerStep<1||limitPurchasesPerStep>100)throw new RangeError("Invalid purchase limit");
 }
 function canBuy(state,id){
- if(id!=="tree"&&state.levels.tree===0)return false;
+ if(!isUpgradeUnlocked(state,id))return false;
  const level=state.levels[id];
  if(level>=BALANCE.maxUpgradeLevel)return false;
  const fees=upgradeCosts(id,level,state);
@@ -53,7 +53,7 @@ function choosePurchase(state,policy){
 function snapshot(state,atSeconds){
  const rates=typeRates(state);
  return {atSeconds,tree:state.levels.tree,leaves:state.levels.leaves,
-  root:state.levels.root,GP:state.growth.toString(),GPperSecond:production(state).toString(),
+  root:state.levels.root,stem:state.levels.stem??0,GP:state.growth.toString(),GPperSecond:production(state).toString(),
   grass:state.energy.grass.toString(),normal:state.energy.normal.toString(),
   grassPerSecond:(rates.grass?.toString()??"0"),
   normalPerSecond:(rates.normal?.toString()??"0"),
