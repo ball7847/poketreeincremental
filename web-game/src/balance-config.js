@@ -13,11 +13,13 @@ export const BALANCE = Object.freeze({
     baseCost:"10",linearIncrement:"55",scalingStartLevel:10,scalingMultiplier:"1.4",
     additiveBonusPerLevel:"0.12"
   }),
+  unlockTreeLevel:Object.freeze({tree:0,leaves:5,root:10,stem:20}),
+  stem:Object.freeze({baseCost:"100000",geometric:"10",exponentPerLevel:"0.05"}),
   root:Object.freeze({
     // GP root price is experimental; Ground energy is required from target RL20.
     baseCost:"12",geometric:"1.42",quadratic:"1.01"
   }),
-  // LL target level 10+ uses exactly the target level in Grass energy. TL/RL retain provisional target-20 gate.
+  // LL target level 11+ uses exactly the target level in Grass energy. TL/RL retain provisional target-20 gate.
   energyGate:Object.freeze({startTargetLevel:20,baseCost:"10",geometric:"1.5",leavesStartTargetLevel:11,leavesCostMode:"target-level",types:Object.freeze({tree:"normal",leaves:"grass",root:"ground"})}),
   influence:Object.freeze({
     basePower:0.12,treePower:0.014,rootPower:0.025,synergy:0.00025,
