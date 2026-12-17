@@ -4,7 +4,7 @@
 import {simulateTl20} from "./simulate-tl20-integrated.mjs";
 import {treeCost} from "../web-game/src/balance-model.js";
 const SEEDS=[20261217,20261218,20261219];
-const POLICIES=["roi-affordable","freeze-ll-at-tl20","no-stem-roi"];
+const POLICIES=["roi-affordable","freeze-ll-at-tl20","freeze-ll-at-tl19-with-stem","freeze-ll-at-tl18-with-stem","no-stem-roi"];
 const HORIZON_SECONDS=12*3600;
 const records=[];
 for(const policy of POLICIES){
