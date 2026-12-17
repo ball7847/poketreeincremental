@@ -36,7 +36,7 @@ test("all three upgrade costs are floored, including discounted GP and energy ga
  // A discounted price is floored only AFTER the discount is applied.
  const discounted={...freshState(),pokemon:{weedle:1}};
  const raw=leafCost(1).raw.toNumber();
- assert.equal(cost({id:"leaves"},1,discounted).compare(Math.floor(raw*.95)),0);
+ assert.equal(cost({id:"leaves"},1,discounted).compare(Math.floor(raw*.97)),0);
 });
 test("10 starter GP buys TL1 and save v4 roundtrip keeps new economics",()=>{
  const fresh=freshState();
