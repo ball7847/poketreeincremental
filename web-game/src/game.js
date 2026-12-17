@@ -13,7 +13,7 @@ const ZERO=D.from(0);
 const emptyEnergy=()=>Object.fromEntries(TYPE_IDS.map(t=>[t,ZERO]));
 function validLevel(n){return Number.isSafeInteger(n)&&n>=0&&n<=BALANCE.maxUpgradeLevel;}
 function validCount(n){return Number.isSafeInteger(n)&&n>=0;}
-export function freshState(){return {growth:ZERO,lifetime:ZERO,levels:{tree:0,leaves:0,root:0},pokemon:{},energy:emptyEnergy(),arrivalElapsed:0,regions:[],autoBuy:{tree:false,leaves:false,root:false}};}
+export function freshState(){return {growth:D.from(10),lifetime:ZERO,levels:{tree:0,leaves:0,root:0},pokemon:{},energy:emptyEnergy(),arrivalElapsed:0,regions:[],autoBuy:{tree:false,leaves:false,root:false}};}
 export function cost(def,level,state=null){
  const base=def.id==="tree"?treeCost(level):def.id==="leaves"?leafCost(level):def.id==="root"?rootCost(level):null;
  if(!base)throw new RangeError("Unknown upgrade");
