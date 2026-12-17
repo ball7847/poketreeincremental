@@ -92,7 +92,7 @@ test("TL/LL/RL first target 20 costs both GP and correct type energy; values pro
   assert.equal(fee20.energyType,type);
   assert.ok(fee20.energy.compare(0)>0);
   assert.ok(fee21.energy.compare(fee20.energy)>0);
-  const state=stateWith({growth:D.from("1e1000"),lifetime:D.from("1e1000"),levels:{[id]:19}});
+  const state=stateWith({growth:D.from("1e1000"),lifetime:D.from("1e1000"),levels:{tree:id==="tree"?19:1,[id]:19}});
   assert.equal(buy(state,id).bought,false);
   const ready={...state,energy:{...state.energy,[type]:fee20.energy}};
   const result=buy(ready,id);
