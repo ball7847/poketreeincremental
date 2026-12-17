@@ -3,7 +3,7 @@ import {influenceAreaKm2,milestonesReached} from "./balance-model.js";
 import {SPECIES,TYPE_IDS,eligibleSpecies,arrivalIntervalSeconds} from "./pokemon.js";
 import {BALANCE} from "./balance-config.js";
 import {owns} from "./pokemon-effects.js";
-import {pokemonInfo,spriteUrl} from "./pokemon-ui.js";
+import {pokemonInfo,spriteUrl,ownedPokemon} from "./pokemon-ui.js";
 const STORAGE_KEY="poketree.incremental.demo.v1";
 const el=id=>document.getElementById(id);
 let state=freshState();
@@ -25,7 +25,7 @@ const controls=UPGRADE_DEFS.map(def=>{
 let selectedPokemon=null,previousPokemonFocus=null;
 const pokemonRows=SPECIES.map(s=>{
  const button=document.createElement("button");button.type="button";button.className="pokemon-tile";button.setAttribute("aria-haspopup","dialog");
- const image=document.createElement("img");image.src=spriteUrl(s.id);image.alt="";image.loading="lazy";
+ const image=document.createElement("img");image.alt="";image.loading="lazy";
  image.addEventListener("error",()=>{image.hidden=true;fallback.hidden=false;});
  const fallback=document.createElement("span");fallback.textContent="🐾";fallback.hidden=true;
  const badge=document.createElement("span");badge.className="pokemon-count";
@@ -95,17 +95,21 @@ function render(){
  energyRows.forEach(({row},i)=>{row.hidden=Math.floor(i/ENERGY_PAGE_SIZE)!==energyPage;});
 
  el("energy-pager").textContent=(energyPage+1)+" / "+Math.ceil(energyRows.length/ENERGY_PAGE_SIZE);
- el("pokemon-page-label").textContent=SPECIES.length+"종 전체";
+ const owned=ownedPokemon(SPECIES,state);
+ el("pokemon-page-label").textContent=owned.length+"종 보유";
+ el("pokemon-empty").hidden=owned.length>0;
 
 
  el("energy-prev").disabled=energyPage===0;
  el("energy-next").disabled=(energyPage+1)*ENERGY_PAGE_SIZE>=energyRows.length;
  for(const {s,button,badge} of pokemonRows){
-  const p=pokemonInfo(s,state,radius);
-  badge.textContent=p.count.toLocaleString("ko-KR");
-  button.classList.toggle("unowned",!p.active);
-  button.classList.toggle("eligible",p.canArrive&&!p.active);
-  button.setAttribute("aria-label",p.name+" "+p.count+"마리, 정보 보기");
+  const count=state.pokemon[s.id]||0;
+  button.hidden=count===0;
+  if(!count)continue;
+  const image=button.querySelector("img");
+  if(!image.getAttribute("src"))image.src=spriteUrl(s.id);
+  badge.textContent=count.toLocaleString("ko-KR");
+  button.setAttribute("aria-label",s.name+" "+count+"마리, 정보 보기");
  }
  renderPokemonDetails();
  for(const {type,value} of energyRows)value.textContent=state.energy[type].format()+" (+"+(rates[type]||{format:()=> "0"}).format()+"/초)";
