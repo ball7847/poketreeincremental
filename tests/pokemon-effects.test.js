@@ -5,7 +5,7 @@ import {SPECIES} from "../web-game/src/pokemon.js";
 import {POKEMON_EFFECTS} from "../web-game/src/pokemon-effects.js";
 import {freshState,production,influence,typeRates,upgradeCosts,buy,toggleAutoBuy,runAutoBuy,tick,serialize,deserialize} from "../web-game/src/game.js";
 const withPokemon=(pokemon,patch={})=>({...freshState(),...patch,pokemon});
-test("all 15 species have unique effect definitions and correct Eevee multiplier",()=>{
+test("all 41 species have unique effect definitions and correct Eevee multiplier",()=>{
  assert.deepEqual(Object.keys(POKEMON_EFFECTS).sort(),SPECIES.map(s=>s.id).sort());
  assert.equal(POKEMON_EFFECTS.eevee.value,1.08);
 });
