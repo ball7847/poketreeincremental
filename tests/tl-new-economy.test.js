@@ -49,3 +49,12 @@ test("10 starter GP buys TL1 and save v4 roundtrip keeps new economics",()=>{
  assert.equal(restored.levels.tree,1);
  assert.equal(production(restored).compare(1),0);
 });
+
+test("TL0 cannot spend starter GP on LL/RL and block GP production",()=>{
+ const start=freshState();
+ assert.equal(buy(start,"leaves").bought,false);
+ assert.equal(buy(start,"root").bought,false);
+ assert.equal(start.growth.compare(10),0);
+ const grown=buy(start,"tree").state;
+ assert.equal(buy({...grown,growth:D.from(30),lifetime:D.from(30)},"leaves").bought,true);
+});
