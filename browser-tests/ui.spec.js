@@ -51,3 +51,30 @@ test("auto-toggle stays disabled before Pikachu is acquired",async({page})=>{
   await expect(auto).toHaveText("자동 🔒");
  }
 });
+
+test("new save starts with 10 GP, TL0 generates zero, and all upgrade buttons say 성장",async({page})=>{
+ await page.goto("/");
+ await expect(page.locator("#growth")).toHaveText("10");
+ await expect(page.locator("#rate")).toContainText("0 GP/초");
+ await expect(page.locator(".upgrade-actions > .btn:not(.auto-toggle)")).toHaveCount(3);
+ for(const button of await page.locator(".upgrade-actions > .btn:not(.auto-toggle)").all())await expect(button).toHaveText("성장");
+ await page.waitForTimeout(1300);
+ await expect(page.locator("#growth")).toHaveText("10");
+ await page.locator(".upgrade").first().locator(".upgrade-actions > .btn:not(.auto-toggle)").click();
+ await expect(page.locator("#tree-level")).toContainText("TL 1");
+ await expect(page.locator("#growth")).not.toHaveText("10");
+});
+test("all 18 energies are displayed together in a 2-column x 9-row grid",async({page})=>{
+ await page.goto("/");
+ await page.locator('.nav-tab[data-tab="energy"]').click();
+ const grid=page.locator("#energy-list");
+ await expect(grid).toBeVisible();
+ await expect(grid.locator(".fact")).toHaveCount(18);
+ for(const fact of await grid.locator(".fact").all())await expect(fact).toBeVisible();
+ const columns=await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length);
+ const rows=await grid.evaluate(el=>getComputedStyle(el).gridTemplateRows.split(" ").length);
+ expect(columns).toBe(2);
+ expect(rows).toBe(9);
+ await expect(page.locator("#energy-prev")).toHaveCount(0);
+ await expect(page.locator("#energy-next")).toHaveCount(0);
+});
