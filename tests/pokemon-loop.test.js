@@ -85,10 +85,11 @@ test("chain unlock adds Kakuna after fifth Weedle, with Spearow already eligible
  assert.ok(eligible(next).includes("kakuna"));
  assert.equal(next.pokemon.kakuna,undefined);
 });
-test("TL/LL/RL first target 20 costs both GP and correct type energy; values provisional",()=>{
+test("TL and RL energy gates begin at 20, LL Grass energy begins at 10",()=>{
  for(const [id,type] of [["tree","normal"],["leaves","grass"],["root","ground"]]){
   const fee19=upgradeCosts(id,18),fee20=upgradeCosts(id,19),fee21=upgradeCosts(id,20);
-  assert.equal(fee19.energy.compare(0),0);
+  if(id==="leaves")assert.equal(fee19.energy.compare(19),0);
+  else assert.equal(fee19.energy.compare(0),0);
   assert.equal(fee20.energyType,type);
   assert.ok(fee20.energy.compare(0)>0);
   assert.ok(fee21.energy.compare(fee20.energy)>0);
