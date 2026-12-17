@@ -177,7 +177,7 @@ export function simulateTl20({
    "auto-buy flags require Pikachu and follow actual engine order/one upgrade per enabled type per tick",
    "no offline progression, region unlock, prestige, or human decision modeling",
    "single seed is NOT a mean or an optimal player result"],
-  milestones:{TL:milestones.TL,LL:milestones.LL,RL:milestones.RL,firstCatch},
+  milestones:{TL:milestones.TL,LL:milestones.LL,RL:milestones.RL,SL:milestones.SL,firstCatch},
   final:last,bottlenecks,events,samples,
   ...(diagnostics?{diagnostics:{wallStats,purchaseRecords}}:{})
  };
