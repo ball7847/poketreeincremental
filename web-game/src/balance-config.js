@@ -11,7 +11,7 @@ export const BALANCE = Object.freeze({
   }),
   leaves:Object.freeze({
     baseCost:"80",geometric:"1.85",quadratic:"1.01",
-    additiveBonusPerLevel:"0.35"
+    additiveBonusPerLevel:"0.12"
   }),
   root:Object.freeze({
     // GP root price is experimental; Ground energy is required from target RL20.
