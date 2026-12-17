@@ -6,7 +6,7 @@ import {growthPerSecond} from "../web-game/src/balance-model.js";
 import {SPECIES} from "../web-game/src/pokemon.js";
 import {BALANCE} from "../web-game/src/balance-config.js";
 
-export const POLICIES=Object.freeze(["tree-only","roi-affordable","root10-roi","freeze-ll-at-tl18","freeze-ll-at-tl19","no-stem-roi","freeze-ll-at-tl20"]);
+export const POLICIES=Object.freeze(["tree-only","roi-affordable","root10-roi","freeze-ll-at-tl18","freeze-ll-at-tl19","no-stem-roi","freeze-ll-at-tl20","freeze-ll-at-tl18-with-stem","freeze-ll-at-tl19-with-stem"]);
 export const AUTO_MODES=Object.freeze(["none","tree","tree-leaves"]);
 const MARKER_LEVELS={tree:new Set([1,5,8,10,16,19,20,21,22,23]),leaves:new Set([1,5,10,11,20]),root:new Set([1,5,10]),stem:new Set([1,2,3,4,5,10])};
 const num=value=>value.raw.toNumber();
@@ -31,7 +31,9 @@ function canBuy(state,id){
 }
 function choosePurchase(state,policy){
  if(policy==="tree-only")return canBuy(state,"tree")?"tree":null;
- if(policy==="freeze-ll-at-tl20"&&state.levels.tree>=20){
+ if(((policy==="freeze-ll-at-tl18-with-stem"&&state.levels.tree>=18)||
+     (policy==="freeze-ll-at-tl19-with-stem"&&state.levels.tree>=19)||
+     (policy==="freeze-ll-at-tl20"&&state.levels.tree>=20))){
   // Keep TL and SL available, but freeze LL to compare post-unlock allocation.
   const ids=["tree","stem"].filter(id=>canBuy(state,id));
   return bestImmediateRoi(state,ids);
