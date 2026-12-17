@@ -5,9 +5,9 @@ import {weightForCount,arrivalIntervalSeconds,drawSpecies,eligibleSpecies,advanc
 import {freshState,upgradeCosts,tick,buy,serialize,deserialize,influence} from "../web-game/src/game.js";
 const eligible=state=>eligibleSpecies(SPECIES,state,influence(state)).map(s=>s.id);
 const stateWith=(patch={})=>({...freshState(),...patch,levels:{...freshState().levels,...patch.levels}});
-test("approved roster has exactly 14 unique species; no Pokemon at start",()=>{
- assert.equal(SPECIES.length,14);
- assert.equal(new Set(SPECIES.map(s=>s.id)).size,14);
+test("approved roster has exactly 15 unique species; no Pokemon at start",()=>{
+ assert.equal(SPECIES.length,15);
+ assert.equal(new Set(SPECIES.map(s=>s.id)).size,15);
  assert.deepEqual(eligible(freshState()),[]);
  const inactive=tick(freshState(),1);
  assert.equal(inactive.arrivalElapsed,0);
@@ -16,7 +16,7 @@ test("approved roster has exactly 14 unique species; no Pokemon at start",()=>{
 test("TL8 and TL8 + LL10 species unlock separately",()=>{
  assert.deepEqual(eligible(stateWith({levels:{tree:7}})),[]);
  assert.deepEqual(eligible(stateWith({levels:{tree:8}})),["rattata"]);
- assert.deepEqual(eligible(stateWith({levels:{tree:8,leaves:10}})),["rattata","pidgey"]);
+ assert.deepEqual(eligible(stateWith({levels:{tree:8,leaves:10}})),["rattata","pidgey","bellsprout"]);
 });
 test("Mankey requires only 1km IR, independent of TL",()=>{
  const s=stateWith({levels:{tree:0}});
@@ -85,7 +85,7 @@ test("chain unlock adds Kakuna after fifth Weedle, with Spearow already eligible
  assert.ok(eligible(next).includes("kakuna"));
  assert.equal(next.pokemon.kakuna,undefined);
 });
-test("TL and RL energy gates begin at 20, LL Grass energy begins at 10",()=>{
+test("TL and RL energy gates begin at 20, LL Grass energy begins at 11",()=>{
  for(const [id,type] of [["tree","normal"],["leaves","grass"],["root","ground"]]){
   const fee19=upgradeCosts(id,18),fee20=upgradeCosts(id,19),fee21=upgradeCosts(id,20);
   if(id==="leaves")assert.equal(fee19.energy.compare(19),0);
@@ -105,4 +105,20 @@ test("TL and RL energy gates begin at 20, LL Grass energy begins at 10",()=>{
  assert.equal(restored.pokemon.bulbasaur,3);
  const old=deserialize(JSON.stringify({version:2,levels:{tree:2,leaves:1},growth:"20",lifetime:"20"}));
  assert.equal(old.levels.root,0);
+});
+
+test("LL10 unlocks Bellsprout without TL16 or Grass energy and starts Grass production after catch",()=>{
+ const before=stateWith({levels:{tree:1,leaves:9}});
+ const unlocked=stateWith({levels:{tree:1,leaves:10}});
+ assert.ok(!eligible(before).includes("bellsprout"));
+ assert.ok(eligible(unlocked).includes("bellsprout"));
+ assert.equal(upgradeCosts("leaves",9).energy.compare(0),0);
+ assert.equal(upgradeCosts("leaves",10).energy.compare(11),0);
+ const caught={...unlocked,pokemon:{bellsprout:1}};
+ const advanced=tick(caught,1,()=>0);
+ assert.equal(advanced.energy.grass.compare(1),0);
+ assert.equal(advanced.energy.poison.compare(1),0);
+ const restored=deserialize(serialize(advanced));
+ assert.equal(restored.pokemon.bellsprout,1);
+ assert.equal(restored.energy.grass.compare(1),0);
 });
