@@ -6,8 +6,8 @@ export const BALANCE = Object.freeze({
   baseGrowthPerSecond:"1",
   maxUpgradeLevel:100000,
   tree:Object.freeze({
-    baseCost:"10",geometric:"1.76",quadratic:"1.012",
-    productionPower:1.35
+    baseCost:"10",geometric:"3.5",
+    productionBase:"2",productionSubtractionPower:1.1
   }),
   leaves:Object.freeze({
     baseCost:"80",geometric:"1.85",quadratic:"1.01",
