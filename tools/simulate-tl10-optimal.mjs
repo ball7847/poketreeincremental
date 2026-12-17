@@ -6,7 +6,7 @@ import {treeCost,leafCost,growthPerSecond} from "../web-game/src/balance-model.j
 import {BALANCE} from "../web-game/src/balance-config.js";
 
 export function optimizeTree10({
- targetTree=10,maxLeaf=25,maxSeconds=600,
+ targetTree=10,maxLeaf=9,maxSeconds=600,
  stepSeconds=BALANCE.simulation.purchaseCheckIntervalSeconds,
  maxLabelsPerPair=500
 }={}){
@@ -36,7 +36,7 @@ export function optimizeTree10({
     }
     for(const id of ["tree","leaves"]){
      if(id==="tree"&&tree>=targetTree)continue;
-     if(id==="leaves"&&(tree===0||leaves>=maxLeaf))continue;
+     if(id==="leaves"&&(tree===0||leaves>=maxLeaf||leaves>=BALANCE.energyGate.leavesStartTargetLevel-1))continue;
      const price=id==="tree"?treePrices[tree]:leafPrices[leaves];
      const r=rates[tree][leaves];
      if(r===0&&gp<price)continue;
