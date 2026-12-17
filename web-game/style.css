@@ -50,3 +50,27 @@ h2{font-size:clamp(15px,3.9vw,19px);line-height:1.2;margin:0}
 @media(min-width:620px){.app{padding-left:22px;padding-right:22px;gap:12px}.site-header{padding-top:16px}.upgrades{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr}.upgrade{display:flex;flex-direction:column;justify-content:space-between;padding:15px}.upgrade-footer{display:flex;justify-content:space-between;align-items:center;gap:8px}.upgrade-price{display:flex;flex-direction:column}.btn{grid-column:auto;grid-row:auto}.quick-stats{gap:11px}.stat{padding:15px}.hero{padding:19px 22px}.bottom-nav{max-width:570px;justify-self:center;width:100%;border-radius:12px}}
 @media(max-height:690px){.app{gap:5px}.site-header{padding:3px 2px}.logo{width:33px;height:33px;font-size:19px}.hero{padding:9px 12px}.big-number{font-size:25px;margin-top:2px}.rate{margin:2px 0 4px}.quick-stats{gap:5px}.stat{padding:6px 5px}.tab-panel{gap:5px}.upgrade{padding:5px 9px}.upgrade p{font-size:9px}.upgrade-icon{font-size:16px}.upgrade h3{font-size:11px}.btn{min-height:37px}.bottom-nav{padding:2px}.nav-tab{min-height:40px}.nav-tab span{font-size:16px}.metric{padding:5px 0}.pager{min-height:34px}.page-button{min-height:32px}}
 @media(max-width:360px){.app{padding-left:8px;padding-right:8px}.quick-stats{gap:4px}.stat{padding:8px 4px}.stat strong{font-size:11px}.upgrade-price strong{font-size:10px}.btn{min-width:69px;padding:6px;font-size:11px}}
+
+/* Pokemon icon grid and detail overlay */
+.pokemon-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:5px;padding:8px;overflow:hidden}
+.pokemon-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:0;padding:3px 2px;border:1px solid #567b60;border-radius:10px;background:#244432;color:#edf7ef;cursor:pointer}
+.pokemon-tile:hover{background:#356044}.pokemon-tile.unowned{background:#1b3026;border-color:#354d3e}.pokemon-tile.eligible{border-color:#8ec297}
+.pokemon-image{position:relative;display:grid;place-items:center;width:min(100%,78px);max-height:90px;min-height:0;flex:1}
+.pokemon-image img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 2px 2px #0008)}
+.pokemon-tile.unowned .pokemon-image img{filter:grayscale(1) brightness(.48)}
+.pokemon-image span[hidden]{display:none}
+.pokemon-count{position:absolute;right:0;bottom:0;background:#071d10;border:1px solid #85ad8d;color:#f3fff6;border-radius:12px;padding:1px 4px;font-size:clamp(9px,2.4vw,12px);font-weight:800;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.pokemon-label{font-size:clamp(9px,2.4vw,12px);font-weight:700;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pokemon-modal-overlay{position:fixed;z-index:60;inset:0;display:flex;align-items:center;justify-content:center;background:#07160fda;padding:16px}
+.pokemon-modal-overlay[hidden]{display:none}
+.pokemon-modal{width:min(100%,460px);max-height:90dvh;overflow:auto;padding:16px;background:#193426;box-shadow:0 18px 50px #000a}
+.pokemon-modal-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.pokemon-modal-heading button{border:1px solid #699274;border-radius:10px;background:#284c35;color:white;min-width:40px;min-height:40px;cursor:pointer}
+.pokemon-modal-portrait{width:118px;height:118px;display:grid;place-items:center;margin:5px auto;background:#294b37;border-radius:15px}
+.pokemon-modal-portrait img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.pokemon-modal-fields>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0;border-bottom:1px solid #345341}
+.pokemon-modal-fields>div:last-child{border-bottom:0}
+.pokemon-modal-fields span{flex:0 0 92px;color:#b4ccba;font-size:12px}
+.pokemon-modal-fields strong{text-align:right;font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+@media(min-width:620px){.pokemon-grid{grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:10px;padding:12px}.pokemon-image{width:min(100%,110px);max-height:130px}.pokemon-label{font-size:13px}}
+@media(max-height:690px){.pokemon-grid{gap:3px;padding:5px}.pokemon-modal{max-height:96dvh}.pokemon-modal-portrait{height:86px;width:86px}.pokemon-modal-fields>div{padding:5px 0}}
