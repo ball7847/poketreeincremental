@@ -38,7 +38,7 @@ export function rootCosts(level){
  const fee=upgradeCosts("root",level);
  return {growth:fee.growth,ground:fee.energy};
 }
-export function production(state){return growthPerSecond(state.levels.tree,state.levels.leaves,[],state.levels.stem??0).mul(1+pokemonModifiers(state).gpIncrease);}
+export function production(state){const mod=pokemonModifiers(state);return growthPerSecond(state.levels.tree,state.levels.leaves,[],state.levels.stem??0).mul(1+mod.gpIncrease).mul(mod.gpAmplify);}
 export function influence(state){return influenceRadiusKm(state.levels.tree,state.levels.root)*(1+pokemonModifiers(state).radiusIncrease);}
 export function typeRates(state){
  const types=Object.fromEntries(SPECIES.map(s=>[s.id,s.types]));
@@ -52,7 +52,7 @@ export function tick(state,seconds,rng=Math.random){
  const energy={...state.energy};
  for(const type of TYPE_IDS)energy[type]=energy[type].add((rates[type]||ZERO).mul(seconds));
  const updated={...state,growth:state.growth.add(gain),lifetime:state.lifetime.add(gain),energy};
- const arrived=advanceArrival(updated,seconds,influence(updated),SPECIES,rng);
+ const arrived=advanceArrival(updated,seconds,influence(updated),SPECIES,rng,counts=>pokemonModifiers({...updated,pokemon:counts}).arrivalIntervalMultiplier);
  return runAutoBuy(arrived);
 }
 export function buy(state,id){
