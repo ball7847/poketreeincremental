@@ -57,7 +57,6 @@ function meetsRequirements(q,state,radius){
  if(q.anyOf&&!q.anyOf.some(part=>meetsRequirements(part,state,radius)))return false;
  if(q.pokemonZero&&!Object.entries(q.pokemonZero).every(([id,n])=>(state.pokemon[id]??0)===n))return false;
  return (q.tree===undefined||state.levels.tree>=q.tree)&&
-  return (q.tree===undefined||state.levels.tree>=q.tree)&&
    (q.leaves===undefined||state.levels.leaves>=q.leaves)&&
    (q.root===undefined||state.levels.root>=q.root)&&
    (q.radius===undefined||radius>=q.radius)&&
@@ -85,7 +84,7 @@ function describeRequirementParts(q){
  if(q.pokemonAny!==undefined)terms.push("("+Object.entries(q.pokemonAny).map(([id,n])=>(SPECIES.find(s=>s.id===id)?.name||id)+" "+n+"마리 이상").join(" 또는 ")+")");
  if(q.pokemonZero!==undefined)for(const [id,n] of Object.entries(q.pokemonZero))terms.push((SPECIES.find(s=>s.id===id)?.name||id)+" "+n+"마리");
  if(q.region!==undefined)terms.push("지역 "+q.region);
- return terms.length?terms.join(" 그리고 ")+" 이상":"조건 없음";
+ return terms.length?terms.join(" 그리고 "):"조건 없음";
 }
 export function arrivalIntervalSeconds(radius,startingRadius=Math.sqrt(0.12)) {
  if(!Number.isFinite(radius)||radius<0||!Number.isFinite(startingRadius)||startingRadius>=10)throw new RangeError("Invalid influence radius");
