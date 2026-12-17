@@ -1,0 +1,32 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {SPECIES} from "../web-game/src/pokemon.js";
+import {freshState,influence} from "../web-game/src/game.js";
+import {POKEDEX,spriteUrl,pokemonInfo} from "../web-game/src/pokemon-ui.js";
+test("approved 14 Pokemon have unique national dex numbers and icon paths",()=>{
+ assert.equal(SPECIES.length,14);
+ assert.deepEqual(Object.keys(POKEDEX).sort(),SPECIES.map(s=>s.id).sort());
+ assert.equal(new Set(Object.values(POKEDEX)).size,14);
+ assert.equal(spriteUrl("pikachu"),"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png");
+ assert.equal(spriteUrl("eevee"),"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/133.png");
+ assert.throws(()=>spriteUrl("unknown"));
+});
+test("details show current owned quantity, requirement, effect, and lottery status",()=>{
+ const species=SPECIES.find(s=>s.id==="rattata");
+ const start=freshState(),locked=pokemonInfo(species,start,influence(start));
+ assert.equal(locked.count,0);
+ assert.equal(locked.active,false);
+ assert.equal(locked.canArrive,false);
+ assert.equal(locked.chance,0);
+ const eligible={...start,levels:{...start.levels,tree:8}};
+ const ready=pokemonInfo(species,eligible,influence(eligible));
+ assert.equal(ready.canArrive,true);
+ assert.equal(ready.chance,100);
+ assert.match(ready.effect,/GP/);
+ assert.match(ready.condition,/TL 8/);
+ const caught={...eligible,pokemon:{rattata:8}};
+ const info=pokemonInfo(species,caught,influence(caught));
+ assert.equal(info.count,8);
+ assert.equal(info.active,true);
+ assert.equal(info.types,"노말");
+});
