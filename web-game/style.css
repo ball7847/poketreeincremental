@@ -114,3 +114,17 @@ h2{font-size:clamp(15px,3.9vw,19px);line-height:1.2;margin:0}
  .upgrade-actions .btn{font-size:10px;padding:5px 6px}
  .upgrade-actions .auto-toggle{min-width:49px}
 }
+
+/* Save manager: local > clipboard > TXT. */
+#settings-dialog .pokemon-modal{width:min(100%,500px);max-height:min(92dvh,760px);overflow-y:auto;overscroll-behavior:contain}
+.save-manager{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.save-section{border:1px solid var(--border);background:#203d2b;border-radius:11px;padding:11px;display:flex;flex-direction:column;gap:9px}
+.save-section h3{font-size:13px;margin:0;color:#e2f5e7}
+.save-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.save-actions .btn,.save-full,.save-danger .btn{grid-column:auto;grid-row:auto;min-width:0;min-height:40px;padding:8px 6px}
+.save-section textarea{resize:vertical;width:100%;min-height:70px;max-height:180px;color:#edf7ef;background:#0f271b;border:1px solid #577d64;border-radius:8px;padding:9px;font:11px ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+.save-label{color:var(--muted);font-size:11px}
+.save-feedback{font-size:12px;min-height:18px;color:#b8e9c9;line-height:1.4;margin:0;overflow-wrap:anywhere}
+.save-danger{display:flex;align-items:center;gap:12px;padding-top:8px;border-top:1px solid #47634e}
+.save-danger .status{min-width:0;flex:1}
+@media(max-height:690px){#settings-dialog .pokemon-modal{max-height:94dvh}.save-manager{gap:7px}.save-section{padding:8px;gap:6px}}
