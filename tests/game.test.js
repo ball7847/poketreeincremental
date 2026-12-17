@@ -21,13 +21,13 @@ test("economic baseline, prices and production grow monotonically",()=>{
   assert.equal(treeCost(0).compare(10),0);
   assert.equal(leafCost(0).compare(80),0);
   assert.equal(rootCost(0).compare(12),0);
-  assert.equal(growthPerSecond(0,0).compare(1),0);
+  assert.equal(growthPerSecond(0,0).compare(0),0);
   for(let level=1;level<=100;level++){
     assert.ok(treeCost(level).compare(treeCost(level-1))>0);
     assert.ok(leafCost(level).compare(leafCost(level-1))>0);
     assert.ok(rootCost(level).compare(rootCost(level-1))>0);
     assert.ok(growthPerSecond(level,0).compare(growthPerSecond(level-1,0))>0);
-    assert.ok(growthPerSecond(0,level).compare(growthPerSecond(0,level-1))>0);
+    assert.equal(growthPerSecond(0,level).compare(0),0);
   }
   assert.ok(treeCost(1000).compare(D.from("1e1000"))>0);
   assert.throws(()=>treeCost(-1));
@@ -58,7 +58,7 @@ test("dual types contribute one full unit each, buffs multiply",()=>{
 });
 test("v2 purchase and legacy save migration retain player resources",()=>{
   const s=tick(freshState(),1);
-  assert.equal(s.growth.compare(1),0);
+  assert.equal(s.growth.compare(10),0);
   const rich={...s,growth:D.from("1e1000"),lifetime:D.from("1e1000")};
   const purchased=buy(rich,"tree");
   assert.equal(purchased.bought,true);
