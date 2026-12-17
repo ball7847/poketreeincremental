@@ -22,15 +22,22 @@ export const leafCost = level => {
   return linear.mul(D.from(params.scalingMultiplier).powInt(scaledLevels)).floor();
 };
 export const rootCost = level => scaledPrice(BALANCE.root,level);
+export const stemCost = level => D.from(BALANCE.stem.baseCost).mul(D.from(BALANCE.stem.geometric).powInt(integerLevel(level))).floor();
+export function effectiveLeafLevel(leafLevel,stemLevel=0){
+ integerLevel(leafLevel);integerLevel(stemLevel);
+ if(leafLevel===0)return D.from(0);
+ const exponent=1+stemLevel*Number(BALANCE.stem.exponentPerLevel);
+ return D.from(D.from(leafLevel).raw.pow(exponent));
+}
 
-export function growthPerSecond(treeLevel,leafLevel,otherMultipliers=[]) {
-  integerLevel(treeLevel);integerLevel(leafLevel);
+export function growthPerSecond(treeLevel,leafLevel,otherMultipliers=[],stemLevel=0) {
+  integerLevel(treeLevel);integerLevel(leafLevel);integerLevel(stemLevel);
   if (!Array.isArray(otherMultipliers)) throw new TypeError("Expected multipliers array");
   if (treeLevel===0) return D.from(0);
   const exponential=D.from(BALANCE.tree.productionBase).powInt(treeLevel);
   const correction=D.from(D.from(treeLevel).raw.pow(BALANCE.tree.productionSubtractionPower));
   let result=exponential.sub(correction).mul(treeLevel).mul(BALANCE.baseGrowthPerSecond);
-  result=result.mul(D.from(1).add(D.from(BALANCE.leaves.additiveBonusPerLevel).mul(leafLevel)));
+  result=result.mul(D.from(1).add(D.from(BALANCE.leaves.additiveBonusPerLevel).mul(effectiveLeafLevel(leafLevel,stemLevel))));
   for(const multiplier of otherMultipliers) result=result.mul(D.from(multiplier));
   return result;
 }
