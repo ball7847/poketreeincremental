@@ -19,7 +19,7 @@ test("first owned Pokemon triggers effect once irrespective of extra copies",()=
  assert.ok(Math.abs(influence(monkey)/influence(base)-1.05)<1e-12);
 });
 test("discounts multiply without reducing energy costs",()=>{
- const s=withPokemon({weedle:1,caterpie:1,kakuna:1,metapod:1});
+ const s=withPokemon({weedle:1,caterpie:1,kakuna:1,metapod:1},{levels:{tree:1,leaves:0,root:0}});
  const price=upgradeCosts("leaves",0,s).growth;
  assert.equal(price.compare(Math.floor(upgradeCosts("leaves",0).growth.raw.toNumber()*Math.pow(.95,4))),0);
  assert.equal(upgradeCosts("root",0,s).growth.compare(Math.floor(upgradeCosts("root",0).growth.raw.toNumber()*.95**2)),0);
