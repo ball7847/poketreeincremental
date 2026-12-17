@@ -6,9 +6,9 @@ import {growthPerSecond} from "../web-game/src/balance-model.js";
 import {SPECIES} from "../web-game/src/pokemon.js";
 import {BALANCE} from "../web-game/src/balance-config.js";
 
-export const POLICIES=Object.freeze(["tree-only","roi-affordable","root10-roi","freeze-ll-at-tl18","freeze-ll-at-tl19"]);
+export const POLICIES=Object.freeze(["tree-only","roi-affordable","root10-roi","freeze-ll-at-tl18","freeze-ll-at-tl19","no-stem-roi","freeze-ll-at-tl20"]);
 export const AUTO_MODES=Object.freeze(["none","tree","tree-leaves"]);
-const MARKER_LEVELS={tree:new Set([1,5,8,10,16,19,20]),leaves:new Set([1,5,10,11,20]),root:new Set([1,5,10])};
+const MARKER_LEVELS={tree:new Set([1,5,8,10,16,19,20,21,22,23]),leaves:new Set([1,5,10,11,20]),root:new Set([1,5,10]),stem:new Set([1,2,3,4,5,10])};
 const num=value=>value.raw.toNumber();
 function seededRng(seed){
  let a=seed>>>0;
@@ -27,19 +27,28 @@ function canBuy(state,id){
  const level=state.levels[id];
  if(level>=BALANCE.maxUpgradeLevel)return false;
  const fees=upgradeCosts(id,level,state);
- return state.growth.compare(fees.growth)>=0&&state.energy[fees.energyType].compare(fees.energy)>=0;
+ return state.growth.compare(fees.growth)>=0&&(fees.energy.compare(0)===0||state.energy[fees.energyType].compare(fees.energy)>=0);
 }
 function choosePurchase(state,policy){
  if(policy==="tree-only")return canBuy(state,"tree")?"tree":null;
+ if(policy==="freeze-ll-at-tl20"&&state.levels.tree>=20){
+  // Keep TL and SL available, but freeze LL to compare post-unlock allocation.
+  const ids=["tree","stem"].filter(id=>canBuy(state,id));
+  return bestImmediateRoi(state,ids);
+ }
  if((policy==="freeze-ll-at-tl18"&&state.levels.tree>=18)||
     (policy==="freeze-ll-at-tl19"&&state.levels.tree>=19))
    return canBuy(state,"tree")?"tree":null;
  // root10-roi is an explicit RL10 Geodude unlocking scenario; RL gains
  // radius/Pokemon access instead of immediate GP, so ROI alone cannot rank it.
  if(policy==="root10-roi"&&state.levels.root<10&&canBuy(state,"root"))return "root";
+ const ids=policy==="no-stem-roi"?["tree","leaves"]:["tree","leaves","stem"];
+ return bestImmediateRoi(state,ids.filter(id=>canBuy(state,id)));
+}
+function bestImmediateRoi(state,ids){
  const originalRate=num(production(state));
  const candidates=[];
- for(const id of ["tree","leaves"]){
+ for(const id of ids){
   if(!canBuy(state,id))continue;
   const growthPrice=num(upgradeCosts(id,state.levels[id],state).growth);
   const next={...state,levels:{...state.levels,[id]:state.levels[id]+1}};
@@ -63,16 +72,17 @@ function snapshot(state,atSeconds){
 export function simulateTl20({
  policy="roi-affordable",seed=20261217,horizonSeconds=6*3600,
  stepSeconds=1,auto="none",limitPurchasesPerStep=40,
- sampleEverySeconds=300,diagnostics=false
+ sampleEverySeconds=300,diagnostics=false,targetTreeLevel=20
 }={}){
  validateOptions({policy,seed,horizonSeconds,stepSeconds,auto,limitPurchasesPerStep});
+ if(!Number.isInteger(targetTreeLevel)||targetTreeLevel<1||targetTreeLevel>100)throw new RangeError("Invalid target TL");
  if(!Number.isFinite(sampleEverySeconds)||sampleEverySeconds<=0)throw new RangeError("Invalid sampling interval");
  let state=freshState(),rng=seededRng(seed),rngDraws=0;
  const random=()=>{rngDraws++;return rng();};
- const events=[],samples=[],firstCatch={},milestones={TL:{},LL:{},RL:{}};
+ const events=[],samples=[],firstCatch={},milestones={TL:{},LL:{},RL:{},SL:{}};
  const wallStats={},purchaseRecords=[];
  const trackWall=(before,dt)=>{
-  if(!diagnostics || before.levels.tree>=20)return;
+  if(!diagnostics || before.levels.tree>=targetTreeLevel)return;
   const lvl=before.levels.tree,fee=upgradeCosts("tree",lvl,before);
   const gp=before.growth.compare(fee.growth)>=0;
   const energy=before.energy[fee.energyType].compare(fee.energy)>=0;
@@ -85,12 +95,12 @@ export function simulateTl20({
  };
  let manualPurchases=0,autoPurchases=0,lastSample=-Infinity,elapsed=0;
  const recordUpgrade=(id,level,time,source)=>{
-  const kind={tree:"TL",leaves:"LL",root:"RL"}[id];
+  const kind={tree:"TL",leaves:"LL",root:"RL",stem:"SL"}[id];
   if(MARKER_LEVELS[id].has(level))events.push({atSeconds:time,kind,level,source});
   if(milestones[kind][level]===undefined)milestones[kind][level]=time;
  };
  const compareLevels=(before,after,time,source)=>{
-  for(const id of ["tree","leaves","root"]){
+  for(const id of ["tree","leaves","root","stem"]){
    for(let n=before.levels[id]+1;n<=after.levels[id];n++)recordUpgrade(id,n,time,source);
   }
  };
@@ -116,7 +126,7 @@ export function simulateTl20({
   const before=state;
   trackWall(before,dt);
   state=tick(state,dt,random);elapsed=Number((elapsed+dt).toFixed(8));
-  const autoDelta=["tree","leaves","root"].reduce((n,id)=>n+state.levels[id]-before.levels[id],0);
+  const autoDelta=["tree","leaves","root","stem"].reduce((n,id)=>n+state.levels[id]-before.levels[id],0);
   autoPurchases+=autoDelta;
   compareLevels(before,state,elapsed,"auto");
   for(const species of SPECIES){
@@ -132,31 +142,34 @@ export function simulateTl20({
    for(const id of requested)if(!state.autoBuy[id])state=toggleAutoBuy(state,id);
   }
   purchase(elapsed);
-  if(elapsed-lastSample>=sampleEverySeconds || state.levels.tree>=20){
+  if(elapsed-lastSample>=sampleEverySeconds || state.levels.tree>=targetTreeLevel){
    samples.push(snapshot(state,elapsed));lastSample=elapsed;
   }
-  if(state.levels.tree>=20)break;
+  if(state.levels.tree>=targetTreeLevel)break;
  }
- const success=state.levels.tree>=20;
+ const success=state.levels.tree>=targetTreeLevel;
  const last=snapshot(state,elapsed);
  const bottlenecks={};
- for(const id of ["tree","leaves","root"]){
+ for(const id of ["tree","leaves","root","stem"]){
   const fees=upgradeCosts(id,state.levels[id],state);
   bottlenecks[id]={nextLevel:state.levels[id]+1,
    GPcost:fees.growth.toString(),type:fees.energyType,
    energyCost:fees.energy.toString(),
    lacksGP:state.growth.compare(fees.growth)<0,
-   lacksEnergy:state.energy[fees.energyType].compare(fees.energy)<0};
+   lacksEnergy:fees.energy.compare(0)>0&&state.energy[fees.energyType].compare(fees.energy)<0};
  }
  return {
-  kind:"integrated-game-engine-tl20-simulation",
+  kind:"integrated-game-engine-target-TL-simulation",targetTreeLevel,
   policy,seed,horizonSeconds,stepSeconds,auto,elapsedSeconds:elapsed,
-  reachedTL20:success,TL20AtSeconds:success?elapsed:null,
+  reachedTL20:milestones.TL[20]!==undefined,TL20AtSeconds:milestones.TL[20]??null,
+  reachedTarget:success,targetAtSeconds:success?elapsed:null,
+  TL21AtSeconds:milestones.TL[21]??null,TL22AtSeconds:milestones.TL[22]??null,TL23AtSeconds:milestones.TL[23]??null,
   TL10AtSeconds:milestones.TL[10]??null,
   TL16AtSeconds:milestones.TL[16]??null,
   rngDraws,manualPurchases,autoPurchases,
   assumptions:["runs actual tick/buy/upgradeCosts, including all 15 Pokemon, weighted arrival RNG and first-catch bonuses",
    "includes all 18 type energies and their production/multipliers, GP discounts and TL20 Normal-energy gate",
+   "after TL20 the ROI policy may purchase SL; SL GP-only costs scale x10 and amplify LL by LL^(1+SL/20)",
    "root10-roi purchases RL to 10 to test Geodude/radius impact; other policies do not buy RL",
    "manual purchases have zero reaction latency, with decisions only at each tick",
    "auto-buy flags require Pikachu and follow actual engine order/one upgrade per enabled type per tick",
@@ -173,7 +186,7 @@ function cli(){
   if(!m)throw new RangeError("Expected --name=value argument");
   return [m[1],m[2]];
  }));
- const allowed=new Set(["policy","seed","horizon","step","auto","sample"]);
+ const allowed=new Set(["policy","seed","horizon","step","auto","sample","target"]);
  for(const key of Object.keys(args))if(!allowed.has(key))throw new RangeError("Unknown option "+key);
  return simulateTl20({
   policy:args.policy??"roi-affordable",
@@ -181,7 +194,8 @@ function cli(){
   horizonSeconds:args.horizon===undefined?21600:Number(args.horizon),
   stepSeconds:args.step===undefined?1:Number(args.step),
   auto:args.auto??"none",
-  sampleEverySeconds:args.sample===undefined?300:Number(args.sample)
+  sampleEverySeconds:args.sample===undefined?300:Number(args.sample),
+  targetTreeLevel:args.target===undefined?20:Number(args.target)
  });
 }
 if(process.argv[1]&&import.meta.url.endsWith("/"+process.argv[1].replaceAll("\\","/").split("/").pop())){
