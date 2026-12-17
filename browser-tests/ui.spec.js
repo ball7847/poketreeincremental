@@ -95,3 +95,30 @@ test("growth cards display TL base GP, LL +12% per level and RL influence contri
  await expect(ll).toContainText("현재 GP 증가: +120%");
  await expect(rl).toContainText("현재 영향력 증가: +0.36754 km");
 });
+
+test("LL9 to LL10 needs no Grass, LL10 to LL11 needs 11 Grass and Bellsprout boosts GP",async({page})=>{
+ await page.goto("/",{waitUntil:"domcontentloaded"});
+ const saved={version:4,balanceId:"poketree-experimental-0.4",growth:"1000000",lifetime:"1000000",
+  levels:{tree:1,leaves:9,root:0},pokemon:{},
+  energy:Object.fromEntries(types.map(t=>[t,"0"])),arrivalElapsed:0,regions:[],
+  autoBuy:{tree:false,leaves:false,root:false}};
+ await page.evaluate(value=>localStorage.setItem("poketree.incremental.demo.v1",JSON.stringify(value)),saved);
+ await page.reload({waitUntil:"domcontentloaded"});
+ const leaf=page.locator(".upgrade").nth(1),buyLeaf=leaf.locator(".upgrade-actions > button").first();
+ await expect(leaf.locator(".upgrade-price")).not.toContainText("풀 에너지");
+ await expect(buyLeaf).toBeEnabled();
+ await buyLeaf.click();
+ await expect(page.locator("#leaf-level")).toContainText("LL 10");
+ await expect(leaf.locator(".upgrade-price")).toContainText("11 풀 에너지");
+ await expect(buyLeaf).toBeDisabled();
+ saved.levels.leaves=10;
+ saved.pokemon={bellsprout:1};
+ await page.evaluate(value=>localStorage.setItem("poketree.incremental.demo.v1",JSON.stringify(value)),saved);
+ await page.reload({waitUntil:"domcontentloaded"});
+ await page.locator('.nav-tab[data-tab="pokemon"]').click();
+ await expect(page.locator(".pokemon-tile").filter({hasText:"모다피"})).toBeVisible();
+ await page.locator(".pokemon-tile").filter({hasText:"모다피"}).click();
+ await expect(page.locator("#pokemon-dialog-effect")).toHaveText("GP 획득량 +10%");
+ await expect(page.locator("#pokemon-dialog-condition")).toContainText("LL 10");
+ await expect(page.locator("#pokemon-dialog-types")).toContainText("풀 / 독");
+});
