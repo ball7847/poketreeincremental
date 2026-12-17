@@ -7,6 +7,10 @@ test("approved 41 species/forms have distinct IDs and valid sprites",()=>{
  assert.equal(SPECIES.length,41);
  assert.deepEqual(Object.keys(POKEDEX).sort(),SPECIES.map(s=>s.id).sort());
  assert.equal(new Set(Object.values(POKEDEX)).size,38); // 3 form pairs share a National Dex number
+ assert.equal(spriteUrl("zigzagoon_galar"),"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10174.png");
+ assert.equal(spriteUrl("linoone_galar"),"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10175.png");
+ assert.equal(spriteUrl("oinkologne_female"),"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/10254.png");
+ assert.equal(POKEDEX.oinkologne_female,916);
  assert.equal(spriteUrl("bellsprout"),"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/69.png");
  assert.equal(spriteUrl("pikachu"),"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png");
  assert.equal(spriteUrl("eevee"),"https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/133.png");
