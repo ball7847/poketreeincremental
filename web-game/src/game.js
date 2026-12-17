@@ -1,31 +1,34 @@
 import {LargeNumber as D} from "./large-number.js";
 import {BALANCE} from "./balance-config.js";
-import {treeCost,leafCost,rootCost,growthPerSecond,influenceRadiusKm,typeEnergyPerSecond} from "./balance-model.js";
+import {treeCost,leafCost,rootCost,stemCost,growthPerSecond,influenceRadiusKm,typeEnergyPerSecond} from "./balance-model.js";
 import {SPECIES,TYPE_IDS,advanceArrival} from "./pokemon.js";
 import {owns,pokemonModifiers,energyEffectMultiplier} from "./pokemon-effects.js";
 export const UPGRADE_DEFS=Object.freeze([
  {id:"tree",name:"나무레벨 (TL)",description:"GP 생산량 증가 · TL20부터 노말 에너지 추가",resource:"growth"},
- {id:"leaves",name:"잎레벨 (LL)",description:"잎 보너스 단계당 +12%p 합연산 · LL11부터 풀 에너지(목표 레벨만큼) 추가",resource:"growth"},
- {id:"root",name:"뿌리레벨 (RL)",description:"GP로 영향력 확장 · RL20부터 땅 에너지 추가",resource:"growth"}
+ {id:"leaves",name:"잎레벨 (LL)",description:"TL5 해금 · 잎 보너스 단계당 +12%p 합연산 · LL11부터 풀 에너지(목표 레벨만큼) 추가",resource:"growth"},
+ {id:"root",name:"뿌리레벨 (RL)",description:"TL10 해금 · GP로 영향력 확장 · RL20부터 땅 에너지 추가",resource:"growth"},
+ {id:"stem",name:"줄기레벨 (SL)",description:"TL20 해금 · LL 효과를 LL^(1+SL/20)으로 증폭",resource:"growth"}
 ]);
 export const SAVE_VERSION=4;
 const ZERO=D.from(0);
 const emptyEnergy=()=>Object.fromEntries(TYPE_IDS.map(t=>[t,ZERO]));
 function validLevel(n){return Number.isSafeInteger(n)&&n>=0&&n<=BALANCE.maxUpgradeLevel;}
 function validCount(n){return Number.isSafeInteger(n)&&n>=0;}
-export function freshState(){return {growth:D.from(10),lifetime:ZERO,levels:{tree:0,leaves:0,root:0},pokemon:{},energy:emptyEnergy(),arrivalElapsed:0,regions:[],autoBuy:{tree:false,leaves:false,root:false}};}
+export function freshState(){return {growth:D.from(10),lifetime:ZERO,levels:{tree:0,leaves:0,root:0,stem:0},pokemon:{},energy:emptyEnergy(),arrivalElapsed:0,regions:[],autoBuy:{tree:false,leaves:false,root:false,stem:false}};}
+export const unlockTreeLevel=id=>BALANCE.unlockTreeLevel[id];
+export const isUpgradeUnlocked=(state,id)=>Number.isSafeInteger(unlockTreeLevel(id))&&state.levels.tree>=unlockTreeLevel(id);
 export function cost(def,level,state=null){
- const base=def.id==="tree"?treeCost(level):def.id==="leaves"?leafCost(level):def.id==="root"?rootCost(level):null;
+ const base=def.id==="tree"?treeCost(level):def.id==="leaves"?leafCost(level):def.id==="root"?rootCost(level):def.id==="stem"?stemCost(level):null;
  if(!base)throw new RangeError("Unknown upgrade");
  // Apply discounts first, then round the actual GP purchase price down.
  return (state?base.mul(pokemonModifiers(state).discount[def.id]):base).floor();
 }
 // Only energy type and level threshold are approved; amounts use experimental tuning.
 export function upgradeCosts(id,level,state=null){
- if(!["tree","leaves","root"].includes(id)||!validLevel(level)||level>=BALANCE.maxUpgradeLevel)throw new RangeError("Invalid upgrade");
+ if(!["tree","leaves","root","stem"].includes(id)||!validLevel(level)||level>=BALANCE.maxUpgradeLevel)throw new RangeError("Invalid upgrade");
  const growth=cost({id},level,state);
- const target=level+1,energyType=BALANCE.energyGate.types[id];
- const energy=id==="leaves"
+ const target=level+1,energyType=BALANCE.energyGate.types[id]??null;
+ const energy=id==="stem"?ZERO:id==="leaves"
    ?(target>=BALANCE.energyGate.leavesStartTargetLevel?D.from(target):ZERO)
    :(target>=BALANCE.energyGate.startTargetLevel
      ?D.from(BALANCE.energyGate.baseCost).mul(D.from(BALANCE.energyGate.geometric).powInt(target-BALANCE.energyGate.startTargetLevel)).floor():ZERO);
@@ -35,7 +38,7 @@ export function rootCosts(level){
  const fee=upgradeCosts("root",level);
  return {growth:fee.growth,ground:fee.energy};
 }
-export function production(state){return growthPerSecond(state.levels.tree,state.levels.leaves).mul(1+pokemonModifiers(state).gpIncrease);}
+export function production(state){return growthPerSecond(state.levels.tree,state.levels.leaves,[],state.levels.stem??0).mul(1+pokemonModifiers(state).gpIncrease);}
 export function influence(state){return influenceRadiusKm(state.levels.tree,state.levels.root)*(1+pokemonModifiers(state).radiusIncrease);}
 export function typeRates(state){
  const types=Object.fromEntries(SPECIES.map(s=>[s.id,s.types]));
@@ -58,9 +61,9 @@ export function buy(state,id){
  const level=state.levels[id];
  if(level>=BALANCE.maxUpgradeLevel)return {state,bought:false};
  // Prevent spending the 10 GP starter grant on non-producing upgrades before TL1.
- if(id!=="tree"&&state.levels.tree===0)return {state,bought:false};
+ if(!isUpgradeUnlocked(state,id))return {state,bought:false};
  const fee=upgradeCosts(id,level,state),held=state.energy[fee.energyType];
- if(!held||state.growth.compare(fee.growth)<0||held.compare(fee.energy)<0)return {state,bought:false};
+ if(state.growth.compare(fee.growth)<0||(fee.energy.compare(0)>0&&(!held||held.compare(fee.energy)<0)))return {state,bought:false};
  return {state:{...state,growth:state.growth.sub(fee.growth),
   energy:fee.energy.compare(0)>0?{...state.energy,[fee.energyType]:held.sub(fee.energy)}:state.energy,
   levels:{...state.levels,[id]:level+1}},bought:true};
@@ -69,14 +72,14 @@ export function buy(state,id){
 // A toggle is only available after Pikachu is owned; existing purchase costs apply.
 // One purchase of each enabled category per simulation tick avoids unbounded loops.
 export function toggleAutoBuy(state,id){
- if(!["tree","leaves","root"].includes(id))throw new RangeError("Unknown automation");
+ if(!["tree","leaves","root","stem"].includes(id))throw new RangeError("Unknown automation");
  if(!owns(state,"pikachu"))return state;
  return {...state,autoBuy:{...state.autoBuy,[id]:!state.autoBuy[id]}};
 }
 export function runAutoBuy(state){
  if(!owns(state,"pikachu"))return state;
  let next=state;
- for(const id of ["tree","leaves","root"]){
+ for(const id of ["tree","leaves","root","stem"]){
   if(next.autoBuy?.[id])next=buy(next,id).state;
  }
  return next;
@@ -106,9 +109,9 @@ export function deserialize(json){
  let autoBuy=state.autoBuy;
  if(raw.version===4){
   if(!raw.autoBuy||typeof raw.autoBuy!=="object"||Array.isArray(raw.autoBuy)||
-    Object.keys(raw.autoBuy).sort().join(",")!=="leaves,root,tree"||
+    !["leaves,root,tree","leaves,root,stem,tree"].includes(Object.keys(raw.autoBuy).sort().join(","))||
     !Object.values(raw.autoBuy).every(v=>typeof v==="boolean"))throw new Error("Corrupt automation");
-  autoBuy={...raw.autoBuy};
+  autoBuy={...state.autoBuy,...raw.autoBuy};
   if(!raw.pokemon.pikachu)autoBuy={tree:false,leaves:false,root:false};
  }
  return {...state,growth,lifetime,levels,pokemon:{...raw.pokemon},energy,arrivalElapsed:raw.arrivalElapsed,autoBuy};
