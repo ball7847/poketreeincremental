@@ -7,7 +7,7 @@ import {treeCost,leafCost,growthPerSecond,influenceRadiusKm} from "../web-game/s
 test("TL10 and TL16 duration targets are goals, not guarantees with Grass gating",()=>{
  assert.equal(BALANCE.simulation.tree10TargetSeconds,300);
  assert.equal(BALANCE.simulation.tree16TargetSeconds,1800);
- assert.equal(BALANCE.energyGate.leavesStartTargetLevel,10);
+ assert.equal(BALANCE.energyGate.leavesStartTargetLevel,11);
  assert.equal(leafCost(0).compare(10),0);
  assert.equal(leafCost(10).compare(560),0);
  // The earlier GP-only optimizer ignores Grass-energy eligibility.
