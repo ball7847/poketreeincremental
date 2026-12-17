@@ -78,3 +78,6 @@ h2{font-size:clamp(15px,3.9vw,19px);line-height:1.2;margin:0}
 .pokemon-empty{flex:none;padding:12px;text-align:center;color:var(--muted);font-size:12px}
 .pokemon-empty[hidden]{display:none}
 @media(max-height:690px){.pokemon-grid{grid-auto-rows:minmax(0,75px)}}
+
+/* First Pokemon unlocks its bottom navigation tab. */
+.nav-tab:disabled{opacity:.33;filter:grayscale(1);cursor:not-allowed;pointer-events:none}
