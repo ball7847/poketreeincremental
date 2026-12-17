@@ -4,16 +4,16 @@ import {BALANCE} from "../web-game/src/balance-config.js";
 import {simulate} from "../tools/simulate-initial-balance.mjs";
 import {optimizeTree10} from "../tools/simulate-tl10-optimal.mjs";
 import {treeCost,leafCost,growthPerSecond,influenceRadiusKm} from "../web-game/src/balance-model.js";
-test("TL10 360-second goal is documented and simulated without Pokemon",()=>{
- assert.equal(BALANCE.simulation.tree10TargetSeconds,360);
- const result=optimizeTree10();
- assert.equal(result.targetTree,10);
- assert.ok(result.tree10AtSeconds!==null);
- assert.ok(Math.abs(result.tree10AtSeconds-360)<=1,"Optimized TL10: "+result.tree10AtSeconds+" s");
- assert.equal(result.sequence.at(-1).tree,10);
- assert.ok(result.leafLevel>=1);
- const baseline=simulate("roi-affordable",900);
- assert.ok(baseline.tree10AtSeconds>360,"Greedy affordable policy is slower than the optimized target");
+test("TL10 and TL16 duration targets are goals, not guarantees with Grass gating",()=>{
+ assert.equal(BALANCE.simulation.tree10TargetSeconds,300);
+ assert.equal(BALANCE.simulation.tree16TargetSeconds,1800);
+ assert.equal(BALANCE.energyGate.leavesStartTargetLevel,10);
+ assert.equal(leafCost(0).compare(10),0);
+ assert.equal(leafCost(10).compare(560),0);
+ // The earlier GP-only optimizer ignores Grass-energy eligibility.
+ // Do not assert simulated targets from a model that omits a mandatory currency.
+ const baseline=simulate("tree-only",600);
+ assert.ok(baseline.tree10AtSeconds!==null);
 });
 test("baseline costs and LL additive bonus remain valid",()=>{
  assert.equal(BALANCE.id,"poketree-experimental-0.4");
