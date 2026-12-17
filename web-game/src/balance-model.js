@@ -16,12 +16,9 @@ export const treeCost = level => {
   return D.from(BALANCE.tree.baseCost).mul(D.from(BALANCE.tree.geometric).powInt(n)).floor();
 };
 export const leafCost = level => {
-  const n=integerLevel(level),p=BALANCE.leaves;
-  const early=Math.min(n,p.softcapStartLevel);
-  const late=Math.max(0,n-p.softcapStartLevel);
-  return D.from(p.baseCost)
-    .mul(D.from(p.geometric).powInt(early))
-    .mul(D.from(p.postSoftcapGeometric).powInt(late))
+  const n=integerLevel(level);
+  return D.from(BALANCE.leaves.baseCost)
+    .mul(D.from(BALANCE.leaves.geometric).powInt(n))
     .floor();
 };
 export const rootCost = level => scaledPrice(BALANCE.root,level);
