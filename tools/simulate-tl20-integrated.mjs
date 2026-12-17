@@ -60,13 +60,26 @@ function snapshot(state,atSeconds){
 export function simulateTl20({
  policy="roi-affordable",seed=20261217,horizonSeconds=6*3600,
  stepSeconds=1,auto="none",limitPurchasesPerStep=40,
- sampleEverySeconds=300
+ sampleEverySeconds=300,diagnostics=false
 }={}){
  validateOptions({policy,seed,horizonSeconds,stepSeconds,auto,limitPurchasesPerStep});
  if(!Number.isFinite(sampleEverySeconds)||sampleEverySeconds<=0)throw new RangeError("Invalid sampling interval");
  let state=freshState(),rng=seededRng(seed),rngDraws=0;
  const random=()=>{rngDraws++;return rng();};
  const events=[],samples=[],firstCatch={},milestones={TL:{},LL:{},RL:{}};
+ const wallStats={},purchaseRecords=[];
+ const trackWall=(before,dt)=>{
+  if(!diagnostics || before.levels.tree>=20)return;
+  const lvl=before.levels.tree,fee=upgradeCosts("tree",lvl,before);
+  const gp=before.growth.compare(fee.growth)>=0;
+  const energy=before.energy[fee.energyType].compare(fee.energy)>=0;
+  const record=wallStats[lvl]??={seconds:0,gpShort:0,energyShort:0,bothShort:0,affordable:0};
+  record.seconds+=dt;
+  if(!gp&&!energy)record.bothShort+=dt;
+  else if(!gp)record.gpShort+=dt;
+  else if(!energy)record.energyShort+=dt;
+  else record.affordable+=dt;
+ };
  let manualPurchases=0,autoPurchases=0,lastSample=-Infinity,elapsed=0;
  const recordUpgrade=(id,level,time,source)=>{
   const kind={tree:"TL",leaves:"LL",root:"RL"}[id];
@@ -82,8 +95,12 @@ export function simulateTl20({
   for(let j=0;j<limitPurchasesPerStep;j++){
    const id=choosePurchase(state,policy);
    if(!id)break;
+   const fee=diagnostics?upgradeCosts(id,state.levels[id],state):null;
    const result=buy(state,id);
    if(!result.bought)throw new Error("Policy chose an unaffordable upgrade");
+   if(diagnostics)purchaseRecords.push({atSeconds,kind:id,level:state.levels[id]+1,
+    GPcost:fee.growth.toString(),energyCost:fee.energy.toString(),
+    energyType:fee.energyType,GPperSecondBefore:production(state).toString()});
    state=result.state;manualPurchases++;
    recordUpgrade(id,state.levels[id],atSeconds,"manual");
   }
@@ -94,6 +111,7 @@ export function simulateTl20({
   const dt=Math.min(stepSeconds,horizonSeconds-elapsed);
   if(dt<=0)break;
   const before=state;
+  trackWall(before,dt);
   state=tick(state,dt,random);elapsed=Number((elapsed+dt).toFixed(8));
   const autoDelta=["tree","leaves","root"].reduce((n,id)=>n+state.levels[id]-before.levels[id],0);
   autoPurchases+=autoDelta;
@@ -142,7 +160,8 @@ export function simulateTl20({
    "no offline progression, region unlock, prestige, or human decision modeling",
    "single seed is NOT a mean or an optimal player result"],
   milestones:{TL:milestones.TL,LL:milestones.LL,RL:milestones.RL,firstCatch},
-  final:last,bottlenecks,events,samples
+  final:last,bottlenecks,events,samples,
+  ...(diagnostics?{diagnostics:{wallStats,purchaseRecords}}:{})
  };
 }
 function cli(){
