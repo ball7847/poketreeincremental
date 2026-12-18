@@ -1,6 +1,6 @@
 // Separate (second-pass) release audit for UI labels and safe GP -> LP rename.
 // This scans source AND the built player bundle, independently of unit tests.
-import {readFileSync,existsSync} from "node:fs";
+import {readFileSync,existsSync,readdirSync} from "node:fs";
 import {GAME_TERMS} from "../web-game/src/terminology.js";
 import {UPGRADE_DEFS, freshState, serialize, deserialize, production, upgradeCosts} from "../web-game/src/game.js";
 import {POKEMON_EFFECTS} from "../web-game/src/pokemon-effects.js";
@@ -50,6 +50,36 @@ for(const path of simulatorPaths){
  const source=read(path);
  check(!/\\bGP\\b|GPcost|GPperSecond|GPBlockedSeconds|GPBasePerSecond|gpShort|gpBlockedSeconds|nextTreeGP|LLGP|SLGP/.test(source),path+" contains retired GP output naming");
 }
+// Recursive source audit: player-visible words and retired simulator JSON keys.
+// Do not flag stable engine APIs (growth, lifetime, gpIncrease, lifetimeGP), or
+// historical documentation/reports, which must remain readable for migrations.
+function collectSources(dir){
+ const out=[];
+ for(const entry of readdirSync(new URL("../"+dir+"/",import.meta.url),{withFileTypes:true})){
+  const rel=dir+"/"+entry.name;
+  if(entry.isDirectory())out.push(...collectSources(rel));
+  else if(/\\.(?:js|mjs|html)$/.test(entry.name))out.push(rel);
+ }
+ return out;
+}
+const playerPaths=collectSources("web-game/src").concat(["web-game/index.html"]);
+const forbiddenPlayerText=/(?:성장력|Growth Points|\\bGP\\s*(?:\\/초|획득량|비용|생산|보너스)|(?:누적|기본|현재)\\s+GP\\b)/i;
+for(const path of playerPaths){
+ const source=read(path);
+ // Only legacy player labels are prohibited, not internal field names.
+ check(!forbiddenPlayerText.test(source),path+" contains old visible currency text");
+}
+const allSimulatorPaths=collectSources("tools").filter(path=>
+ /(?:simulate|analyze)-.*\\.mjs$/.test(path));
+const oldOutputKeys=/\\b(?:GPcost|GPperSecond|GPBlockedSeconds|GPBasePerSecond|gpShort|gpBlockedSeconds|nextTreeGP|LLGP|SLGP)\\b/;
+for(const path of allSimulatorPaths){
+ check(!oldOutputKeys.test(read(path)),path+" exports retired GP keys");
+}
+const codeChecks=read("web-game/src/game.js");
+check(codeChecks.includes("export const SAVE_VERSION=5"),"active save version must be v5");
+check(codeChecks.includes("life:state.growth.toString()"),"v5 life field missing");
+check(codeChecks.includes("lifetimeLife:state.lifetime.toString()"),"v5 lifetimeLife field missing");
+check(codeChecks.includes("raw.version===5?raw.life:raw.growth"),"v1-v4 growth migration missing");
 const saveCodeSource=read("web-game/src/save-code.js");
 check(saveCodeSource.includes('SAVE_CODE_PREFIX="POKETREE5:"'),"current code prefix is not version 5");
 check(saveCodeSource.includes('LEGACY_SAVE_CODE_PREFIX="POKETREE4:"'),"legacy save code import no longer supported");
