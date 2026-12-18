@@ -9,19 +9,19 @@ const energy=()=>Object.fromEntries(types.map(t=>[t,"0"]));
 const legacy={version:4,balanceId:"poketree-experimental-0.4",growth:"1e1000",lifetime:"1e1000",
  levels:{tree:20,leaves:13,root:9,stem:2},pokemon:{rattata:7,pikachu:1,bidoof:4},
  energy:energy(),arrivalElapsed:12.5,regions:[],autoBuy:{tree:true,leaves:false,root:false,stem:true}};
-test("save v5 has LP fields and not legacy GP field names",()=>{
+test("save v6 has LP fields and not legacy GP field names",()=>{
  const doc=JSON.parse(serialize(freshState()));
- assert.equal(doc.version,5);
+ assert.equal(doc.version,6);
  assert.equal(doc.life,"10");
  assert.equal(doc.lifetimeLife,"0");
  assert.equal(Object.hasOwn(doc,"growth"),false);
  assert.equal(Object.hasOwn(doc,"lifetime"),false);
  assert.equal(serialize(deserialize(serialize(freshState()))),serialize(freshState()));
 });
-test("full v4 Pokemon + 18 energies + automation + big-number save converts 1:1 to v5",()=>{
+test("full v4 Pokemon + 18 energies + automation + big-number save converts 1:1 to v6",()=>{
  const old=deserialize(JSON.stringify(legacy));
  const migrated=JSON.parse(serialize(old));
- assert.equal(migrated.version,5);
+ assert.equal(migrated.version,6);
  assert.equal(D.from(migrated.life).compare(legacy.growth),0);
  assert.equal(D.from(migrated.lifetimeLife).compare(legacy.lifetime),0);
  assert.deepEqual(migrated.levels,legacy.levels);
@@ -36,14 +36,14 @@ test("full v4 Pokemon + 18 energies + automation + big-number save converts 1:1 
  }
  assert.equal(tick(newState,1,()=>0).growth.compare(tick(old,1,()=>0).growth),0);
 });
-test("legacy POKETREE4 save code still loads and re-exports as v5 POKETREE5",()=>{
+test("legacy POKETREE4 save code still loads and re-exports as v6 POKETREE6",()=>{
  const oldJson=JSON.stringify(legacy);
- const input=encodeSaveCode(oldJson).replace(/^POKETREE5:/,"POKETREE4:");
+ const input=encodeSaveCode(oldJson).replace(/^POKETREE6:/,"POKETREE4:");
  const parsed=parseSaveCode(input);
  assert.equal(parsed.state.growth.compare("1e1000"),0);
- assert.equal(JSON.parse(parsed.json).version,5);
+ assert.equal(JSON.parse(parsed.json).version,6);
  assert.equal(JSON.parse(parsed.json).life,legacy.growth);
- assert.match(encodeSaveCode(parsed.json),/^POKETREE5:/);
+ assert.match(encodeSaveCode(parsed.json),/^POKETREE6:/);
  assert.equal(decodeSaveCode(input),oldJson);
 });
 test("versions v1-v4 remain accepted and inconsistent resource balances are rejected",()=>{
