@@ -4,9 +4,9 @@ import {treeCost,leafCost,rootCost,stemCost,growthPerSecond,influenceRadiusKm,ty
 import {SPECIES,TYPE_IDS,advanceArrival} from "./pokemon.js";
 import {owns,pokemonModifiers,energyEffectMultiplier} from "./pokemon-effects.js";
 export const UPGRADE_DEFS=Object.freeze([
- {id:"tree",name:"나무레벨 (TL)",description:"GP 생산량 증가 · TL20부터 노말 에너지 추가",resource:"growth"},
+ {id:"tree",name:"나무레벨 (TL)",description:"생명력(LP) 생산량 증가 · TL20부터 노말 에너지 추가",resource:"growth"},
  {id:"leaves",name:"잎레벨 (LL)",description:"TL5 해금 · 잎 보너스 단계당 +12%p 합연산 · LL11부터 풀 에너지(목표 레벨만큼) 추가",resource:"growth"},
- {id:"root",name:"뿌리레벨 (RL)",description:"TL10 해금 · GP로 영향력 확장 · RL20부터 땅 에너지 추가",resource:"growth"},
+ {id:"root",name:"뿌리레벨 (RL)",description:"TL10 해금 · LP로 영향력 확장 · RL20부터 땅 에너지 추가",resource:"growth"},
  {id:"stem",name:"줄기레벨 (SL)",description:"TL20 해금 · LL 효과를 LL^(1+SL/20)으로 증폭",resource:"growth"}
 ]);
 export const SAVE_VERSION=4;
@@ -20,7 +20,7 @@ export const isUpgradeUnlocked=(state,id)=>Number.isSafeInteger(unlockTreeLevel(
 export function cost(def,level,state=null){
  const base=def.id==="tree"?treeCost(level):def.id==="leaves"?leafCost(level):def.id==="root"?rootCost(level):def.id==="stem"?stemCost(level):null;
  if(!base)throw new RangeError("Unknown upgrade");
- // Apply discounts first, then round the actual GP purchase price down.
+ // Apply discounts first, then floor the actual LP purchase price.
  return (state?base.mul(pokemonModifiers(state).discount[def.id]??1):base).floor();
 }
 // Only energy type and level threshold are approved; amounts use experimental tuning.
@@ -60,7 +60,7 @@ export function buy(state,id){
  if(!def)throw new RangeError("Unknown upgrade");
  const level=state.levels[id];
  if(level>=BALANCE.maxUpgradeLevel)return {state,bought:false};
- // Prevent spending the 10 GP starter grant on non-producing upgrades before TL1.
+ // Prevent spending the 10 LP starter grant on non-producing upgrades before TL1.
  if(!isUpgradeUnlocked(state,id))return {state,bought:false};
  const fee=upgradeCosts(id,level,state),held=state.energy[fee.energyType];
  if(state.growth.compare(fee.growth)<0||(fee.energy.compare(0)>0&&(!held||held.compare(fee.energy)<0)))return {state,bought:false};
@@ -95,7 +95,7 @@ export function deserialize(json){
  const levels=raw.version===1?{tree:raw.levels.trunk,leaves:raw.levels.leaves,root:0,stem:0}:{tree:raw.levels.tree,leaves:raw.levels.leaves,root:raw.version>=3?raw.levels.root:0,stem:raw.levels.stem??0};
  if(!Object.values(levels).every(validLevel))throw new Error("Corrupt levels");
  const growth=D.from(raw.growth),lifetime=D.from(raw.lifetime);
- // The 10 GP starter grant is not earned and is excluded from lifetime GP.
+ // The 10 LP starter grant is not earned and is excluded from lifetime GP.
  if(growth.compare(lifetime.add(10))>0)throw new Error("Corrupt save balance");
  if(raw.version<3)return {...state,growth,lifetime,levels};
  if(!raw.pokemon||typeof raw.pokemon!=="object"||Array.isArray(raw.pokemon))throw new Error("Corrupt Pokemon");
