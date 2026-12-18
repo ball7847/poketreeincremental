@@ -1,5 +1,6 @@
 import {deserialize,serialize} from "./game.js";
-export const SAVE_CODE_PREFIX="POKETREE4:";
+export const SAVE_CODE_PREFIX="POKETREE5:";
+export const LEGACY_SAVE_CODE_PREFIX="POKETREE4:";
 export const MAX_SAVE_BYTES=1048576;
 export const MAX_CODE_CHARS=1500000;
 export function encodeSaveCode(json){
@@ -13,8 +14,9 @@ export function encodeSaveCode(json){
 export function decodeSaveCode(input){
  if(typeof input!=="string"||input.length>MAX_CODE_CHARS)throw new Error("세이브 코드가 너무 큽니다.");
  const code=input.trim().replace(/\s+/g,"");
- if(!code.startsWith(SAVE_CODE_PREFIX))throw new Error("PokeTree 세이브 코드가 아닙니다.");
- const base64=code.slice(SAVE_CODE_PREFIX.length);
+ const prefix=[SAVE_CODE_PREFIX,LEGACY_SAVE_CODE_PREFIX].find(p=>code.startsWith(p));
+ if(!prefix)throw new Error("PokeTree 세이브 코드가 아닙니다.");
+ const base64=code.slice(prefix.length);
  if(!base64||base64.length%4!==0||!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(base64))
   throw new Error("Base64 코드가 손상되었습니다.");
  let binary;
