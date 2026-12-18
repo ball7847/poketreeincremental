@@ -79,7 +79,7 @@ const codeChecks=read("web-game/src/game.js");
 check(codeChecks.includes("export const SAVE_VERSION=6"),"active save version must be v5");
 check(codeChecks.includes("life:state.growth.toString()"),"v5 life field missing");
 check(codeChecks.includes("lifetimeLife:state.lifetime.toString()"),"v5 lifetimeLife field missing");
-check(codeChecks.includes("raw.version===6?raw.life:raw.growth"),"v1-v4 growth migration missing");
+check(codeChecks.includes("raw.version>=5?raw.life:raw.growth"),"v1-v4 growth migration missing");
 const saveCodeSource=read("web-game/src/save-code.js");
 check(saveCodeSource.includes('SAVE_CODE_PREFIX="POKETREE6:"'),"current code prefix is not version 5");
 check(saveCodeSource.includes('PREVIOUS_SAVE_CODE_PREFIX="POKETREE5:"'),"v5 save import no longer supported");
