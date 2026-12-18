@@ -13,10 +13,10 @@ test("TL base GP exactly follows TL*(2^TL-TL^1.1), with TL0 inactive",()=>{
  assert.equal(growthPerSecond(0,12).compare(0),0);
  assert.ok(growthPerSecond(16,5).compare(growthPerSecond(16,0))>0);
 });
-test("TL next level costs floor(10*3.5^TL)",()=>{
- const expected=[10,35,122,428,1500,5252,18382];
+test("TL starter costs 10 and 17, then floor(10*3.5^(TL-1))",()=>{
+ const expected=[10,17,35,122,428,1500,5252,18382];
  for(let n=0;n<expected.length;n++)assert.equal(treeCost(n).raw.toNumber(),expected[n],`TL ${n}`);
- assert.equal(treeCost(16).compare(D.from(Math.floor(10*Math.pow(3.5,16)))),0);
+ assert.equal(treeCost(16).compare(D.from(Math.floor(10*Math.pow(3.5,15)))),0);
 });
 test("all three upgrade costs are floored, including discounted GP and energy gates",()=>{
  for(const id of ["tree","leaves","root"]){
