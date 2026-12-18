@@ -10,7 +10,8 @@ test("influence number opens and closes its modal; settings remain accessible",a
  await expect(trigger).toHaveAttribute("aria-expanded","true");
  await expect(page.locator("#region-radius")).toContainText("m");
  await expect(page.locator("#influence-speed")).toContainText("영향력 확장: +");
- await expect(page.locator("#area")).toContainText("m²");
+ await expect(page.locator("#area")).toHaveCount(0);
+ await expect(page.locator("#influence-dialog")).not.toContainText("영향 면적");
  await page.locator("#influence-close").click();
  await expect(page.locator("#influence-dialog")).toBeHidden();
  await expect(trigger).toHaveAttribute("aria-expanded","false");
