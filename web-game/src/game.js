@@ -94,7 +94,8 @@ export function deserialize(json){
  const state=freshState();
  const levels=raw.version===1?{tree:raw.levels.trunk,leaves:raw.levels.leaves,root:0,stem:0}:{tree:raw.levels.tree,leaves:raw.levels.leaves,root:raw.version>=3?raw.levels.root:0,stem:raw.levels.stem??0};
  if(!Object.values(levels).every(validLevel))throw new Error("Corrupt levels");
- // v1–v4 used growth/lifetime; v5 writes life/lifetimeLife with identical values.\n const growth=D.from(raw.version===5?raw.life:raw.growth),lifetime=D.from(raw.version===5?raw.lifetimeLife:raw.lifetime);
+ // v1–v4 used growth/lifetime; v5 writes life/lifetimeLife with identical values.
+ const growth=D.from(raw.version===5?raw.life:raw.growth),lifetime=D.from(raw.version===5?raw.lifetimeLife:raw.lifetime);
  // The 10 LP starter grant is not earned and is excluded from lifetime LP.
  if(growth.compare(lifetime.add(10))>0)throw new Error("Corrupt save balance");
  if(raw.version<3)return {...state,growth,lifetime,levels};
