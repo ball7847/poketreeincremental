@@ -1,6 +1,6 @@
 // Event-driven, 0.25-second-quantized early economy purchase planner.
-// Each state consists of (TL,LL,GP,time). Prune states dominated by
-// an earlier-or-equal state with equal-or-greater remaining GP.
+// Each state consists of (TL,LL,LP,time). Prune states dominated by
+// an earlier-or-equal state with equal-or-greater remaining LP.
 // This is a bounded optimization model, NOT a claim about human play.
 import {treeCost,leafCost,growthPerSecond} from "../web-game/src/balance-model.js";
 import {BALANCE} from "../web-game/src/balance-config.js";
