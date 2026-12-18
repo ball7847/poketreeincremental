@@ -1,0 +1,39 @@
+name: Influence v6 accumulation and timewall simulations
+on:
+  push:
+    paths:
+      - "tools/analyze-influence-v6.mjs"
+      - "tools/simulate-tl20-integrated.mjs"
+      - "web-game/src/game.js"
+      - "web-game/src/balance-model.js"
+      - "web-game/src/balance-config.js"
+      - "web-game/src/pokemon.js"
+      - ".github/workflows/influence-v6-simulation.yml"
+  workflow_dispatch:
+jobs:
+  integrated-influence:
+    name: ${{ matrix.policy }} seed ${{ matrix.seed }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        policy: [root10-roi, root20-roi]
+        seed: [20261217, 20261218]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Run influence 600s calibration and unlock/timewall simulation
+        shell: bash
+        run: |
+          node tools/analyze-influence-v6.mjs ${{ matrix.seed }} ${{ matrix.policy }} 86400 30 > influence.log
+          grep '^INFLUENCE_V6_SUMMARY' influence.log
+          sed -n '/^INFLUENCE_V6_JSON_START/,$p' influence.log | tail -n +2 > influence-${{ matrix.policy }}-${{ matrix.seed }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: influence-${{ matrix.policy }}-${{ matrix.seed }}
+          path: influence-${{ matrix.policy }}-${{ matrix.seed }}.json
+          if-no-files-found: error
