@@ -17,18 +17,31 @@ function save(silent=false){
 }
 const controls=UPGRADE_DEFS.map(def=>{
  const row=document.createElement("article");row.className="upgrade";
- const head=document.createElement("div");head.className="upgrade-heading";
- const icon=document.createElement("span");icon.className="upgrade-icon";icon.setAttribute("aria-hidden","true");icon.textContent=def.id==="tree"?"🌳":def.id==="leaves"?"🍃":def.id==="root"?"🌱":"🪵";
- const info=document.createElement("div");const name=document.createElement("h3");name.textContent=def.name;const level=document.createElement("span");level.className="upgrade-level";
- const description=document.createElement("p");description.textContent=def.description;const currentEffect=document.createElement("p");currentEffect.className="upgrade-current-effect";currentEffect.setAttribute("data-upgrade-effect",def.id);info.append(name,level,description,currentEffect);head.append(icon,info);
- const foot=document.createElement("div");foot.className="upgrade-footer";const priceWrap=document.createElement("div");priceWrap.className="upgrade-price";const caption=document.createElement("small");caption.textContent="다음 강화 비용";const priceValue=document.createElement("strong");priceWrap.append(caption,priceValue);
- const button=document.createElement("button");button.type="button";button.className="btn";button.textContent="성장";button.setAttribute("aria-label",def.name+" 성장");
- button.addEventListener("click",()=>{const outcome=buy(state,def.id);if(!outcome.bought)return;state=outcome.state;save(true);render();el("status").textContent=def.name+" 강화 완료";});
- const autoButton=document.createElement("button");autoButton.type="button";autoButton.className="btn secondary auto-toggle";autoButton.setAttribute("aria-label",def.name+" 자동구매");
+ const info=document.createElement("div");info.className="upgrade-info";
+ const heading=document.createElement("h3");heading.className="upgrade-name";
+ heading.textContent=({tree:"나무",leaves:"잎레벨",root:"뿌리레벨",stem:"줄기레벨"})[def.id];
+ const level=document.createElement("span");level.className="upgrade-level";
+ const title=document.createElement("div");title.className="upgrade-title";title.append(heading,level);
+ const currentEffect=document.createElement("p");currentEffect.className="upgrade-current-effect";
+ currentEffect.setAttribute("data-upgrade-effect",def.id);
+ const priceWrap=document.createElement("div");priceWrap.className="upgrade-price";
+ const priceValue=document.createElement("strong");priceWrap.append(priceValue);
+ info.append(title,currentEffect,priceWrap);
+ const button=document.createElement("button");button.type="button";button.className="btn";
+ button.textContent="성장";button.setAttribute("aria-label",def.name+" 성장");
+ button.addEventListener("click",()=>{
+  const outcome=buy(state,def.id);if(!outcome.bought)return;
+  state=outcome.state;save(true);render();el("status").textContent=def.name+" 강화 완료";
+ });
+ const autoButton=document.createElement("button");autoButton.type="button";
+ autoButton.className="btn secondary auto-toggle";
+ autoButton.setAttribute("aria-label",def.name+" 자동구매");
  autoButton.addEventListener("click",()=>{state=toggleAutoBuy(state,def.id);save(true);render();});
  const actions=document.createElement("div");actions.className="upgrade-actions";actions.append(button,autoButton);
- foot.append(priceWrap,actions);row.append(head,foot);el("upgrades").append(row);return {def,level,priceValue,button,autoButton,currentEffect};
+ row.append(info,actions);el("upgrades").append(row);
+ return {def,level,priceValue,button,autoButton,currentEffect};
 });
+
 let selectedPokemon=null,previousPokemonFocus=null;
 const pokemonRows=SPECIES.map(s=>{
  const button=document.createElement("button");button.type="button";button.className="pokemon-tile";button.setAttribute("aria-haspopup","dialog");
@@ -123,18 +136,15 @@ for(const button of document.querySelectorAll(".nav-tab"))button.addEventListene
 selectTab("tree");
 function render(){
  el("growth").textContent=state.growth.format();
- el("rate").textContent="+ "+formatLifeRate(production(state).format());
+ el("rate").textContent="(+"+production(state).format()+" LP/s)";
  el("lifetime").textContent=state.lifetime.format();
  el("tree-level").textContent="TL "+state.levels.tree.toLocaleString("ko-KR");
- el("leaf-level").textContent="LL "+state.levels.leaves.toLocaleString("ko-KR");
  const radius=influence(state);
  const meters=influenceMeters(state);
  const speed=influenceRate(state);
  el("influence").textContent=meters.toFixed(3)+" m";
- el("influence-speed").textContent="영향력 확장: +"+speed.toFixed(6)+" m/s";
+ el("influence-speed").textContent="+"+speed.toFixed(6)+" m/s";
  el("region-radius").textContent=meters.toFixed(3)+" m";
- el("root-level").textContent="RL "+state.levels.root.toLocaleString("ko-KR");
- el("stem-level").textContent="SL "+(state.levels.stem??0).toLocaleString("ko-KR");
  el("population").textContent=Object.values(state.pokemon).reduce((a,b)=>a+b,0).toLocaleString("ko-KR")+"마리";
  const reached=milestonesReached(radius);el("milestones").textContent=reached.length?reached.map(x=>(x*1000).toLocaleString("ko-KR")+"m").join(", "):"없음";
  const candidates=eligibleSpecies(SPECIES,state,radius);const interval=arrivalIntervalSeconds(radius)*pokemonModifiers(state).arrivalIntervalMultiplier;
@@ -167,24 +177,22 @@ function render(){
  const baseGp=growthPerSecond(state.levels.tree,0);
  const effLeaves=effectiveLeafLevel(state.levels.leaves,state.levels.stem??0);
  const leafBonus=effLeaves.mul(BALANCE.leaves.additiveBonusPerLevel);
- const leafExtra=baseGp.mul(leafBonus);
- const rootSpeedIncrease=influenceRate(state)*state.levels.root/(state.levels.root+1);
+
  for(const ctl of controls){
-  if(ctl.def.id==="tree")ctl.currentEffect.textContent="기본 "+GAME_TERMS.life.abbr+" 생산: "+baseGp.format()+" "+GAME_TERMS.life.abbr+"/초";
-  if(ctl.def.id==="leaves")ctl.currentEffect.textContent="현재 "+GAME_TERMS.life.abbr+" 증가: +"+leafBonus.mul(100).format()+"% (+"+leafExtra.format()+" "+GAME_TERMS.life.abbr+"/초)";
-  if(ctl.def.id==="root")ctl.currentEffect.textContent="영향력 확장: +"+influenceRate(state).toFixed(6)+" m/s · RL 기여 "+rootSpeedIncrease.toFixed(6)+" m/s";
-  if(ctl.def.id==="stem")ctl.currentEffect.textContent="LL 유효 레벨: "+effLeaves.format()+" · 지수 ^"+(1+(state.levels.stem??0)/20).toFixed(2);
-  const lvl=state.levels[ctl.def.id];const available=isUpgradeUnlocked(state,ctl.def.id);
+  if(ctl.def.id==="tree")ctl.currentEffect.textContent="기본 생산: "+baseGp.format()+" LP/s";
+  if(ctl.def.id==="leaves")ctl.currentEffect.textContent="LP 증가: +"+leafBonus.mul(100).format()+"%";
+  if(ctl.def.id==="root")ctl.currentEffect.textContent="영향력: +"+(state.levels.root*100).toLocaleString("ko-KR")+"%";
+  if(ctl.def.id==="stem")ctl.currentEffect.textContent="LL 지수증가: ^"+(1+(state.levels.stem??0)/20).toFixed(2);
   ctl.autoButton.textContent=owns(state,"pikachu")&&available?(state.autoBuy[ctl.def.id]?"자동 ON":"자동 OFF"):"자동 🔒";
   ctl.autoButton.disabled=!owns(state,"pikachu")||!available;
   ctl.autoButton.classList.toggle("enabled",Boolean(state.autoBuy[ctl.def.id]&&owns(state,"pikachu")));
   ctl.autoButton.setAttribute("aria-label",ctl.def.name+" "+(owns(state,"pikachu")?"자동구매 "+(state.autoBuy[ctl.def.id]?"켜짐":"꺼짐"):"피카츄 획득 후 자동구매 해금"));
-  ctl.autoButton.setAttribute("aria-pressed",String(Boolean(state.autoBuy[ctl.def.id])));ctl.level.textContent="Lv. "+lvl.toLocaleString("ko-KR");
+  ctl.autoButton.setAttribute("aria-pressed",String(Boolean(state.autoBuy[ctl.def.id])));ctl.level.textContent="("+({tree:"TL",leaves:"LL",root:"RL",stem:"SL"})[ctl.def.id]+". "+lvl.toLocaleString("ko-KR")+")";
   if(!available){ctl.priceValue.textContent="TL "+unlockTreeLevel(ctl.def.id)+" 해금";ctl.button.disabled=true;continue;}
   if(lvl>=BALANCE.maxUpgradeLevel){ctl.priceValue.textContent="최대 레벨";ctl.button.disabled=true;continue;}
   const fee=upgradeCosts(ctl.def.id,lvl,state);
   const names={normal:"노말",grass:"풀",ground:"땅"};
-  ctl.priceValue.textContent=formatLife(fee.growth.format())+(fee.energy.compare(0)>0?" + "+fee.energy.format()+" "+names[fee.energyType]+" 에너지":"");
+  ctl.priceValue.textContent="비용: "+formatLife(fee.growth.format())+(fee.energy.compare(0)>0?" + "+fee.energy.format()+" "+names[fee.energyType]+" 에너지":"");
   ctl.button.disabled=!available||state.growth.compare(fee.growth)<0||(fee.energy.compare(0)>0&&state.energy[fee.energyType].compare(fee.energy)<0);
  }
 }
