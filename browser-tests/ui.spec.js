@@ -52,10 +52,14 @@ test("auto-toggle stays disabled before Pikachu is acquired",async({page})=>{
  }
 });
 
-test("new save starts with 10 GP, TL0 generates zero, and all upgrade buttons say 성장",async({page})=>{
+test("new save starts with 10 LP, TL0 generates zero, and all upgrade buttons say 성장",async({page})=>{
  await page.goto("/");
  await expect(page.locator("#growth")).toHaveText("10");
- await expect(page.locator("#rate")).toContainText("0 GP/초");
+ await expect(page.locator(".hero-top")).toContainText("생명력");
+ await expect(page.locator(".section-kicker")).toContainText("LIFE POINTS · LP");
+ await expect(page.locator(".hero-foot")).toContainText("누적 LP");
+ await expect(page.locator(".upgrade").first().locator(".upgrade-price")).toContainText("LP");
+ await expect(page.locator("#rate")).toContainText("0 LP/초");
  await expect(page.locator(".upgrade-actions > .btn:not(.auto-toggle)")).toHaveCount(4);
  for(const button of await page.locator(".upgrade-actions > .btn:not(.auto-toggle)").all())await expect(button).toHaveText("성장");
  await page.waitForTimeout(1300);
@@ -79,7 +83,7 @@ test("all 18 energies are displayed together in a 2-column x 9-row grid",async({
  await expect(page.locator("#energy-next")).toHaveCount(0);
 });
 
-test("growth cards display TL base GP, LL +12% per level and RL influence contribution",async({page})=>{
+test("growth cards display TL base LP, LL +12% per level and RL influence contribution",async({page})=>{
  await page.goto("/");
  const data={version:4,balanceId:"poketree-experimental-0.4",growth:"1000",lifetime:"1000",
   levels:{tree:20,leaves:10,root:20},pokemon:{},
@@ -90,13 +94,13 @@ test("growth cards display TL base GP, LL +12% per level and RL influence contri
  const tl=page.locator('[data-upgrade-effect="tree"]');
  const ll=page.locator('[data-upgrade-effect="leaves"]');
  const rl=page.locator('[data-upgrade-effect="root"]');
- await expect(tl).toContainText("기본 GP 생산:");
+ await expect(tl).toContainText("기본 LP 생산:");
  await expect(tl).toContainText("GP/초");
- await expect(ll).toContainText("현재 GP 증가: +120%");
+ await expect(ll).toContainText("현재 LP 증가: +120%");
  await expect(rl).toContainText("현재 영향력 증가: +0.36754 km");
 });
 
-test("LL9 to LL10 needs no Grass, LL10 to LL11 needs 11 Grass and Bellsprout boosts GP",async({page})=>{
+test("LL9 to LL10 needs no Grass, LL10 to LL11 needs 11 Grass and Bellsprout boosts LP",async({page})=>{
  await page.goto("/",{waitUntil:"domcontentloaded"});
  const saved={version:4,balanceId:"poketree-experimental-0.4",growth:"1000000",lifetime:"1000000",
   levels:{tree:5,leaves:9,root:0},pokemon:{},
@@ -118,7 +122,7 @@ test("LL9 to LL10 needs no Grass, LL10 to LL11 needs 11 Grass and Bellsprout boo
  await page.locator('.nav-tab[data-tab="pokemon"]').click();
  await expect(page.locator(".pokemon-tile").filter({hasText:"모다피"})).toBeVisible();
  await page.locator(".pokemon-tile").filter({hasText:"모다피"}).click();
- await expect(page.locator("#pokemon-dialog-effect")).toHaveText("GP 획득량 +10%");
+ await expect(page.locator("#pokemon-dialog-effect")).toHaveText("LP 획득량 +10%");
  await expect(page.locator("#pokemon-dialog-condition")).toContainText("LL 10");
  await expect(page.locator("#pokemon-dialog-types")).toContainText("풀 / 독");
 });
