@@ -55,7 +55,7 @@ export const influenceRadiusKm=legacyInfluenceRadiusKm;
 export function influencePowerPerSecond(treeLevel,rootLevel,factor=BALANCE.influence.ratePower) {
  integerLevel(treeLevel);integerLevel(rootLevel);
  if(!Number.isFinite(factor)||factor<0)throw new RangeError("Invalid influence power");
- return factor*(treeLevel+1)*(rootLevel+1);
+ return treeLevel===0?0:factor*(treeLevel+1)*(rootLevel+1);
 }
 export function influenceExpansionPerSecond(meters,treeLevel,rootLevel,factor=BALANCE.influence.ratePower) {
  if(!Number.isFinite(meters)||meters<0)throw new RangeError("Invalid influence meters");
