@@ -64,7 +64,7 @@ test("new save starts with 10 LP, TL0 generates zero, and all upgrade buttons sa
  await expect(page.locator(".site-header button")).toHaveCount(1);
  await expect(page.locator(".hero-foot")).toContainText("누적 LP");
  await expect(page.locator(".upgrade").first().locator(".upgrade-price")).toContainText("LP");
- await expect(page.locator("#rate")).toContainText("0 LP/초");
+ await expect(page.locator("#rate")).toContainText("0 LP/s");
  await expect(page.locator(".upgrade-actions > .btn:not(.auto-toggle)")).toHaveCount(4);
  await expect(page.locator("#tab-tree .upgrade")).toHaveCount(4);
  await expect(page.locator("#tab-tree .upgrade .upgrade-icon")).toHaveCount(0);
@@ -122,7 +122,7 @@ test("LL9 to LL10 needs no Grass, LL10 to LL11 needs 11 Grass and Bellsprout boo
  await expect(leaf.locator(".upgrade-price")).not.toContainText("풀 에너지");
  await expect(buyLeaf).toBeEnabled();
  await buyLeaf.click();
- await expect(page.locator(".upgrade").nth(1).locator(".upgrade-level")).toContainText("LL 10");
+ await expect(page.locator(".upgrade").nth(1).locator(".upgrade-level")).toContainText("LL. 10");
  await expect(leaf.locator(".upgrade-price")).toContainText("11 풀 에너지");
  await expect(buyLeaf).toBeDisabled();
  saved.levels.leaves=10;
@@ -158,10 +158,10 @@ test("LL unlocks at TL2, RL at TL10, SL at TL20; SL exponent visible",async({pag
  state.levels.tree=20;state.levels.leaves=20;
  await page.evaluate(value=>localStorage.setItem("poketree.incremental.demo.v1",JSON.stringify(value)),state);
  await page.reload({waitUntil:"domcontentloaded"});
- await expect(page.locator(".upgrade").nth(3).locator(".upgrade-level")).toContainText("SL 0");
+ await expect(page.locator(".upgrade").nth(3).locator(".upgrade-level")).toContainText("SL. 0");
  await expect(cards.nth(3).locator(".upgrade-price")).toContainText("100,000");
  await cards.nth(3).locator(".upgrade-actions button").first().click();
- await expect(page.locator("#stem-level")).toContainText("SL 1");
+ await expect(page.locator(".upgrade").nth(3).locator(".upgrade-level")).toContainText("SL. 1");
  await expect(page.locator('[data-upgrade-effect="stem"]')).toContainText("LL 지수증가: ^1.05");
  await expect(cards.nth(3).locator(".upgrade-price")).toContainText("1000000");
 });
