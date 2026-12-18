@@ -1,0 +1,23 @@
+name: Pokemon root20 TL42 research
+on:
+  push:
+    paths:
+      - ".github/workflows/pokemon-root20-research.yml"
+  workflow_dispatch:
+jobs:
+  root20:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Compare root-investment unlocks via live engine
+        run: node tools/analyze-pokemon-tl40.mjs 20261217 root20-roi 42 | tee pokemon-root20-tl42.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pokemon-root20-tl42
+          path: pokemon-root20-tl42.log
+          if-no-files-found: error
