@@ -17,9 +17,9 @@ const allTL=Array.from({length:33},(_,level)=>{
  const stat=output.diagnostics.wallStats[level-1]??{};
  const lower=initial??Infinity,upper=seconds??(level===endTL+1?output.elapsedSeconds:-Infinity);
  const purchases=output.diagnostics.purchaseRecords.filter(p=>p.atSeconds>=lower&&p.atSeconds<upper);
- const sumFor=id=>purchases.filter(p=>p.kind===id).reduce((a,p)=>a+Number(p.GPcost),0);
+ const sumFor=id=>purchases.filter(p=>p.kind===id).reduce((a,p)=>a+Number(p.LPcost),0);
  return {level,atSeconds:seconds,waitSeconds:wait,
-  ...((level>0&&initial!==null)?{gpBlockedSeconds:stat.gpShort??0,energyBlockedSeconds:stat.energyShort??0,
+  ...((level>0&&initial!==null)?{lpBlockedSeconds:stat.lpShort??0,energyBlockedSeconds:stat.energyShort??0,
    bothBlockedSeconds:stat.bothShort??0,affordableSeconds:stat.affordable??0}:{}),
   LLspent:sumFor("leaves"),SLspent:sumFor("stem"),RLspent:sumFor("root"),
   leafBuys:purchases.filter(p=>p.kind==="leaves").map(p=>p.level),
@@ -35,7 +35,7 @@ const summary={policy,seed,horizonSeconds,elapsedSeconds:output.elapsedSeconds,
  finalSL:output.final.stem,totalPokemon:output.final.pokemonTotal,
  TL20AtSeconds:output.TL20AtSeconds,TL23AtSeconds:output.TL23AtSeconds,
  topWalls:wallList.map(x=>({from:x.level-1,to:x.level,seconds:x.waitSeconds,
- gpBlocked:x.gpBlockedSeconds,energyBlocked:x.energyBlockedSeconds,bothBlocked:x.bothBlockedSeconds,
+ lpBlocked:x.lpBlockedSeconds,energyBlocked:x.energyBlockedSeconds,bothBlocked:x.bothBlockedSeconds,
  LLspent:x.LLspent,SLspent:x.SLspent,leafBuys:x.leafBuys,stemBuys:x.stemBuys})),
  importantCatches:firstAt,
  finalNextTL:output.bottlenecks.tree};
@@ -43,7 +43,7 @@ console.log("TL32_SUMMARY "+JSON.stringify(summary));
 for(const row of allTL)console.log("TL32_LEVEL "+JSON.stringify(row));
 console.log("TL32_FULL_JSON_START");
 console.log(JSON.stringify({metadata:{kind:"TL32 41-Pokemon full engine simulation",policy,seed,horizonSeconds,stepSeconds,auto,
- limitations:["All arrivals/GP/energy/type effects use actual game tick and buy in one-second intervals","This strategy is not a global-optimal policy and zero human response delay is assumed","No region, offline, prestige or berry synergy","Censored runs report TL32AtSeconds:null; this does not mean the horizon is the finish time"],
+ limitations:["All arrivals/LP/energy/type effects use actual game tick and buy in one-second intervals","This strategy is not a global-optimal policy and zero human response delay is assumed","No region, offline, prestige or berry synergy","Censored runs report TL32AtSeconds:null; this does not mean the horizon is the finish time"],
  speciesCount:SPECIES.length},summary,levels:allTL,firstCatch:catches,
  pokemonMilestones:output.milestones,final:output.final,
  purchases:output.diagnostics.purchaseRecords,events:output.events,samples:output.samples},null,2));
