@@ -115,7 +115,8 @@ export function deserialize(json){
  const growth=D.from(raw.version>=5?raw.life:raw.growth),lifetime=D.from(raw.version>=5?raw.lifetimeLife:raw.lifetime);
  // The 10 LP starter grant is not earned and is excluded from lifetime LP.
  if(growth.compare(lifetime.add(10))>0)throw new Error("Corrupt save balance");
- if(raw.version<3)return {...state,growth,lifetime,levels};
+ if(raw.version<3)return {...state,growth,lifetime,levels,
+  influenceMeters:legacyInfluenceRadiusKm(levels.tree,levels.root)*1000};
  if(!raw.pokemon||typeof raw.pokemon!=="object"||Array.isArray(raw.pokemon))throw new Error("Corrupt Pokemon");
  const known=new Set(SPECIES.map(s=>s.id));
  for(const [id,n] of Object.entries(raw.pokemon))if(!known.has(id)||!validCount(n))throw new Error("Corrupt Pokemon count");
@@ -144,7 +145,7 @@ export function deserialize(json){
    if(!m||typeof m!=="object"||!Number.isFinite(m.atSeconds)||m.atSeconds<0||
     m.atSeconds>playSeconds||!Number.isFinite(m.startMeters)||m.startMeters<0||
     !Number.isFinite(m.power)||m.power<=0||
-    !validLevel(m.tree)||!validLevel(m.root))throw new Error("Corrupt influence milestone");
+    !validLevel(m.tree)||!validLevel(m.root)||m.tree<10||m.root<10)throw new Error("Corrupt influence milestone");
    influenceMilestone={atSeconds:m.atSeconds,startMeters:m.startMeters,power:m.power,tree:m.tree,root:m.root};
   }
  }else{
