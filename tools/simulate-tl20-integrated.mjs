@@ -3,7 +3,7 @@
 // This is a deterministic *policy experiment*, not a prediction of human play.
 import {freshState,tick,buy,upgradeCosts,production,influence,typeRates,toggleAutoBuy,isUpgradeUnlocked} from "../web-game/src/game.js";
 import {growthPerSecond} from "../web-game/src/balance-model.js";
-import {SPECIES} from "../web-game/src/pokemon.js";
+import {SPECIES,eligibleSpecies} from "../web-game/src/pokemon.js";
 import {BALANCE} from "../web-game/src/balance-config.js";
 
 export const POLICIES=Object.freeze(["tree-only","roi-affordable","root10-roi","freeze-ll-at-tl18","freeze-ll-at-tl19","no-stem-roi","freeze-ll-at-tl20","freeze-ll-at-tl18-with-stem","freeze-ll-at-tl19-with-stem"]);
@@ -81,7 +81,15 @@ export function simulateTl20({
  if(!Number.isFinite(sampleEverySeconds)||sampleEverySeconds<=0)throw new RangeError("Invalid sampling interval");
  let state=freshState(),rng=seededRng(seed),rngDraws=0;
  const random=()=>{rngDraws++;return rng();};
- const events=[],samples=[],firstCatch={},milestones={TL:{},LL:{},RL:{},SL:{}};
+ const events=[],samples=[],firstCatch={},firstEligible={},firstCatchDetails={},milestones={TL:{},LL:{},RL:{},SL:{}};
+ const recordEligibility=atSeconds=>{
+  for(const species of eligibleSpecies(SPECIES,state,influence(state))){
+   if(firstEligible[species.id]===undefined)firstEligible[species.id]={
+    atSeconds,TL:state.levels.tree,LL:state.levels.leaves,
+    RL:state.levels.root,SL:state.levels.stem??0
+   };
+  }
+ };
  const wallStats={},purchaseRecords=[];
  const trackWall=(before,dt)=>{
   if(!diagnostics || before.levels.tree>=targetTreeLevel)return;
@@ -122,6 +130,7 @@ export function simulateTl20({
  };
  // Player may buy starting TL1 immediately from the 10 LP grant.
  purchase(0);
+ recordEligibility(0);
  for(let step=1;step<=Math.ceil(horizonSeconds/stepSeconds);step++){
   const dt=Math.min(stepSeconds,horizonSeconds-elapsed);
   if(dt<=0)break;
@@ -131,10 +140,23 @@ export function simulateTl20({
   const autoDelta=["tree","leaves","root","stem"].reduce((n,id)=>n+state.levels[id]-before.levels[id],0);
   autoPurchases+=autoDelta;
   compareLevels(before,state,elapsed,"auto");
+  recordEligibility(elapsed);
   for(const species of SPECIES){
    const beforeCount=before.pokemon[species.id]??0,afterCount=state.pokemon[species.id]??0;
    if(beforeCount===0&&afterCount>0){
     firstCatch[species.id]=elapsed;
+    const without={...state,pokemon:{...state.pokemon,[species.id]:0}};
+    const previousRate=production(without),currentRate=production(state);
+    firstCatchDetails[species.id]={
+     atSeconds:elapsed,TL:state.levels.tree,LL:state.levels.leaves,
+     RL:state.levels.root,SL:state.levels.stem??0,
+     firstEligible:firstEligible[species.id]??null,
+     lpRateBeforeWithoutSpecies:previousRate.toString(),
+     lpRateAfterWithSpecies:currentRate.toString(),
+     immediateRateMultiplier:previousRate.compare(0)>0
+      ?currentRate.div(previousRate).toString():null,
+     effectComparison:"one-species-removed-at-catch-state"
+    };
     events.push({atSeconds:elapsed,kind:"first-catch",id:species.id,name:species.name});
    }
   }
@@ -144,6 +166,7 @@ export function simulateTl20({
    for(const id of requested)if(!state.autoBuy[id])state=toggleAutoBuy(state,id);
   }
   purchase(elapsed);
+  recordEligibility(elapsed);
   if(elapsed-lastSample>=sampleEverySeconds || state.levels.tree>=targetTreeLevel){
    samples.push(snapshot(state,elapsed));lastSample=elapsed;
   }
@@ -177,7 +200,7 @@ export function simulateTl20({
    "auto-buy flags require Pikachu and follow actual engine order/one upgrade per enabled type per tick",
    "no offline progression, region unlock, prestige, or human decision modeling",
    "single seed is NOT a mean or an optimal player result"],
-  milestones:{TL:milestones.TL,LL:milestones.LL,RL:milestones.RL,SL:milestones.SL,firstCatch},
+  milestones:{TL:milestones.TL,LL:milestones.LL,RL:milestones.RL,SL:milestones.SL,firstCatch,firstEligible,firstCatchDetails},
   final:last,bottlenecks,events,samples,
   ...(diagnostics?{diagnostics:{wallStats,purchaseRecords}}:{})
  };
