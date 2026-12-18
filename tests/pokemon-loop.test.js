@@ -37,7 +37,7 @@ test("lifetime GP unlocks both insects without spending sensitivity",()=>{
   assert.ok(!eligible(low).includes(id));
   assert.ok(eligible(high).includes(id));
  }
- assert.match(describeRequirements(SPECIES.find(s=>s.id==="weedle")),/누적 GP 2000/);
+ assert.match(describeRequirements(SPECIES.find(s=>s.id==="weedle")),/누적 LP 2000/);
 });
 test("five Weedle unlock Kakuna; five Caterpie unlock Metapod",()=>{
  const s=stateWith({pokemon:{weedle:5,caterpie:4},lifetime:D.from(2000)});
