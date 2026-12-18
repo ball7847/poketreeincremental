@@ -22,10 +22,10 @@ for(const policy of POLICIES){
    const stem=inWindow.filter(p=>p.kind==="stem");
    const wall=r.diagnostics.wallStats[from]||{};
    durations.push({from,to:from+1,seconds:end-start,
-    gpBlockedSeconds:wall.gpShort??0,energyBlockedSeconds:wall.energyShort??0,
+    lpBlockedSeconds:wall.lpShort??0,energyBlockedSeconds:wall.energyShort??0,
     bothBlockedSeconds:wall.bothShort??0,affordableSeconds:wall.affordable??0,
-    LLBuys:leaf.map(p=>p.level),LLSpent:leaf.reduce((n,p)=>n+Number(p.GPcost),0),
-    SLBuys:stem.map(p=>p.level),SLSpent:stem.reduce((n,p)=>n+Number(p.GPcost),0),
+    LLBuys:leaf.map(p=>p.level),LLSpent:leaf.reduce((n,p)=>n+Number(p.LPcost),0),
+    SLBuys:stem.map(p=>p.level),SLSpent:stem.reduce((n,p)=>n+Number(p.LPcost),0),
     TLNextBaseGP:treeCost(from).toString()});
   }
   records.push({policy,seed,reachedTL23:r.reachedTarget,
@@ -49,9 +49,9 @@ const summary=POLICIES.map(policy=>{
 const compact=records.map(r=>({policy:r.policy,seed:r.seed,reachedTL23:r.reachedTL23,elapsed:r.elapsedSeconds,
  TL10:r.TL10At,TL16:r.TL16At,TL20:r.TL20At,TL21:r.TL21At,TL22:r.TL22At,TL23:r.TL23At,
  finalLevels:{TL:r.final.tree,LL:r.final.leaves,RL:r.final.root,SL:r.final.stem},
- topWalls:r.topWalls.map(x=>({interval:`TL${x.from}->${x.to}`,sec:x.seconds,gpBlocked:x.gpBlockedSeconds,
+ topWalls:r.topWalls.map(x=>({interval:`TL${x.from}->${x.to}`,sec:x.seconds,lpBlocked:x.lpBlockedSeconds,
   energyBlocked:x.energyBlockedSeconds,LLGP:x.LLSpent,SLGP:x.SLSpent,SLBuys:x.SLBuys})),
- postTL20:r.afterTL20Purchases.filter(p=>p.kind==="stem").map(p=>({at:p.atSeconds,level:p.level,GPcost:p.GPcost,GPperSecondBefore:p.GPperSecondBefore})),
+ postTL20:r.afterTL20Purchases.filter(p=>p.kind==="stem").map(p=>({at:p.atSeconds,level:p.level,LPcost:p.LPcost,LPperSecondBefore:p.LPperSecondBefore})),
  missing:r.missingAtHorizon}));
 console.log("TL23_SUMMARY "+JSON.stringify({kind:"TL23 integrated timewall",seeds:SEEDS,policies:POLICIES,horizon:HORIZON_SECONDS,summary}));
 for(const r of compact)console.log("TL23_RUN "+JSON.stringify(r));
@@ -61,4 +61,4 @@ console.log(JSON.stringify({kind:"TL23 integrated timewall diagnostics",seeds:SE
  "12h horizon is a censoring limit, not an observed finish time if incomplete",
  "ROI strategy chooses only immediately affordable upgrades and is not globally optimal",
  "Pikachu automation stays off; human delay/regions/prestige/offline excluded",
- "GP blocked time is an instantaneous affordability classification, not an alternative-policy causal attribution"]},null,2));
+ "LP blocked time is an instantaneous affordability classification, not an alternative-policy causal attribution"]},null,2));
