@@ -13,7 +13,7 @@ export const BALANCE = Object.freeze({
     baseCost:"10",linearIncrement:"55",scalingStartLevel:10,scalingMultiplier:"1.4",
     additiveBonusPerLevel:"0.12"
   }),
-  unlockTreeLevel:Object.freeze({tree:0,leaves:5,root:10,stem:20}),
+  unlockTreeLevel:Object.freeze({tree:0,leaves:2,root:10,stem:20}),
   stem:Object.freeze({baseCost:"100000",geometric:"10",exponentPerLevel:"0.05"}),
   root:Object.freeze({
     // LP root price is experimental; Ground energy is required from target RL20.
