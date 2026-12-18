@@ -90,8 +90,8 @@ export function simulateTl20({
   const energy=before.energy[fee.energyType].compare(fee.energy)>=0;
   const record=wallStats[lvl]??={seconds:0,lpShort:0,energyShort:0,bothShort:0,affordable:0};
   record.seconds+=dt;
-  if(!gp&&!energy)record.bothShort+=dt;
-  else if(!gp)record.lpShort+=dt;
+  if(!lp&&!energy)record.bothShort+=dt;
+  else if(!lp)record.lpShort+=dt;
   else if(!energy)record.energyShort+=dt;
   else record.affordable+=dt;
  };
