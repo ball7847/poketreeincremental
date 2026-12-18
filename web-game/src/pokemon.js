@@ -6,7 +6,7 @@ export const SPECIES=Object.freeze([
  {id:"rattata",name:"꼬렛",types:["normal"],requires:{tree:8}},
  {id:"pidgey",name:"구구",types:["normal","flying"],requires:{tree:8,leaves:10}},
  {id:"bellsprout",name:"모다피",types:["grass","poison"],requires:{leaves:10}},
- {id:"mankey",name:"망키",types:["fighting"],requires:{radius:1}},
+ {id:"mankey",name:"망키",types:["fighting"],requires:{radius:1000}},
  {id:"spearow",name:"깨비참",types:["normal","flying"],requires:{pokemonAny:{weedle:1,caterpie:1}}},
  {id:"weedle",name:"뿔충이",types:["bug","poison"],requires:{lifetimeGP:"2000"}},
  {id:"caterpie",name:"캐터피",types:["bug"],requires:{lifetimeGP:"2000"}},
@@ -59,7 +59,7 @@ function meetsRequirements(q,state,radius){
  return (q.tree===undefined||state.levels.tree>=q.tree)&&
    (q.leaves===undefined||state.levels.leaves>=q.leaves)&&
    (q.root===undefined||state.levels.root>=q.root)&&
-   (q.radius===undefined||radius>=q.radius)&&
+   (q.radius===undefined||radius*1000>=q.radius)&&
    (q.lifetimeGP===undefined||state.lifetime.compare(q.lifetimeGP)>=0)&&
    (q.region===undefined||(state.regions||[]).includes(q.region))&&
    (q.pokemon===undefined||Object.entries(q.pokemon).every(([id,n])=>(state.pokemon[id]||0)>=n))&&
@@ -78,7 +78,7 @@ function describeRequirementParts(q){
  if(q.tree!==undefined)terms.push("TL "+q.tree);
  if(q.leaves!==undefined)terms.push("LL "+q.leaves);
  if(q.root!==undefined)terms.push("RL "+q.root);
- if(q.radius!==undefined)terms.push("영향력 "+q.radius+"km");
+ if(q.radius!==undefined)terms.push("영향력 "+q.radius+"m");
  if(q.lifetimeGP!==undefined)terms.push("누적 LP "+q.lifetimeGP);
  if(q.pokemon!==undefined)for(const [id,n] of Object.entries(q.pokemon))terms.push((SPECIES.find(s=>s.id===id)?.name||id)+" "+n+"마리");
  if(q.pokemonAny!==undefined)terms.push("("+Object.entries(q.pokemonAny).map(([id,n])=>(SPECIES.find(s=>s.id===id)?.name||id)+" "+n+"마리 이상").join(" 또는 ")+")");
@@ -86,9 +86,9 @@ function describeRequirementParts(q){
  if(q.region!==undefined)terms.push("지역 "+q.region);
  return terms.length?terms.join(" 그리고 "):"조건 없음";
 }
-export function arrivalIntervalSeconds(radius,startingRadius=Math.sqrt(0.12)) {
+export function arrivalIntervalSeconds(radius,startingRadius=0) {
  if(!Number.isFinite(radius)||radius<0||!Number.isFinite(startingRadius)||startingRadius>=10)throw new RangeError("Invalid influence radius");
- return 60*Math.exp(-Math.log(60)*(radius-startingRadius)/(10-startingRadius));
+ return Math.max(1,60*Math.exp(-Math.log(60)*(radius-startingRadius)/(10-startingRadius)));
 }
 export function drawSpecies(species,counts,randomValue) {
  if(!species.length)return null;
