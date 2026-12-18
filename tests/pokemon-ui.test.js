@@ -27,7 +27,7 @@ test("details show current owned quantity, requirement, effect, and lottery stat
  const ready=pokemonInfo(species,eligible,influence(eligible));
  assert.equal(ready.canArrive,true);
  assert.equal(ready.chance,100);
- assert.match(ready.effect,/GP/);
+ assert.match(ready.effect,/LP/);
  assert.match(ready.condition,/TL 8/);
  const caught={...eligible,pokemon:{rattata:8}};
  const info=pokemonInfo(species,caught,influence(caught));
@@ -56,12 +56,12 @@ test("Pokemon navigation unlocks after first catch and relocks on reset",()=>{
  assert.equal(hasOwnedPokemon(freshState()),false);
 });
 
-test("Bellsprout detail shows LL10, Grass/Poison and first-catch GP +10%",()=>{
+test("Bellsprout detail shows LL10, Grass/Poison and first-catch LP +10%",()=>{
  const bellsprout=SPECIES.find(s=>s.id==="bellsprout");
  const state={...freshState(),levels:{tree:1,leaves:10,root:0}};
  const info=pokemonInfo(bellsprout,state,influence(state));
  assert.equal(info.canArrive,true);
  assert.equal(info.types,"풀 / 독");
  assert.match(info.condition,/LL 10/);
- assert.equal(info.effect,"GP 획득량 +10%");
+ assert.equal(info.effect,"LP 획득량 +10%");
 });
