@@ -32,6 +32,8 @@ jobs:
         run: npm test
       - name: Build static site
         run: npm run build
+      - name: Second-pass terminology and save compatibility audit
+        run: npm run audit:terminology
       - uses: actions/configure-pages@v5
         with:
           enablement: true
