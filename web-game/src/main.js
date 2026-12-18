@@ -1,5 +1,5 @@
 import {freshState,UPGRADE_DEFS,cost,upgradeCosts,production,tick,buy,serialize,deserialize,influence,influenceMeters,influenceRate,typeRates,toggleAutoBuy,isUpgradeUnlocked,unlockTreeLevel} from "./game.js";
-import {influenceAreaKm2,milestonesReached,growthPerSecond,effectiveLeafLevel} from "./balance-model.js";
+import {milestonesReached,growthPerSecond,effectiveLeafLevel} from "./balance-model.js";
 import {SPECIES,TYPE_IDS,eligibleSpecies,arrivalIntervalSeconds} from "./pokemon.js";
 import {BALANCE} from "./balance-config.js";
 import {GAME_TERMS,formatLife,formatLifeRate} from "./terminology.js";
@@ -132,7 +132,7 @@ function render(){
  const speed=influenceRate(state);
  el("influence").textContent=meters.toFixed(3)+" m";
  el("influence-speed").textContent="영향력 확장: +"+speed.toFixed(6)+" m/s";
- el("area").textContent=influenceAreaKm2(radius).toFixed(2)+" km²";
+ el("area").textContent=(Math.PI*meters*meters).toLocaleString("ko-KR",{maximumFractionDigits:2})+" m²";
  el("region-radius").textContent=meters.toFixed(3)+" m";
  el("root-level").textContent="RL "+state.levels.root.toLocaleString("ko-KR");
  el("stem-level").textContent="SL "+(state.levels.stem??0).toLocaleString("ko-KR");
