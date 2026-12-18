@@ -20,6 +20,8 @@ on:
         type: string
   push:
     paths:
+      - "tools/simulate-tl20-integrated.mjs"
+      - "web-game/src/game.js"
       - ".github/workflows/tl20-simulation.yml"
 jobs:
   integrated-tl20-simulation:
