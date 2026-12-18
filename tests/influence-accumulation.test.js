@@ -90,3 +90,43 @@ test("corrupt v6 influence and milestone metadata are rejected",()=>{
  assert.throws(()=>deserialize(JSON.stringify({...raw,playSeconds:-1})));
  assert.throws(()=>deserialize(JSON.stringify({...raw,influenceMilestone:{atSeconds:500,startMeters:0,power:1,tree:10,root:10}})));
 });
+
+test("TL0 never acquires influence even after time; TL1 begins expanding",()=>{
+ let s=freshState();
+ assert.equal(influence(s),0);
+ assert.equal(influenceRate(s),0);
+ assert.equal(influenceExpansionPerSecond(0,0,0),0);
+ assert.equal(advanceInfluenceMeters(0,0,0,1),0);
+ for(let i=0;i<100;i++)s=tick(s,1,()=>0.5);
+ assert.equal(s.influenceMeters,0);
+ assert.equal(influenceMeters(s),0);
+ assert.equal(influenceRate(s),0);
+ assert.equal(s.arrivalElapsed,0);
+ const purchased=buy(s,"tree");
+ assert.equal(purchased.bought,true);
+ assert.equal(purchased.state.levels.tree,1);
+ assert.equal(purchased.state.influenceMeters,0);
+ s=tick(purchased.state,1,()=>0.5);
+ assert.ok(influence(s)>0);
+ assert.ok(influenceRate(s)>0);
+});
+test("LL is locked at TL0-1 and available at TL2",()=>{
+ const start=wealthy();
+ assert.equal(buy(start,"leaves").bought,false);
+ const tl1={...start,levels:{...start.levels,tree:1}};
+ assert.equal(buy(tl1,"leaves").bought,false);
+ const tl2={...start,levels:{...start.levels,tree:2}};
+ assert.equal(buy(tl2,"leaves").bought,true);
+});
+test("legacy TL0 snapshots load with zero influence meters",()=>{
+ const base=JSON.parse(serialize(freshState()));
+ for(const version of [5,6]){
+  const raw={...base,version};
+  if(version===5)for(const key of ["influenceMeters","influenceRatePower","influenceMilestone","playSeconds"])delete raw[key];
+  else raw.influenceMeters=346.4101615;
+  const restored=deserialize(JSON.stringify(raw));
+  assert.equal(restored.influenceMeters,0);
+  assert.equal(influence(restored),0);
+  assert.equal(influenceRate(restored),0);
+ }
+});
