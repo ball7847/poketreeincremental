@@ -24,12 +24,12 @@ function expectPreserved(a,b){
  assert.equal(a.arrivalElapsed,b.arrivalElapsed);
  assert.deepEqual(a.autoBuy,b.autoBuy);
 }
-test("v5 LP save and all 41 Pokemon / 18 energies roundtrip",()=>{
+test("v6 LP save and all 41 Pokemon / 18 energies roundtrip",()=>{
  const before=populatedState();
  assert.equal(SPECIES.length,41);
  assert.equal(TYPE_IDS.length,18);
  const json=serialize(before),raw=JSON.parse(json);
- assert.equal(raw.version,5);
+ assert.equal(raw.version,6);
  assert.equal(raw.life,"1e1000");
  assert.equal(raw.lifetimeLife,"1e1000");
  assert.equal(Object.hasOwn(raw,"growth"),false);
@@ -41,7 +41,7 @@ test("v5 LP save and all 41 Pokemon / 18 energies roundtrip",()=>{
  assert.ok(code.startsWith(SAVE_CODE_PREFIX));
  expectPreserved(parseSaveCode(code).state,before);
 });
-test("v3 and v4 GP saves migrate 1:1 to v5 LP, preserving other fields",()=>{
+test("v3 and v4 GP saves migrate 1:1 to v6 LP, preserving other fields",()=>{
  const before=populatedState(),v5=JSON.parse(serialize(before));
  for(const version of [3,4]){
   const old={...v5,version,growth:v5.life,lifetime:v5.lifetimeLife};
@@ -56,14 +56,14 @@ test("v3 and v4 GP saves migrate 1:1 to v5 LP, preserving other fields",()=>{
   assert.equal(imported.arrivalElapsed,before.arrivalElapsed);
   assert.deepEqual(imported.autoBuy,version===4?before.autoBuy:freshState().autoBuy);
   const migrated=JSON.parse(serialize(imported));
-  assert.equal(migrated.version,5);
+  assert.equal(migrated.version,6);
   assert.equal(migrated.life,old.growth);
   assert.equal(migrated.lifetimeLife,old.lifetime);
   assert.equal(Object.hasOwn(migrated,"growth"),false);
   assert.equal(Object.hasOwn(migrated,"lifetime"),false);
  }
 });
-test("real legacy POKETREE4 code imports as POKETREE5 with same state",()=>{
+test("real legacy POKETREE4 code imports as POKETREE6 with same state",()=>{
  const before=populatedState(),raw=JSON.parse(serialize(before));
  raw.version=4;raw.growth=raw.life;raw.lifetime=raw.lifetimeLife;
  delete raw.life;delete raw.lifetimeLife;
@@ -72,7 +72,7 @@ test("real legacy POKETREE4 code imports as POKETREE5 with same state",()=>{
  assert.equal(decodeSaveCode(oldCode),JSON.stringify(raw));
  const converted=parseSaveCode(oldCode);
  expectPreserved(converted.state,before);
- assert.equal(JSON.parse(converted.json).version,5);
+ assert.equal(JSON.parse(converted.json).version,6);
  assert.ok(encodeSaveCode(converted.json).startsWith(SAVE_CODE_PREFIX));
 });
 test("v1-v2 legacy balance survives conversion, initial LP economics unchanged",()=>{
