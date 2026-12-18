@@ -41,10 +41,10 @@ export function simulate(mode, horizon=HORIZON){
   }
   return {policy:mode,simulationSeconds:horizon,stepSeconds:DT,
     tree10AtSeconds:events.find(x=>x.event==="tree"&&x.level===10)?.atSeconds??null,
-    treeLevel:t,leafLevel:l,growthPerSecond:Number(rate(t,l).toFixed(4)),
+    treeLevel:t,leafLevel:l,LPperSecond:Number(rate(t,l).toFixed(4)),
     radiusKm:Number(influenceRadiusKm(t,0).toFixed(4)),
-    remainingGrowth:Number(balance.toFixed(2)),
-    spentGrowth:Number(spent.toFixed(2)),purchases,events};
+    remainingLP:Number(balance.toFixed(2)),
+    spentLP:Number(spent.toFixed(2)),purchases,events};
 }
 const direct=process.argv[1] && import.meta.url.endsWith("/"+process.argv[1].replaceAll("\\","/").split("/").pop());
 if(direct){
