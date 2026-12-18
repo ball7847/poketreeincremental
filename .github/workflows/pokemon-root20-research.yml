@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - ".github/workflows/pokemon-root20-research.yml"
+      - "tools/analyze-pokemon-tl40.mjs"
   workflow_dispatch:
 jobs:
   root20:
