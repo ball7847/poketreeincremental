@@ -82,7 +82,14 @@ export function simulateTl20({
  if(!Number.isFinite(sampleEverySeconds)||sampleEverySeconds<=0)throw new RangeError("Invalid sampling interval");
  let state=freshState(),rng=seededRng(seed),rngDraws=0;
  const random=()=>{rngDraws++;return rng();};
- const events=[],samples=[],firstCatch={},firstEligible={},firstCatchDetails={},milestones={TL:{},LL:{},RL:{},SL:{}};
+ const events=[],samples=[],firstCatch={},firstEligible={},firstCatchDetails={},milestones={TL:{},LL:{},RL:{},SL:{},influenceMeters:{}};
+ const influenceThresholds=[100,500,1000,2000,5000,10000];
+ const recordInfluence=atSeconds=>{
+  const meters=influence(state)*1000;
+  for(const target of influenceThresholds){
+   if(meters>=target&&milestones.influenceMeters[target]===undefined)milestones.influenceMeters[target]=atSeconds;
+  }
+ };
  const recordEligibility=atSeconds=>{
   for(const species of eligibleSpecies(SPECIES,state,influence(state))){
    if(firstEligible[species.id]===undefined)firstEligible[species.id]={
@@ -132,6 +139,7 @@ export function simulateTl20({
  // Player may buy starting TL1 immediately from the 10 LP grant.
  purchase(0);
  recordEligibility(0);
+ recordInfluence(0);
  for(let step=1;step<=Math.ceil(horizonSeconds/stepSeconds);step++){
   const dt=Math.min(stepSeconds,horizonSeconds-elapsed);
   if(dt<=0)break;
@@ -142,6 +150,7 @@ export function simulateTl20({
   autoPurchases+=autoDelta;
   compareLevels(before,state,elapsed,"auto");
   recordEligibility(elapsed);
+  recordInfluence(elapsed);
   for(const species of SPECIES){
    const beforeCount=before.pokemon[species.id]??0,afterCount=state.pokemon[species.id]??0;
    if(beforeCount===0&&afterCount>0){
@@ -168,6 +177,7 @@ export function simulateTl20({
   }
   purchase(elapsed);
   recordEligibility(elapsed);
+  recordInfluence(elapsed);
   if(elapsed-lastSample>=sampleEverySeconds || state.levels.tree>=targetTreeLevel){
    samples.push(snapshot(state,elapsed));lastSample=elapsed;
   }
@@ -201,7 +211,8 @@ export function simulateTl20({
    "auto-buy flags require Pikachu and follow actual engine order/one upgrade per enabled type per tick",
    "influence meters accumulate each tick with TL/RL boosts and distance drag; no offline, region, prestige or human decision modeling",
    "single seed is NOT a mean or an optimal player result"],
-  milestones:{TL:milestones.TL,LL:milestones.LL,RL:milestones.RL,SL:milestones.SL,firstCatch,firstEligible,firstCatchDetails},
+  milestones:{TL:milestones.TL,LL:milestones.LL,RL:milestones.RL,SL:milestones.SL,influenceMeters:milestones.influenceMeters,firstCatch,firstEligible,firstCatchDetails},
+  influenceMilestone:state.influenceMilestone,
   final:last,bottlenecks,events,samples,
   ...(diagnostics?{diagnostics:{wallStats,purchaseRecords}}:{})
  };
