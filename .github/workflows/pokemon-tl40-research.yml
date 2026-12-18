@@ -1,0 +1,29 @@
+name: Pokemon TL40 first-catch research
+on:
+  push:
+    paths:
+      - "tools/analyze-pokemon-tl40.mjs"
+      - ".github/workflows/pokemon-tl40-research.yml"
+  workflow_dispatch:
+jobs:
+  research:
+    name: TL40 Pokemon cohort seed ${{ matrix.seed }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [20261217, 20261218]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - name: Run live engine TL40 first-catch survey
+        run: node tools/analyze-pokemon-tl40.mjs ${{ matrix.seed }} | tee pokemon-tl40-${{ matrix.seed }}.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pokemon-tl40-${{ matrix.seed }}
+          path: pokemon-tl40-${{ matrix.seed }}.log
+          if-no-files-found: error
