@@ -60,7 +60,7 @@ test("v4 local save is migrated to v6 LP fields on save without losing Pokemon o
  await page.evaluate(({key,data})=>localStorage.setItem(key,JSON.stringify(data)),{key:storageKey,data:original});
  await page.reload({waitUntil:"domcontentloaded"});
  await expect(page.locator("#tree-level")).toContainText("TL 20");
- await expect(page.locator("#stem-level")).toContainText("SL 2");
+ await expect(page.locator(".upgrade").nth(3).locator(".upgrade-level")).toContainText("SL. 2");
  await page.locator("#settings-open").click();
  await page.locator("#save").click();
  const migrated=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),storageKey);
@@ -74,5 +74,5 @@ test("v4 local save is migrated to v6 LP fields on save without losing Pokemon o
  expect(migrated.autoBuy).toEqual(original.autoBuy);
  await page.reload({waitUntil:"domcontentloaded"});
  await expect(page.locator("#tree-level")).toContainText("TL 20");
- await expect(page.locator("#stem-level")).toContainText("SL 2");
+ await expect(page.locator(".upgrade").nth(3).locator(".upgrade-level")).toContainText("SL. 2");
 });
