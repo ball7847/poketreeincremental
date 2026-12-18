@@ -28,7 +28,7 @@ function describe(result){
    waitSincePrevious:previous===null?null:at-previous,
    leafLevelReached:leafAt,
    nextTLBaseCost:target<20?treeCost(target).toString():null,
-   GPBasePerSecond:growthPerSecond(target,leafAt).toString(),
+   LPBasePerSecond:growthPerSecond(target,leafAt).toString(),
    followingWait:next===null?null:next-at,
    nearestEarlierSample:sample?.atSeconds??null});
  }
@@ -37,11 +37,11 @@ function describe(result){
   const until=r.atSeconds;
   const llBuys=(result.diagnostics?.purchaseRecords??[]).filter(p=>p.kind==="leaves"&&p.atSeconds>=start&&p.atSeconds<=until);
   const wait=result.diagnostics?.wallStats[lv]??null;
-  const spend=llBuys.reduce((sum,p)=>sum+Number(p.GPcost),0);
+  const spend=llBuys.reduce((sum,p)=>sum+Number(p.LPcost),0);
   return {from:lv,to:r.level,seconds:r.waitSincePrevious,
-   leafPurchases:llBuys.length,leafGPSpent:spend,
+   leafPurchases:llBuys.length,leafLPSpent:spend,
    leafUpgradeLevels:llBuys.map(p=>p.level),
-   GPBlockedSeconds:wait?.gpShort??null,
+   LPBlockedSeconds:wait?.lpShort??null,
    normalEnergyBlockedSeconds:wait?.energyShort??null,
    blockedBothSeconds:wait?.bothShort??null,
    affordableSeconds:wait?.affordable??null};
@@ -59,7 +59,7 @@ function describe(result){
    bulbasaur:firstCatch.bulbasaur??null,charmander:firstCatch.charmander??null,
    squirtle:firstCatch.squirtle??null,pikachu:firstCatch.pikachu??null},
   final:{tree:result.final.tree,leaves:result.final.leaves,root:result.final.root,
-   GPperSecond:result.final.GPperSecond,
+   LPperSecond:result.final.LPperSecond,
    normalPerSecond:result.final.normalPerSecond,grassPerSecond:result.final.grassPerSecond,
    pokemonTotal:result.final.pokemonTotal},
   lastSamples:result.samples.slice(-8)};
@@ -83,5 +83,5 @@ const comparisons=policies.map(policy=>{
 });
 console.log(JSON.stringify({kind:"TL20-timewall-diagnostics",horizonSeconds,seeds,policies,
  caveats:["uses actual game engine and fixed purchasing policy, no offline/human reaction times",
-  "level intervals include any LL/RL purchases, RNG and resource delays; not pure GP wait",
+  "level intervals include any LL/RL purchases, RNG and resource delays; not pure LP wait",
   "Wait classification is based on state at each tick start, not a causal counterfactual of alternative purchases"],comparisons,records},null,2));
