@@ -18,7 +18,7 @@ test("canonical resource vocabulary and no invented reincarnation balance",()=>{
  assert.equal(s.growth.compare(10),0);
  assert.equal(s.lifetime.compare(0),0);
  assert.equal(production(s).compare(0),0);
- assert.equal(SAVE_VERSION,4);
+ assert.equal(SAVE_VERSION,5);
  assert.equal(s.essence,undefined); // no unfinished economic functionality
  assert.equal(s.seedUpgrades,undefined);
  assert.equal(s.reincarnation,undefined);
@@ -39,17 +39,19 @@ test("first and second-pass checks: no GP/growth wording in player-facing assets
  }
  for(const s of SPECIES)assert.doesNotMatch(describeRequirements(s),/\bGP\b|성장력/);
 });
-test("save v4 format remains byte-compatible for original growth field; no currency inflation",()=>{
+test("save v5 life/lifetimeLife and legacy growth migration without currency inflation",()=>{
  const s=freshState();
  const raw=serialize(s);
  const json=JSON.parse(raw);
- assert.equal(json.version,4);
- assert.equal(json.growth,"10");
- assert.equal(json.lifetime,"0");
- assert.ok(!Object.hasOwn(json,"life"));
+ assert.equal(json.version,5);
+ assert.equal(json.life,"10");
+ assert.equal(json.lifetimeLife,"0");
+ assert.ok(!Object.hasOwn(json,"growth"));
  assert.ok(!Object.hasOwn(json,"LP"));
  assert.ok(!Object.hasOwn(json,"essence"));
  assert.deepEqual(serialize(deserialize(raw)),raw);
+ const old={...json,version:4,growth:json.life,lifetime:json.lifetimeLife};delete old.life;delete old.lifetimeLife;
+ assert.equal(deserialize(JSON.stringify(old)).growth.compare(10),0);
  const started={...s,growth:D.from("12345"),lifetime:D.from("12345"),levels:{tree:20,leaves:10,root:10,stem:2},pokemon:{rattata:7,weedle:2}};
  const restored=deserialize(serialize(started));
  assert.equal(restored.growth.compare(started.growth),0);
