@@ -59,7 +59,7 @@ test("RL10 unlocks Geodude; TL16 unlocks three starters, Pikachu/Eevee need all 
 });
 test("weights, 60s initial and 1s at 10km remain unchanged",()=>{
  for(const [n,w] of [[0,1],[1,2],[2,5],[3,6],[6,7],[18,9],[102,15]])assert.equal(weightForCount(n),w);
- assert.equal(arrivalIntervalSeconds(Math.sqrt(.12)),60);
+ assert.equal(arrivalIntervalSeconds(0),60);
  assert.ok(Math.abs(arrivalIntervalSeconds(10)-1)<1e-10);
  const five=Array.from({length:5},(_,i)=>({id:String(i)}));
  assert.equal(drawSpecies(five,{"0":2},0.56),"1");
@@ -72,8 +72,10 @@ test("no available species freezes clock; first unlocked species starts fresh",(
  state=advanceArrival(state,50,influence(state),SPECIES,()=>0);
  assert.equal(state.pokemon.rattata,undefined);
  assert.equal(state.arrivalElapsed,50);
+ // Buying RL no longer teleports influence or alters elapsed arrival time.
  const faster={...state,levels:{...state.levels,root:20}};
- state=advanceArrival(faster,0,influence(faster),SPECIES,()=>0);
+ assert.equal(influence(faster),influence(state));
+ state=advanceArrival(faster,10,influence(faster),SPECIES,()=>0);
  assert.ok(state.pokemon.rattata>=1);
 });
 test("chain unlock adds Kakuna after fifth Weedle, with Spearow already eligible",()=>{
