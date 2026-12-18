@@ -31,6 +31,7 @@ jobs:
             "--horizon=172800" > tl32.log
           grep '^TL32_SUMMARY' tl32.log
           grep '^TL32_LEVEL' tl32.log
+          grep '^TL32_CATCH' tl32.log
           sed -n '/^TL32_FULL_JSON_START/,$p' tl32.log | tail -n +2 > tl32-${{ matrix.policy }}-${{ matrix.seed }}.json
       - uses: actions/upload-artifact@v4
         with:
