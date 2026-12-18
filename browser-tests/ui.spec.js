@@ -191,3 +191,18 @@ test("new Pokemon variants and count-based boosts appear in owned collection",as
  await page.locator('.nav-tab[data-tab="tree"]').click();
  await expect(page.locator("#arrival")).toContainText("초");
 });
+
+test("critical startup smoke test: rendering, starter purchase, LP and influence advance without JavaScript errors",async({page})=>{
+ const errors=[];
+ page.on("pageerror",error=>errors.push(error.message));
+ await page.goto("/",{waitUntil:"load"});
+ await expect(page.locator("#growth")).toHaveText("10");
+ await expect(page.locator(".upgrade")).toHaveCount(4);
+ const grow=page.locator('.upgrade').first().locator('.upgrade-actions > button').first();
+ await expect(grow).toBeEnabled();
+ await grow.click();
+ await expect(page.locator("#tree-level")).toContainText("TL 1");
+ await expect.poll(async()=>Number((await page.locator("#growth").textContent())?.replaceAll(",","")??0),{timeout:6000}).toBeGreaterThan(0);
+ await expect.poll(async()=>Number((await page.locator("#influence").textContent())?.replace("m","").trim()??0),{timeout:6000}).toBeGreaterThan(0);
+ expect(errors,errors.join("\n")).toEqual([]);
+});
