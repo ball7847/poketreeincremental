@@ -48,7 +48,7 @@ const simulatorPaths=[
 ];
 for(const path of simulatorPaths){
  const source=read(path);
- check(!/\\bGP\\b|GPcost|GPperSecond|GPBlockedSeconds|GPBasePerSecond|gpShort|gpBlockedSeconds|nextTreeGP|LLGP|SLGP/.test(source),path+" contains retired GP output naming");
+ check(!/\bGP\b|GPcost|GPperSecond|GPBlockedSeconds|GPBasePerSecond|gpShort|gpBlockedSeconds|nextTreeGP|LLGP|SLGP/.test(source),path+" contains retired GP output naming");
 }
 // Recursive source audit: player-visible words and retired simulator JSON keys.
 // Do not flag stable engine APIs (growth, lifetime, gpIncrease, lifetimeGP), or
@@ -58,7 +58,7 @@ function collectSources(dir){
  for(const entry of readdirSync(new URL("../"+dir+"/",import.meta.url),{withFileTypes:true})){
   const rel=dir+"/"+entry.name;
   if(entry.isDirectory())out.push(...collectSources(rel));
-  else if(/\\.(?:js|mjs|html)$/.test(entry.name))out.push(rel);
+  else if(/\.(?:js|mjs|html)$/.test(entry.name))out.push(rel);
  }
  return out;
 }
@@ -70,8 +70,8 @@ for(const path of playerPaths){
  check(!forbiddenPlayerText.test(source),path+" contains old visible currency text");
 }
 const allSimulatorPaths=collectSources("tools").filter(path=>
- /(?:simulate|analyze)-.*\\.mjs$/.test(path));
-const oldOutputKeys=/\\b(?:GPcost|GPperSecond|GPBlockedSeconds|GPBasePerSecond|gpShort|gpBlockedSeconds|nextTreeGP|LLGP|SLGP)\\b/;
+ /(?:simulate|analyze)-.*\.mjs$/.test(path));
+const oldOutputKeys=/\b(?:GPcost|GPperSecond|GPBlockedSeconds|GPBasePerSecond|gpShort|gpBlockedSeconds|nextTreeGP|LLGP|SLGP)\b/;
 for(const path of allSimulatorPaths){
  check(!oldOutputKeys.test(read(path)),path+" exports retired GP keys");
 }
