@@ -2,7 +2,7 @@
 // Game-time progression under discrete 0.25-second purchase checks.
 // No player reaction time, actual offline earnings, Pokemon, root, or region actions.
 import assert from "node:assert/strict";
-import {treeCost,leafCost,growthPerSecond,influenceRadiusKm} from "../web-game/src/balance-model.js";
+import {treeCost,leafCost,growthPerSecond,advanceInfluenceMeters} from "../web-game/src/balance-model.js";
 import {BALANCE} from "../web-game/src/balance-config.js";
 
 const DT=BALANCE.simulation.purchaseCheckIntervalSeconds;
@@ -11,11 +11,12 @@ export const POLICY_NAMES=["roi-affordable","tree-only","leaves-only"];
 export function simulate(mode, horizon=HORIZON){
   if(!POLICY_NAMES.includes(mode))throw new RangeError("Unknown purchase policy");
   if(!Number.isFinite(horizon)||horizon<=0)throw new RangeError("Invalid simulation horizon");
-  let t=0,l=0,balance=10,spent=0,purchases=0; // Starting grant makes TL1 purchasable at zero production.
+  let t=0,l=0,balance=10,spent=0,purchases=0,influenceMeters=0; // Starting grant makes TL1 purchasable at zero production.
   const events=[];
   const rate=(tree,leaves)=>growthPerSecond(tree,leaves).raw.toNumber();
   for(let step=1;step<=Math.ceil(horizon/DT);step++){
     balance+=rate(t,l)*DT;
+    influenceMeters=advanceInfluenceMeters(influenceMeters,t,0,DT);
     for(let k=0;k<30;k++){
       const candidates=[];
       if(mode!=="leaves-only"){
@@ -42,7 +43,7 @@ export function simulate(mode, horizon=HORIZON){
   return {policy:mode,simulationSeconds:horizon,stepSeconds:DT,
     tree10AtSeconds:events.find(x=>x.event==="tree"&&x.level===10)?.atSeconds??null,
     treeLevel:t,leafLevel:l,LPperSecond:Number(rate(t,l).toFixed(4)),
-    radiusKm:Number(influenceRadiusKm(t,0).toFixed(4)),
+    influenceMeters:Number(influenceMeters.toFixed(4)),
     remainingLP:Number(balance.toFixed(2)),
     spentLP:Number(spent.toFixed(2)),purchases,events};
 }
