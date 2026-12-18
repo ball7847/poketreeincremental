@@ -41,14 +41,40 @@ export function growthPerSecond(treeLevel,leafLevel,otherMultipliers=[],stemLeve
   for(const multiplier of otherMultipliers) result=result.mul(D.from(multiplier));
   return result;
 }
-export function influenceRadiusKm(treeLevel,rootLevel,otherPower=0) {
-  integerLevel(treeLevel);integerLevel(rootLevel);
-  if(!Number.isFinite(otherPower)||otherPower<0) throw new RangeError("Invalid influence bonus");
-  const p=BALANCE.influence;
-  const power=p.basePower + treeLevel*p.treePower + rootLevel*p.rootPower +
-    treeLevel*rootLevel*p.synergy + otherPower;
-  if(!Number.isFinite(power)) throw new RangeError("Influence overflow");
-  return Math.sqrt(power);
+// Influence is accumulated as meters. The old radius function is retained
+// solely for lossless v1-v5 save migration; never use it for live production.
+export function legacyInfluenceRadiusKm(treeLevel,rootLevel,otherPower=0) {
+ integerLevel(treeLevel);integerLevel(rootLevel);
+ if(!Number.isFinite(otherPower)||otherPower<0)throw new RangeError("Invalid legacy bonus");
+ const p=BALANCE.influence;
+ const power=p.basePower+treeLevel*p.treePower+rootLevel*p.rootPower+
+   treeLevel*rootLevel*p.synergy+otherPower;
+ return Math.sqrt(power);
+}
+export const influenceRadiusKm=legacyInfluenceRadiusKm;
+export function influencePowerPerSecond(treeLevel,rootLevel,factor=BALANCE.influence.ratePower) {
+ integerLevel(treeLevel);integerLevel(rootLevel);
+ if(!Number.isFinite(factor)||factor<0)throw new RangeError("Invalid influence power");
+ return factor*(treeLevel+1)*(rootLevel+1);
+}
+export function influenceExpansionPerSecond(meters,treeLevel,rootLevel,factor=BALANCE.influence.ratePower) {
+ if(!Number.isFinite(meters)||meters<0)throw new RangeError("Invalid influence meters");
+ return influencePowerPerSecond(treeLevel,rootLevel,factor)/(meters+BALANCE.influence.dragMeters);
+}
+export function advanceInfluenceMeters(meters,treeLevel,rootLevel,seconds,factor=BALANCE.influence.ratePower) {
+ if(!Number.isFinite(meters)||meters<0||!Number.isFinite(seconds)||seconds<0)
+  throw new RangeError("Invalid influence step");
+ const offset=BALANCE.influence.dragMeters;
+ const result=Math.sqrt((meters+offset)**2+2*influencePowerPerSecond(treeLevel,rootLevel,factor)*seconds)-offset;
+ if(!Number.isFinite(result))throw new RangeError("Influence overflow");
+ return Math.max(meters,result);
+}
+export function milestoneRatePower(meters,treeLevel,rootLevel) {
+ if(!Number.isFinite(meters)||meters<0)throw new RangeError("Invalid influence milestone");
+ const target=BALANCE.influence.targetMeters,offset=BALANCE.influence.dragMeters;
+ if(meters>=target)return 0;
+ return ((target+offset)**2-(meters+offset)**2)/
+   (2*BALANCE.influence.targetSeconds*(treeLevel+1)*(rootLevel+1));
 }
 export function influenceAreaKm2(radiusKm) {
   if(!Number.isFinite(radiusKm)||radiusKm<0) throw new RangeError("Invalid radius");
