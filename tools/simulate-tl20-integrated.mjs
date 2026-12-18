@@ -69,7 +69,7 @@ function snapshot(state,atSeconds){
   grass:state.energy.grass.toString(),normal:state.energy.normal.toString(),
   grassPerSecond:(rates.grass?.toString()??"0"),
   normalPerSecond:(rates.normal?.toString()??"0"),
-  radiusKm:Number(influence(state).toFixed(5)),
+  influenceMeters:Number((influence(state)*1000).toFixed(5)),
   pokemonTotal:Object.values(state.pokemon).reduce((a,b)=>a+b,0)};
 }
 export function simulateTl20({
@@ -196,10 +196,10 @@ export function simulateTl20({
   assumptions:["runs actual tick/buy/upgradeCosts, including all 41 Pokemon species/forms, weighted arrival RNG and first-catch bonuses",
    "includes all 18 type energies and their production/multipliers, LP discounts and TL20 Normal-energy gate",
    "after TL20 the ROI policy may purchase SL; SL LP-only costs scale x10 and amplify LL by LL^(1+SL/20)",
-   "root10-roi purchases RL to 10 to test Geodude/radius impact; other policies do not buy RL",
+   "root10-roi purchases RL to 10, root20-roi purchases RL to 20; both expand long-term influence",
    "manual purchases have zero reaction latency, with decisions only at each tick",
    "auto-buy flags require Pikachu and follow actual engine order/one upgrade per enabled type per tick",
-   "no offline progression, region unlock, prestige, or human decision modeling",
+   "influence meters accumulate each tick with TL/RL boosts and distance drag; no offline, region, prestige or human decision modeling",
    "single seed is NOT a mean or an optimal player result"],
   milestones:{TL:milestones.TL,LL:milestones.LL,RL:milestones.RL,SL:milestones.SL,firstCatch,firstEligible,firstCatchDetails},
   final:last,bottlenecks,events,samples,
