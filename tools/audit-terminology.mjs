@@ -19,7 +19,7 @@ check(GAME_TERMS.essence.name==="생명의 정수"&&GAME_TERMS.essence.abbr==="L
 check(GAME_TERMS.seedUpgrades.name==="씨앗 강화"&&!GAME_TERMS.seedUpgrades.implemented,"wrong unimplemented seed upgrades");
 for(const [path,src] of [["web-game/index.html",html],["dist/index.html",builtHtml]]){
  if(!src)continue;
- check(src.includes("LIFE POINTS · LP")&&src.includes("누적 LP")&&src.includes("<h2>생명력</h2>"),path+" LP labels missing");
+ check(src.includes("생명력(LP)")&&src.includes("누적 LP")&&src.includes("<h1 class=\"app-wordmark\">POKETREE</h1>"),path+" LP labels missing");
  check(!bad.test(src),path+" still shows old currency");
 }
 check(!/GP\/초|기본 GP|현재 GP|성장력/.test(js),"main.js UI still renders old currency");
