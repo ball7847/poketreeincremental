@@ -33,9 +33,9 @@ for(const [id,e] of Object.entries(POKEMON_EFFECTS))check(!bad.test(e.label),"Po
 for(const s of SPECIES)check(!bad.test(describeRequirements(s)),"Pokemon "+s.id+" has old requirement label");
 check(SPECIES.length===41,"Pokemon roster count changed");
 const start=freshState(),save=serialize(start),raw=JSON.parse(save),restored=deserialize(save);
-check(raw.version===5&&raw.life==="10"&&raw.lifetimeLife==="0","v5 save or initial amount changed");
+check(raw.version===6&&raw.life==="10"&&raw.lifetimeLife==="0","v6 save or initial amount changed");
 check(raw.growth===undefined&&raw.lifetime===undefined&&raw.essence===undefined&&raw.seedUpgrades===undefined,"unapproved save schema fields");
-check(serialize(restored)===save,"v5 restore/roundtrip incompatible");
+check(serialize(restored)===save,"v6 restore/roundtrip incompatible");
 check(production(start).compare(0)===0,"TL0 LP should not produce");
 check(upgradeCosts("tree",0,start).growth.compare(10)===0,"TL1 price changed");
 check(POKEMON_EFFECTS.oinkologne_female.components[1].value===0.95,"female Oinkologne 0.95x interval changed");
@@ -76,12 +76,13 @@ for(const path of allSimulatorPaths){
  check(!oldOutputKeys.test(read(path)),path+" exports retired GP keys");
 }
 const codeChecks=read("web-game/src/game.js");
-check(codeChecks.includes("export const SAVE_VERSION=5"),"active save version must be v5");
+check(codeChecks.includes("export const SAVE_VERSION=6"),"active save version must be v5");
 check(codeChecks.includes("life:state.growth.toString()"),"v5 life field missing");
 check(codeChecks.includes("lifetimeLife:state.lifetime.toString()"),"v5 lifetimeLife field missing");
-check(codeChecks.includes("raw.version===5?raw.life:raw.growth"),"v1-v4 growth migration missing");
+check(codeChecks.includes("raw.version===6?raw.life:raw.growth"),"v1-v4 growth migration missing");
 const saveCodeSource=read("web-game/src/save-code.js");
-check(saveCodeSource.includes('SAVE_CODE_PREFIX="POKETREE5:"'),"current code prefix is not version 5");
+check(saveCodeSource.includes('SAVE_CODE_PREFIX="POKETREE6:"'),"current code prefix is not version 5");
+check(saveCodeSource.includes('PREVIOUS_SAVE_CODE_PREFIX="POKETREE5:"'),"v5 save import no longer supported");
 check(saveCodeSource.includes('LEGACY_SAVE_CODE_PREFIX="POKETREE4:"'),"legacy save code import no longer supported");
 if(errors.length){for(const e of errors)console.error("FAIL",e);process.exitCode=1;}
 else console.log("PASS independent terminology release audit: LP UI, 41 Pokemon, saved v5 economy, reserved LE/reincarnation names, built bundle"+(bundle?" checked":" not present"));
