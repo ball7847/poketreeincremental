@@ -25,7 +25,7 @@
 1. 개발 대상은 **이 저장소**이다. 옛 RPG `ball7847/poketree` 및 연구 저장소 `ball7847/incrementalheesoo`를 임의 변경하지 않는다.
 2. `web-game/`은 실행 코드, `development-guide/`는 설계 근거·확정 여부·인수인계를 관리한다.
 3. 최신 기획은 [development-guide/game-design.md](development-guide/game-design.md)이며 포켓몬 등장 조건의 구현 제안은 [development-guide/pokemon-conditions.md](development-guide/pokemon-conditions.md)에 있다.
-4. **GP=Growth Points, TL=Tree Level, LL=Leaf Level, RL=Root Level**(Ground 아님). TL/LL은 GP로 구매. RL은 목표 1~19까지 GP, **GL20 목표 구매(GL19→20)부터 GP에 풀 에너지 추가**; 목표 GL20의 추가 풀 에너지 가격은 **10**. GL21 이후 정확한 추가 가격은 미확정. 자세한 내용은 [root-level-costs.md](development-guide/root-level-costs.md).
+4. **공식 재화는 생명력(LP)**이다. TL5/10/20에서 LL/RL/SL을 해금하며, TL20부터 노말·LL11부터 풀·RL20부터 땅 에너지가 필요하다. `growth`, `lifetime`, `gpIncrease`, `lifetimeGP`는 내부 호환 API에만 유지한다. 현재 v5 세이브는 `life`·`lifetimeLife`이며 신규 저장 코드는 `POKETREE5:`이다. [현행 구현 계약](development-guide/CURRENT-STATE.md).
 5. 핵심 고정 규칙: 영향력 **반지름 km**, 포켓몬은 **전역 「영향력 안의 포켓몬」 종별 개체 수**, **개체 수 상한 없음**, **개별 레벨/진화 없음**. 지역은 전역 버프/등장 조건이며 지역별 포켓몬 배치를 구현하지 않는다. 기존 임시 면적 기반 수용량은 정식 게임 규칙이 아니다.
 6. 모든 포켓몬 종에 등장 조건 데이터가 필요하다. 나무/뿌리레벨, 영향력, 지역 해금, 다른 종의 개체 수 등 다양한 조건 조합을 지원하도록 설계한다.
 7. 포켓몬은 기본 **60초마다 1마리** 유입하며 영향력이 증가하면 간격이 **지수 감소**, **10km에서 1초 간격**. 후보 0종이면 유입 타이머가 진행하지 않고, 영향력 변경시 **경과 초 보존**. 가중치 n=0→1, n=1→2, n=2→5, n>2→5+floor(sqrt(n−2)); 가중치/전체 후보 가중치로 추첨. [pokemon-arrival.md](development-guide/pokemon-arrival.md) 참조.
@@ -40,12 +40,18 @@
 15. 2026-12-17 최신: LL 보너스는 단계당 **+12%p 합산**해 (1+0.12×LL)로 처리한다. 과거 +35%p 규칙은 폐기되었다. TL20·RL20 기준 IR=1km를 보장한다. 스크롤 기반 단일 페이지 대신 탭별 뷰 전환 및 포켓몬/에너지 페이지네이션을 사용한다. 조정된 TL/LL 가격 수치는 실험용이다.
 
 16. **TL10 도달시간 300초는 폐기된 과거 실험 목표다.** 새 개발의 목표·회귀 실패 조건·능동적 추적 지표로 사용하지 않는다. 과거 v0.1/v0.2 문서 수치는 기록용으로만 보존한다.
-17. **실제 14종 등장 조건:** [pokemon-unlocks-14.md](development-guide/pokemon-unlocks-14.md). 기존 6종 테스트 해금 조건은 폐기. `lifetime GP`는 소비 후 잔액이 아니라 누적 생산량이며, 일반 회차에서 해금 조건은 단조 충족한다. 0종일 때 타이머 정지와 선행 종 5마리의 체인 해금을 유지한다.
+17. **현행 포켓몬은 41종·폼**이다. 최초 14종의 승인 등장 조건은 [pokemon-unlocks-14.md](development-guide/pokemon-unlocks-14.md), 추가 종·폼은 [normal-pokemon-expansion-20261217.md](development-guide/normal-pokemon-expansion-20261217.md)를 참조한다. `lifetimeGP`는 내부 누적 LP 해금 식별자이며 실제 누적 생산량을 나타낸다.
 
 18. 2026-12-16 추가 변경: 망키 IR>=1km, 깨비참 뿔충이>=1 OR 캐터피>=1, 피카츄/이브이 이상해씨·파이리·꼬부기 각각>=1. TL20부터 노말, LL20부터 풀, RL20부터 땅 에너지를 GP와 함께 소비한다. RL20 풀 에너지 요구는 폐기. 에너지 수치 10 및 1.5배 증가는 미승인 시연 비용.
 
-19. 2026-12-17 포켓몬 효과 v0.4 사용자 승인 구현: [pokemon-effects-v0.4.md](development-guide/pokemon-effects-v0.4.md). 최초 1마리 활성, 증가 합연산, 증폭 곱연산, GP 강화 비용 감소 개별 곱연산, 이브이 ×1.08, 피카츄 TL/LL/RL 자동구매 ON/OFF. 저장 v4(이전 v1~v3 읽기). N마리 업그레이드와 자원 미소모 자동화는 아직 구현하지 않는다. 연구 시뮬레이터와 원본 게임의 동등성은 효과 업데이트 이후 재검증 전까지 주장하지 않는다.
+19. **41종 포켓몬 효과 및 피카츄 자동구매는 현행 구현**이다. [normal-pokemon-expansion-20261217.md](development-guide/normal-pokemon-expansion-20261217.md) 및 [pokemon-effects-v0.4.md](development-guide/pokemon-effects-v0.4.md) 참조. 저장 v5는 v1~v4 읽기를 지원한다. 미승인 개체수 업그레이드나 환생 재화를 임의 추가하지 않는다.
 
 20. 2026-12-17 시작 규칙: 신규 게임/초기화 시 GP 10 지급(누적 생산 GP 0), TL0에서 GP/초 0. TL1 구매 비용 10. 성장 버튼 모두 ‘성장’. 에너지 18종을 2열×9행 동시 표시. 상세 [initial-gp-energy-grid.md](development-guide/initial-gp-energy-grid.md).
 
 21. 2026-12-17 TL·LL·RL 카드에 현재 효과를 표시한다. TL은 LL·포켓몬 효과 제외 GP 기본 생산량, LL은 +12%p×LL과 그에 상응하는 기본 생산 증가량, RL은 같은 TL에서 RL0 대비 **실제 영향력 반지름 증가 km**(망키 영향력 효과 포함). RL의 레벨당 증가는 고정 %가 아닌 기존 제곱근 공식이며 RL 공식/세이브 구조는 수정하지 않는다. [상세](development-guide/current-growth-effects.md).
+
+
+## 2026-12-18 명칭 검수 이후 필수 회귀 계약
+- UI·포켓몬 효과·강화 가격은 LP 표기, 외부 세이브 v5는 `life`·`lifetimeLife`, 예전 v1~v4는 1:1 마이그레이션한다.
+- 시뮬레이터 공개 출력에 `growthPerSecond`, `remainingGrowth`, `spentGrowth`와 GP 단위 키를 다시 만들지 않는다. 과거 산출물과 내부 엔진 식별자는 보존한다.
+- `npm test` · `npm run build` · `npm run audit:terminology` · `npm run test:browser` 및 CI 확인을 완료한 뒤 검증됐다고 보고한다.
