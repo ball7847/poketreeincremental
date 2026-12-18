@@ -169,8 +169,7 @@ function render(){
  const effLeaves=effectiveLeafLevel(state.levels.leaves,state.levels.stem??0);
  const leafBonus=effLeaves.mul(BALANCE.leaves.additiveBonusPerLevel);
  const leafExtra=baseGp.mul(leafBonus);
- const rootZeroState={...state,levels:{...state.levels,root:0}};
- const rootRadiusContribution=Math.max(0,influence(state)-influence(rootZeroState));
+ const rootSpeedIncrease=influenceRate(state)*state.levels.root/(state.levels.root+1);
  for(const ctl of controls){
   if(ctl.def.id==="tree")ctl.currentEffect.textContent="기본 "+GAME_TERMS.life.abbr+" 생산: "+baseGp.format()+" "+GAME_TERMS.life.abbr+"/초";
   if(ctl.def.id==="leaves")ctl.currentEffect.textContent="현재 "+GAME_TERMS.life.abbr+" 증가: +"+leafBonus.mul(100).format()+"% (+"+leafExtra.format()+" "+GAME_TERMS.life.abbr+"/초)";
