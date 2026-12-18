@@ -1,5 +1,5 @@
 // TL20 integrated simulation: exercise the actual game tick(), buy(), Pokemon
-// lottery, GP effects, discounts, energy gates, radius and optional auto-buy.
+// lottery, LP effects, discounts, energy gates, radius and optional auto-buy.
 // This is a deterministic *policy experiment*, not a prediction of human play.
 import {freshState,tick,buy,upgradeCosts,production,influence,typeRates,toggleAutoBuy,isUpgradeUnlocked} from "../web-game/src/game.js";
 import {growthPerSecond} from "../web-game/src/balance-model.js";
@@ -42,7 +42,7 @@ function choosePurchase(state,policy){
     (policy==="freeze-ll-at-tl19"&&state.levels.tree>=19))
    return canBuy(state,"tree")?"tree":null;
  // root10-roi is an explicit RL10 Geodude unlocking scenario; RL gains
- // radius/Pokemon access instead of immediate GP, so ROI alone cannot rank it.
+ // radius/Pokemon access instead of immediate LP, so ROI alone cannot rank it.
  if(policy==="root10-roi"&&state.levels.root<10&&canBuy(state,"root"))return "root";
  const ids=policy==="no-stem-roi"?["tree","leaves"]:["tree","leaves","stem"];
  return bestImmediateRoi(state,ids.filter(id=>canBuy(state,id)));
@@ -64,7 +64,7 @@ function bestImmediateRoi(state,ids){
 function snapshot(state,atSeconds){
  const rates=typeRates(state);
  return {atSeconds,tree:state.levels.tree,leaves:state.levels.leaves,
-  root:state.levels.root,stem:state.levels.stem??0,GP:state.growth.toString(),GPperSecond:production(state).toString(),
+  root:state.levels.root,stem:state.levels.stem??0,LP:state.growth.toString(),LPperSecond:production(state).toString(),
   grass:state.energy.grass.toString(),normal:state.energy.normal.toString(),
   grassPerSecond:(rates.grass?.toString()??"0"),
   normalPerSecond:(rates.normal?.toString()??"0"),
@@ -86,12 +86,12 @@ export function simulateTl20({
  const trackWall=(before,dt)=>{
   if(!diagnostics || before.levels.tree>=targetTreeLevel)return;
   const lvl=before.levels.tree,fee=upgradeCosts("tree",lvl,before);
-  const gp=before.growth.compare(fee.growth)>=0;
+  const lp=before.growth.compare(fee.growth)>=0;
   const energy=before.energy[fee.energyType].compare(fee.energy)>=0;
-  const record=wallStats[lvl]??={seconds:0,gpShort:0,energyShort:0,bothShort:0,affordable:0};
+  const record=wallStats[lvl]??={seconds:0,lpShort:0,energyShort:0,bothShort:0,affordable:0};
   record.seconds+=dt;
   if(!gp&&!energy)record.bothShort+=dt;
-  else if(!gp)record.gpShort+=dt;
+  else if(!gp)record.lpShort+=dt;
   else if(!energy)record.energyShort+=dt;
   else record.affordable+=dt;
  };
@@ -114,13 +114,13 @@ export function simulateTl20({
    const result=buy(state,id);
    if(!result.bought)throw new Error("Policy chose an unaffordable upgrade");
    if(diagnostics)purchaseRecords.push({atSeconds,kind:id,level:state.levels[id]+1,
-    GPcost:fee.growth.toString(),energyCost:fee.energy.toString(),
-    energyType:fee.energyType,GPperSecondBefore:production(state).toString()});
+    LPcost:fee.growth.toString(),energyCost:fee.energy.toString(),
+    energyType:fee.energyType,LPperSecondBefore:production(state).toString()});
    state=result.state;manualPurchases++;
    recordUpgrade(id,state.levels[id],atSeconds,"manual");
   }
  };
- // Player may buy starting TL1 immediately from the 10 GP grant.
+ // Player may buy starting TL1 immediately from the 10 LP grant.
  purchase(0);
  for(let step=1;step<=Math.ceil(horizonSeconds/stepSeconds);step++){
   const dt=Math.min(stepSeconds,horizonSeconds-elapsed);
@@ -155,9 +155,9 @@ export function simulateTl20({
  for(const id of ["tree","leaves","root","stem"]){
   const fees=upgradeCosts(id,state.levels[id],state);
   bottlenecks[id]={nextLevel:state.levels[id]+1,
-   GPcost:fees.growth.toString(),type:fees.energyType,
+   LPcost:fees.growth.toString(),type:fees.energyType,
    energyCost:fees.energy.toString(),
-   lacksGP:state.growth.compare(fees.growth)<0,
+   lacksLP:state.growth.compare(fees.growth)<0,
    lacksEnergy:fees.energy.compare(0)>0&&state.energy[fees.energyType].compare(fees.energy)<0};
  }
  return {
@@ -170,8 +170,8 @@ export function simulateTl20({
   TL16AtSeconds:milestones.TL[16]??null,
   rngDraws,manualPurchases,autoPurchases,
   assumptions:["runs actual tick/buy/upgradeCosts, including all 41 Pokemon species/forms, weighted arrival RNG and first-catch bonuses",
-   "includes all 18 type energies and their production/multipliers, GP discounts and TL20 Normal-energy gate",
-   "after TL20 the ROI policy may purchase SL; SL GP-only costs scale x10 and amplify LL by LL^(1+SL/20)",
+   "includes all 18 type energies and their production/multipliers, LP discounts and TL20 Normal-energy gate",
+   "after TL20 the ROI policy may purchase SL; SL LP-only costs scale x10 and amplify LL by LL^(1+SL/20)",
    "root10-roi purchases RL to 10 to test Geodude/radius impact; other policies do not buy RL",
    "manual purchases have zero reaction latency, with decisions only at each tick",
    "auto-buy flags require Pikachu and follow actual engine order/one upgrade per enabled type per tick",
