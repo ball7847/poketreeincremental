@@ -5,7 +5,7 @@ import {SPECIES,TYPE_IDS,advanceArrival} from "./pokemon.js";
 import {owns,pokemonModifiers,energyEffectMultiplier} from "./pokemon-effects.js";
 export const UPGRADE_DEFS=Object.freeze([
  {id:"tree",name:"나무레벨 (TL)",description:"생명력(LP) 생산량 증가 · TL20부터 노말 에너지 추가",resource:"growth"},
- {id:"leaves",name:"잎레벨 (LL)",description:"TL5 해금 · 잎 보너스 단계당 +12%p 합연산 · LL11부터 풀 에너지(목표 레벨만큼) 추가",resource:"growth"},
+ {id:"leaves",name:"잎레벨 (LL)",description:"TL2 해금 · 잎 보너스 단계당 +12%p 합연산 · LL11부터 풀 에너지(목표 레벨만큼) 추가",resource:"growth"},
  {id:"root",name:"뿌리레벨 (RL)",description:"TL10 해금 · 영향력 확장 속도 증가 · RL20부터 땅 에너지 추가",resource:"growth"},
  {id:"stem",name:"줄기레벨 (SL)",description:"TL20 해금 · LL 효과를 LL^(1+SL/20)으로 증폭",resource:"growth"}
 ]);
@@ -39,9 +39,10 @@ export function rootCosts(level){
  return {growth:fee.growth,ground:fee.energy};
 }
 export function production(state){const mod=pokemonModifiers(state);return growthPerSecond(state.levels.tree,state.levels.leaves,[],state.levels.stem??0).mul(1+mod.gpIncrease).mul(mod.gpAmplify);}
-export function influence(state){return state.influenceMeters/1000*(1+pokemonModifiers(state).radiusIncrease);}
+export function influence(state){return state.levels.tree===0?0:state.influenceMeters/1000*(1+pokemonModifiers(state).radiusIncrease);}
 export function influenceMeters(state){return influence(state)*1000;}
 export function influenceRate(state){
+ if(state.levels.tree===0)return 0;
  return influenceExpansionPerSecond(state.influenceMeters,state.levels.tree,state.levels.root,state.influenceRatePower)*
   (1+pokemonModifiers(state).radiusIncrease);
 }
@@ -63,7 +64,7 @@ export function tick(state,seconds,rng=Math.random){
  const rates=typeRates(state);
  const energy={...state.energy};
  for(const type of TYPE_IDS)energy[type]=energy[type].add((rates[type]||ZERO).mul(seconds));
- const nextMeters=advanceInfluenceMeters(state.influenceMeters,state.levels.tree,state.levels.root,seconds,state.influenceRatePower);
+ const nextMeters=state.levels.tree===0?0:advanceInfluenceMeters(state.influenceMeters,state.levels.tree,state.levels.root,seconds,state.influenceRatePower);
  const updated={...state,growth:state.growth.add(gain),lifetime:state.lifetime.add(gain),energy,
   influenceMeters:nextMeters,playSeconds:state.playSeconds+seconds};
  const arrived=advanceArrival(updated,seconds,influence(updated),SPECIES,rng,counts=>pokemonModifiers({...updated,pokemon:counts}).arrivalIntervalMultiplier);
@@ -116,7 +117,7 @@ export function deserialize(json){
  // The 10 LP starter grant is not earned and is excluded from lifetime LP.
  if(growth.compare(lifetime.add(10))>0)throw new Error("Corrupt save balance");
  if(raw.version<3)return {...state,growth,lifetime,levels,
-  influenceMeters:legacyInfluenceRadiusKm(levels.tree,levels.root)*1000};
+  influenceMeters:levels.tree===0?0:legacyInfluenceRadiusKm(levels.tree,levels.root)*1000};
  if(!raw.pokemon||typeof raw.pokemon!=="object"||Array.isArray(raw.pokemon))throw new Error("Corrupt Pokemon");
  const known=new Set(SPECIES.map(s=>s.id));
  for(const [id,n] of Object.entries(raw.pokemon))if(!known.has(id)||!validCount(n))throw new Error("Corrupt Pokemon count");
@@ -139,7 +140,7 @@ export function deserialize(json){
   if(!Number.isFinite(raw.influenceMeters)||raw.influenceMeters<0||
     !Number.isFinite(raw.influenceRatePower)||raw.influenceRatePower<=0||
     !Number.isFinite(raw.playSeconds)||raw.playSeconds<0)throw new Error("Corrupt influence state");
-  influenceMetersValue=raw.influenceMeters;influenceRatePowerValue=raw.influenceRatePower;playSeconds=raw.playSeconds;
+  influenceMetersValue=levels.tree===0?0:raw.influenceMeters;influenceRatePowerValue=raw.influenceRatePower;playSeconds=raw.playSeconds;
   if(raw.influenceMilestone!==null){
    const m=raw.influenceMilestone;
    if(!m||typeof m!=="object"||!Number.isFinite(m.atSeconds)||m.atSeconds<0||
@@ -151,7 +152,7 @@ export function deserialize(json){
  }else{
   // Historical snapshots had no accumulated influence. Preserve their effective
   // legacy base radius at load; future seconds use new accumulated growth.
-  influenceMetersValue=legacyInfluenceRadiusKm(levels.tree,levels.root)*1000;
+  influenceMetersValue=levels.tree===0?0:legacyInfluenceRadiusKm(levels.tree,levels.root)*1000;
  }
  const migrated={...state,growth,lifetime,levels,pokemon:{...raw.pokemon},energy,arrivalElapsed:raw.arrivalElapsed,autoBuy,
   influenceMeters:influenceMetersValue,influenceRatePower:influenceRatePowerValue,
