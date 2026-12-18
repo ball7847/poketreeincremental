@@ -7,7 +7,7 @@ test("UTF-8 Base64 and TXT code round-trip without changing resources",()=>{
  const source={...freshState(),growth:D.from("1e1000"),lifetime:D.from("1e1000"),pokemon:{rattata:4,pikachu:1},
   levels:{tree:20,leaves:19,root:10,stem:2},autoBuy:{tree:true,leaves:false,root:true,stem:true},arrivalElapsed:12.5};
  const json=serialize(source),code=encodeSaveCode(json);
- assert.match(code,/^POKETREE4:/);
+ assert.match(code,/^POKETREE5:/);
  assert.equal(decodeSaveCode(code),json);
  const state=parseSaveCode(code+"\n").state;
  assert.deepEqual(state.levels,source.levels);
@@ -22,7 +22,7 @@ test("UTF-8 Unicode in JSON survives encoding",()=>{
  assert.equal(decodeSaveCode(encodeSaveCode(input)),input);
 });
 test("malformed, oversized and unsupported saves are rejected",()=>{
- for(const code of ["", "AAAA", "POKETREE4:a","POKETREE4:%%%%","POKETREE4:AAAA==="]){
+ for(const code of ["", "AAAA", "POKETREE5:a","POKETREE5:%%%%","POKETREE5:AAAA==="]){
   assert.throws(()=>decodeSaveCode(code));
  }
  assert.throws(()=>encodeSaveCode("x".repeat(MAX_SAVE_BYTES+1)));
@@ -30,7 +30,7 @@ test("malformed, oversized and unsupported saves are rejected",()=>{
  assert.throws(()=>parseSaveCode(encodeSaveCode('{"version":99}')));
  assert.throws(()=>validateLocalSave('{"version":5}'));
 });
-test("legacy local v1 save migrates and current local v4 remains readable",()=>{
+test("legacy local v1 save migrates and current local v5 remains readable",()=>{
  const legacy=validateLocalSave(JSON.stringify({version:1,growth:"100",lifetime:"100",levels:{trunk:2,leaves:3}}));
  assert.equal(legacy.levels.tree,2);
  assert.equal(validateLocalSave(serialize(freshState())).levels.tree,0);
