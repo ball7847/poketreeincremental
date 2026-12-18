@@ -21,7 +21,7 @@ export function optimizeTree10({
    Array.from({length:maxLeaf+1},(_,l)=>rate(t,l)));
  const treePrices=Array.from({length:targetTree},(_,n)=>treeCost(n).raw.toNumber());
  const leafPrices=Array.from({length:maxLeaf},(_,n)=>leafCost(n).raw.toNumber());
- let current=new Map([["0:0",[{tree:0,leaves:0,seconds:0,gp:10,parent:null,purchase:null}]]]);
+ let current=new Map([["0:0",[{tree:0,leaves:0,seconds:0,lp:10,parent:null,purchase:null}]]]);
  let best=null;
  let statesVisited=0,pruned=0;
  for(let depth=0;depth<=targetTree+maxLeaf&&current.size;depth++){
@@ -29,7 +29,7 @@ export function optimizeTree10({
   for(const labels of current.values()){
    for(const state of labels){
     statesVisited++;
-    const {tree,leaves,seconds,gp}=state;
+    const {tree,leaves,seconds,lp}=state;
     if(tree===targetTree){
      if(!best||seconds<best.seconds)best=state;
      continue;
@@ -39,17 +39,17 @@ export function optimizeTree10({
      if(id==="leaves"&&(tree===0||leaves>=maxLeaf||leaves>=BALANCE.energyGate.leavesStartTargetLevel-1))continue;
      const price=id==="tree"?treePrices[tree]:leafPrices[leaves];
      const r=rates[tree][leaves];
-     if(r===0&&gp<price)continue;
-     const waiting=Math.max(0,price-gp)/Math.max(r,Number.MIN_VALUE);
+     if(r===0&&lp<price)continue;
+     const waiting=Math.max(0,price-lp)/Math.max(r,Number.MIN_VALUE);
      const steps=Math.max(0,Math.ceil(waiting/stepSeconds-1e-9));
      const newTime=seconds+steps*stepSeconds;
      if(newTime>maxSeconds||(best&&newTime>=best.seconds))continue;
-     const newGp=gp+steps*stepSeconds*r-price;
-     if(newGp<-1e-5)throw new Error("Negative currency after optimized purchase");
+     const newLp=lp+steps*stepSeconds*r-price;
+     if(newLp<-1e-5)throw new Error("Negative currency after optimized purchase");
      const candidate={
       tree:tree+(id==="tree"?1:0),
       leaves:leaves+(id==="leaves"?1:0),
-      seconds:newTime,gp:Math.max(0,newGp),parent:state,purchase:id
+      seconds:newTime,lp:Math.max(0,newLp),parent:state,purchase:id
      };
      const key=candidate.tree+":"+candidate.leaves;
      if(!next.has(key))next.set(key,[]);
@@ -59,13 +59,13 @@ export function optimizeTree10({
   }
   current=new Map();
   for(const [key,labels] of next){
-   labels.sort((a,b)=>a.seconds-b.seconds||b.gp-a.gp);
+   labels.sort((a,b)=>a.seconds-b.seconds||b.lp-a.lp);
    const frontier=[];
-   let highestGp=-Infinity;
+   let highestLp=-Infinity;
    for(const label of labels){
-    if(label.gp>highestGp+1e-7){
+    if(label.lp>highestLp+1e-7){
      frontier.push(label);
-     highestGp=label.gp;
+     highestLp=label.lp;
     }else pruned++;
    }
    current.set(key,frontier.slice(0,maxLabelsPerPair));
