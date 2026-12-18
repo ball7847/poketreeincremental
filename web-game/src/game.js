@@ -9,7 +9,7 @@ export const UPGRADE_DEFS=Object.freeze([
  {id:"root",name:"뿌리레벨 (RL)",description:"TL10 해금 · LP로 영향력 확장 · RL20부터 땅 에너지 추가",resource:"growth"},
  {id:"stem",name:"줄기레벨 (SL)",description:"TL20 해금 · LL 효과를 LL^(1+SL/20)으로 증폭",resource:"growth"}
 ]);
-export const SAVE_VERSION=4;
+export const SAVE_VERSION=5;
 const ZERO=D.from(0);
 const emptyEnergy=()=>Object.fromEntries(TYPE_IDS.map(t=>[t,ZERO]));
 function validLevel(n){return Number.isSafeInteger(n)&&n>=0&&n<=BALANCE.maxUpgradeLevel;}
@@ -86,15 +86,15 @@ export function runAutoBuy(state){
 }
 
 export function serialize(state){
- return JSON.stringify({version:SAVE_VERSION,balanceId:BALANCE.id,growth:state.growth.toString(),lifetime:state.lifetime.toString(),levels:{...state.levels,stem:state.levels.stem??0},pokemon:state.pokemon,energy:Object.fromEntries(TYPE_IDS.map(t=>[t,state.energy[t].toString()])),arrivalElapsed:state.arrivalElapsed,regions:state.regions,autoBuy:{...state.autoBuy,stem:state.autoBuy.stem??false}});
+ return JSON.stringify({version:SAVE_VERSION,balanceId:BALANCE.id,life:state.growth.toString(),lifetimeLife:state.lifetime.toString(),levels:{...state.levels,stem:state.levels.stem??0},pokemon:state.pokemon,energy:Object.fromEntries(TYPE_IDS.map(t=>[t,state.energy[t].toString()])),arrivalElapsed:state.arrivalElapsed,regions:state.regions,autoBuy:{...state.autoBuy,stem:state.autoBuy.stem??false}});
 }
 export function deserialize(json){
  const raw=JSON.parse(json);
- if(!raw||![1,2,3,4].includes(raw.version)||!raw.levels||typeof raw.levels!=="object")throw new Error("Unsupported save");
+ if(!raw||![1,2,3,4,5].includes(raw.version)||!raw.levels||typeof raw.levels!=="object")throw new Error("Unsupported save");
  const state=freshState();
  const levels=raw.version===1?{tree:raw.levels.trunk,leaves:raw.levels.leaves,root:0,stem:0}:{tree:raw.levels.tree,leaves:raw.levels.leaves,root:raw.version>=3?raw.levels.root:0,stem:raw.levels.stem??0};
  if(!Object.values(levels).every(validLevel))throw new Error("Corrupt levels");
- const growth=D.from(raw.growth),lifetime=D.from(raw.lifetime);
+ // v1–v4 used growth/lifetime; v5 writes life/lifetimeLife with identical values.\n const growth=D.from(raw.version===5?raw.life:raw.growth),lifetime=D.from(raw.version===5?raw.lifetimeLife:raw.lifetime);
  // The 10 LP starter grant is not earned and is excluded from lifetime LP.
  if(growth.compare(lifetime.add(10))>0)throw new Error("Corrupt save balance");
  if(raw.version<3)return {...state,growth,lifetime,levels};
@@ -107,7 +107,7 @@ export function deserialize(json){
  if(!Number.isFinite(raw.arrivalElapsed)||raw.arrivalElapsed<0)throw new Error("Corrupt arrival timer");
  if(!Array.isArray(raw.regions)||raw.regions.length!==0)throw new Error("Unsupported region data");
  let autoBuy=state.autoBuy;
- if(raw.version===4){
+ if(raw.version>=4){
   if(!raw.autoBuy||typeof raw.autoBuy!=="object"||Array.isArray(raw.autoBuy)||
     !["leaves,root,tree","leaves,root,stem,tree"].includes(Object.keys(raw.autoBuy).sort().join(","))||
     !Object.values(raw.autoBuy).every(v=>typeof v==="boolean"))throw new Error("Corrupt automation");
