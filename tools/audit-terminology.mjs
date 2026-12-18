@@ -39,5 +39,19 @@ check(serialize(restored)===save,"v5 restore/roundtrip incompatible");
 check(production(start).compare(0)===0,"TL0 LP should not produce");
 check(upgradeCosts("tree",0,start).growth.compare(10)===0,"TL1 price changed");
 check(POKEMON_EFFECTS.oinkologne_female.components[1].value===0.95,"female Oinkologne 0.95x interval changed");
+// Verify every active simulator/analysis entrypoint uses LP public data keys.
+const simulatorPaths=[
+ "tools/simulate-initial-balance.mjs","tools/simulate-tl10-optimal.mjs",
+ "tools/simulate-tl20-integrated.mjs","tools/simulate-tl20-batch.mjs",
+ "tools/analyze-tl20-timewalls.mjs","tools/analyze-tl23-timewalls.mjs",
+ "tools/analyze-tl32-timewalls.mjs"
+];
+for(const path of simulatorPaths){
+ const source=read(path);
+ check(!/\\bGP\\b|GPcost|GPperSecond|GPBlockedSeconds|GPBasePerSecond|gpShort|gpBlockedSeconds|nextTreeGP|LLGP|SLGP/.test(source),path+" contains retired GP output naming");
+}
+const saveCodeSource=read("web-game/src/save-code.js");
+check(saveCodeSource.includes('SAVE_CODE_PREFIX="POKETREE5:"'),"current code prefix is not version 5");
+check(saveCodeSource.includes('LEGACY_SAVE_CODE_PREFIX="POKETREE4:"'),"legacy save code import no longer supported");
 if(errors.length){for(const e of errors)console.error("FAIL",e);process.exitCode=1;}
 else console.log("PASS independent terminology release audit: LP UI, 41 Pokemon, saved v5 economy, reserved LE/reincarnation names, built bundle"+(bundle?" checked":" not present"));
