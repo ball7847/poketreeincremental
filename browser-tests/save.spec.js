@@ -23,7 +23,7 @@ test("clipboard copy and manual paste import round trip",async({page,context})=>
  await page.locator("#settings-open").click();
  await page.locator("#clipboard-save").click();
  const code=await page.locator("#save-code-input").inputValue();
- expect(code).toMatch(/^POKETREE4:/);
+ expect(code).toMatch(/^POKETREE5:/);
  await page.locator("#save-code-input").fill("broken");
  await page.once("dialog",d=>d.accept());
  await page.locator("#clipboard-read").click();
@@ -47,7 +47,7 @@ test("TXT export downloads code and TXT import validates before replace",async({
  // Generate the same save code through the clipboard export action without requiring clipboard permission.
  await page.locator("#clipboard-save").click();
  const valid=await page.locator("#save-code-input").inputValue();
- expect(valid).toMatch(/^POKETREE4:/);
+ expect(valid).toMatch(/^POKETREE5:/);
  page.once("dialog",d=>d.accept());
  await input.setInputFiles({name:"valid.txt",mimeType:"text/plain",buffer:Buffer.from(valid)});
  await expect(page.locator("#save-feedback")).toContainText("완료");
