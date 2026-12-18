@@ -26,7 +26,7 @@ for(const policy of POLICIES){
     bothBlockedSeconds:wall.bothShort??0,affordableSeconds:wall.affordable??0,
     LLBuys:leaf.map(p=>p.level),LLSpent:leaf.reduce((n,p)=>n+Number(p.LPcost),0),
     SLBuys:stem.map(p=>p.level),SLSpent:stem.reduce((n,p)=>n+Number(p.LPcost),0),
-    TLNextBaseGP:treeCost(from).toString()});
+    TLNextBaseLP:treeCost(from).toString()});
   }
   records.push({policy,seed,reachedTL23:r.reachedTarget,
    elapsedSeconds:r.elapsedSeconds,TL10At:r.TL10AtSeconds,TL16At:r.TL16AtSeconds,
@@ -50,7 +50,7 @@ const compact=records.map(r=>({policy:r.policy,seed:r.seed,reachedTL23:r.reached
  TL10:r.TL10At,TL16:r.TL16At,TL20:r.TL20At,TL21:r.TL21At,TL22:r.TL22At,TL23:r.TL23At,
  finalLevels:{TL:r.final.tree,LL:r.final.leaves,RL:r.final.root,SL:r.final.stem},
  topWalls:r.topWalls.map(x=>({interval:`TL${x.from}->${x.to}`,sec:x.seconds,lpBlocked:x.lpBlockedSeconds,
-  energyBlocked:x.energyBlockedSeconds,LLGP:x.LLSpent,SLGP:x.SLSpent,SLBuys:x.SLBuys})),
+  energyBlocked:x.energyBlockedSeconds,LLLP:x.LLSpent,SLLP:x.SLSpent,SLBuys:x.SLBuys})),
  postTL20:r.afterTL20Purchases.filter(p=>p.kind==="stem").map(p=>({at:p.atSeconds,level:p.level,LPcost:p.LPcost,LPperSecondBefore:p.LPperSecondBefore})),
  missing:r.missingAtHorizon}));
 console.log("TL23_SUMMARY "+JSON.stringify({kind:"TL23 integrated timewall",seeds:SEEDS,policies:POLICIES,horizon:HORIZON_SECONDS,summary}));
