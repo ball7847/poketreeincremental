@@ -1,6 +1,6 @@
 // Approved player-facing vocabulary (2026-12-18).
-// Keep engine field names ("growth", "lifetime", "gpIncrease", etc.) and save
-// keys stable for backwards compatibility; this module changes *labels* only.
+// Current v5 saves use life/lifetimeLife, while internal engine field names
+// remain stable. Legacy v1-v4 saves and POKETREE4 codes migrate on load.
 export const GAME_TERMS=Object.freeze({
  life:Object.freeze({name:"생명력",abbr:"LP",english:"Life Points"}),
  reincarnation:Object.freeze({name:"환생",implemented:false}),
