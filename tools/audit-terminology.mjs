@@ -33,11 +33,11 @@ for(const [id,e] of Object.entries(POKEMON_EFFECTS))check(!bad.test(e.label),"Po
 for(const s of SPECIES)check(!bad.test(describeRequirements(s)),"Pokemon "+s.id+" has old requirement label");
 check(SPECIES.length===41,"Pokemon roster count changed");
 const start=freshState(),save=serialize(start),raw=JSON.parse(save),restored=deserialize(save);
-check(raw.version===4&&raw.growth==="10"&&raw.lifetime==="0","v4 save or initial amount changed");
-check(raw.life===undefined&&raw.essence===undefined&&raw.seedUpgrades===undefined,"unapproved save schema fields");
-check(serialize(restored)===save,"v4 restore/roundtrip incompatible");
+check(raw.version===5&&raw.life==="10"&&raw.lifetimeLife==="0","v5 save or initial amount changed");
+check(raw.growth===undefined&&raw.lifetime===undefined&&raw.essence===undefined&&raw.seedUpgrades===undefined,"unapproved save schema fields");
+check(serialize(restored)===save,"v5 restore/roundtrip incompatible");
 check(production(start).compare(0)===0,"TL0 LP should not produce");
 check(upgradeCosts("tree",0,start).growth.compare(10)===0,"TL1 price changed");
 check(POKEMON_EFFECTS.oinkologne_female.components[1].value===0.95,"female Oinkologne 0.95x interval changed");
 if(errors.length){for(const e of errors)console.error("FAIL",e);process.exitCode=1;}
-else console.log("PASS independent terminology release audit: LP UI, 41 Pokemon, saved v4 economy, reserved LE/reincarnation names, built bundle"+(bundle?" checked":" not present"));
+else console.log("PASS independent terminology release audit: LP UI, 41 Pokemon, saved v5 economy, reserved LE/reincarnation names, built bundle"+(bundle?" checked":" not present"));
