@@ -15,8 +15,9 @@ test("first owned Pokemon triggers effect once irrespective of extra copies",()=
  const many=withPokemon({rattata:99,pidgey:200,spearow:33});
  assert.equal(production(one).compare(production(base).mul(1.30)),0);
  assert.equal(production(one).compare(production(many)),0);
- const monkey=withPokemon({mankey:1});
- assert.ok(Math.abs(influence(monkey)/influence(base)-1.05)<1e-12);
+ const monkey=withPokemon({mankey:1},{influenceMeters:500});
+ const neutral=withPokemon({},{influenceMeters:500});
+ assert.ok(Math.abs(influence(monkey)/influence(neutral)-1.05)<1e-12);
 });
 test("discounts multiply without reducing energy costs",()=>{
  const s=withPokemon({weedle:1,caterpie:1,kakuna:1,metapod:1},{levels:{tree:10,leaves:0,root:0}});
