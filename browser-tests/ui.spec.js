@@ -66,6 +66,8 @@ test("new save starts with 10 LP, TL0 generates zero, and all upgrade buttons sa
  for(const button of await page.locator(".upgrade-actions > .btn:not(.auto-toggle)").all())await expect(button).toHaveText("성장");
  await page.waitForTimeout(1300);
  await expect(page.locator("#growth")).toHaveText("10");
+ await expect(page.locator("#influence")).toHaveText("0.000 m");
+ await expect(page.locator("#influence-speed")).toContainText("+0.000000 m/s");
  await page.locator(".upgrade").first().locator(".upgrade-actions > .btn:not(.auto-toggle)").click();
  await expect(page.locator("#tree-level")).toContainText("TL 1");
  await expect(page.locator("#growth")).not.toHaveText("10");
@@ -130,20 +132,24 @@ test("LL9 to LL10 needs no Grass, LL10 to LL11 needs 11 Grass and Bellsprout boo
  await expect(page.locator("#pokemon-dialog-types")).toContainText("풀 / 독");
 });
 
-test("LL unlocks at TL5, RL at TL10, SL at TL20; SL exponent visible",async({page})=>{
+test("LL unlocks at TL2, RL at TL10, SL at TL20; SL exponent visible",async({page})=>{
  await page.goto("/");
  const state={version:4,balanceId:"poketree-experimental-0.4",growth:"100000000000",lifetime:"100000000000",
-  levels:{tree:4,leaves:0,root:0,stem:0},pokemon:{},
+  levels:{tree:1,leaves:0,root:0,stem:0},pokemon:{},
   energy:Object.fromEntries(types.map(type=>[type,"0"])),arrivalElapsed:0,regions:[],
   autoBuy:{tree:false,leaves:false,root:false,stem:false}};
  await page.evaluate(value=>localStorage.setItem("poketree.incremental.demo.v1",JSON.stringify(value)),state);
  await page.reload({waitUntil:"domcontentloaded"});
  const cards=page.locator(".upgrade");
  await expect(cards).toHaveCount(4);
- await expect(cards.nth(1).locator(".upgrade-price")).toContainText("TL 5 해금");
+ await expect(cards.nth(1).locator(".upgrade-price")).toContainText("TL 2 해금");
  await expect(cards.nth(2).locator(".upgrade-price")).toContainText("TL 10 해금");
  await expect(cards.nth(3).locator(".upgrade-price")).toContainText("TL 20 해금");
  await expect(cards.nth(1).locator(".upgrade-actions button").first()).toBeDisabled();
+ state.levels.tree=2;
+ await page.evaluate(value=>localStorage.setItem("poketree.incremental.demo.v1",JSON.stringify(value)),state);
+ await page.reload({waitUntil:"domcontentloaded"});
+ await expect(cards.nth(1).locator(".upgrade-actions button").first()).toBeEnabled();
  state.levels.tree=20;state.levels.leaves=20;
  await page.evaluate(value=>localStorage.setItem("poketree.incremental.demo.v1",JSON.stringify(value)),state);
  await page.reload({waitUntil:"domcontentloaded"});
