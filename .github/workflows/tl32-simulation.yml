@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - "tools/analyze-tl32-timewalls.mjs"
+      - "tools/simulate-tl20-integrated.mjs"
+      - "web-game/src/game.js"
       - ".github/workflows/tl32-simulation.yml"
   workflow_dispatch:
 jobs:
