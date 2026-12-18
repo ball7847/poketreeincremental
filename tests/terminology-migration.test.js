@@ -26,8 +26,8 @@ test("canonical resource vocabulary and no invented reincarnation balance",()=>{
 test("first and second-pass checks: no GP/growth wording in player-facing assets",()=>{
  const html=readFileSync(new URL("../web-game/index.html",import.meta.url),"utf8");
  const ui=readFileSync(new URL("../web-game/src/main.js",import.meta.url),"utf8");
- assert.match(html,/LIFE POINTS · LP/);
- assert.match(html,/<h2>생명력<\/h2>/);
+ assert.match(html,/생명력\(LP\)/);
+ assert.match(html,/<h2>생명력\(LP\)<\/h2>/);
  assert.match(html,/누적 LP/);
  assert.doesNotMatch(html,/GROWTH POINTS|성장력|\bGP\b/);
  assert.doesNotMatch(ui,/["'\x60][^"'\x60\n]*\bGP\b/);
