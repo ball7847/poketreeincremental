@@ -25,7 +25,7 @@ test("first 10 GP purchases TL1 exactly, enabling production",()=>{
  assert.ok(production(outcome.state).compare(0)>0);
  assert.equal(deserialize(serialize(outcome.state)).levels.tree,1);
 });
-test("existing v1-v4 saves do not receive extra starting GP",()=>{
+test("existing v1-v5 saves do not receive extra starting GP",()=>{
  const old=deserialize(JSON.stringify({version:1,growth:"0",lifetime:"0",levels:{trunk:0,leaves:0}}));
  assert.equal(old.growth.compare(0),0);
  assert.equal(old.lifetime.compare(0),0);
