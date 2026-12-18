@@ -24,7 +24,7 @@ const allTL=Array.from({length:33},(_,level)=>{
   LLspent:sumFor("leaves"),SLspent:sumFor("stem"),RLspent:sumFor("root"),
   leafBuys:purchases.filter(p=>p.kind==="leaves").map(p=>p.level),
   stemBuys:purchases.filter(p=>p.kind==="stem").map(p=>p.level),
-  nextTreeGP:level>0&&level<=32?treeCost(level-1).toString():null};
+  nextTreeLP:level>0&&level<=32?treeCost(level-1).toString():null};
 });
 const wallList=allTL.filter(x=>x.waitSeconds!==null&&x.level>=2).sort((a,b)=>b.waitSeconds-a.waitSeconds).slice(0,12);
 const catches=Object.fromEntries(SPECIES.map(s=>[s.name,output.milestones.firstCatch[s.id]??null]));
