@@ -23,7 +23,7 @@ test("clipboard copy and manual paste import round trip",async({page,context})=>
  await page.locator("#settings-open").click();
  await page.locator("#clipboard-save").click();
  const code=await page.locator("#save-code-input").inputValue();
- expect(code).toMatch(/^POKETREE5:/);
+ expect(code).toMatch(/^POKETREE6:/);
  await page.locator("#save-code-input").fill("broken");
  await page.once("dialog",d=>d.accept());
  await page.locator("#clipboard-read").click();
@@ -47,13 +47,13 @@ test("TXT export downloads code and TXT import validates before replace",async({
  // Generate the same save code through the clipboard export action without requiring clipboard permission.
  await page.locator("#clipboard-save").click();
  const valid=await page.locator("#save-code-input").inputValue();
- expect(valid).toMatch(/^POKETREE5:/);
+ expect(valid).toMatch(/^POKETREE6:/);
  page.once("dialog",d=>d.accept());
  await input.setInputFiles({name:"valid.txt",mimeType:"text/plain",buffer:Buffer.from(valid)});
  await expect(page.locator("#save-feedback")).toContainText("완료");
 });
 
-test("v4 local save is migrated to v5 LP fields on save without losing Pokemon or levels",async({page})=>{
+test("v4 local save is migrated to v6 LP fields on save without losing Pokemon or levels",async({page})=>{
  await page.goto("/",{waitUntil:"domcontentloaded"});
  const original={...saveData(20),growth:"1e1000",lifetime:"1e1000",levels:{tree:20,leaves:10,root:8,stem:2},
   pokemon:{rattata:3,pikachu:1,eevee:2},autoBuy:{tree:true,leaves:false,root:false,stem:false},arrivalElapsed:4.5};
@@ -64,7 +64,7 @@ test("v4 local save is migrated to v5 LP fields on save without losing Pokemon o
  await page.locator("#settings-open").click();
  await page.locator("#save").click();
  const migrated=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),storageKey);
- expect(migrated.version).toBe(5);
+ expect(migrated.version).toBe(6);
  expect(migrated.life).toBe("1e1000");
  expect(migrated.lifetimeLife).toBe("1e1000");
  expect(migrated.growth).toBeUndefined();
