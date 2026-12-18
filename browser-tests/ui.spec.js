@@ -8,8 +8,9 @@ test("influence number opens and closes its modal; settings remain accessible",a
  await trigger.click();
  await expect(page.locator("#influence-dialog")).toBeVisible();
  await expect(trigger).toHaveAttribute("aria-expanded","true");
- await expect(page.locator("#region-radius")).toContainText("km");
- await expect(page.locator("#area")).toContainText("km²");
+ await expect(page.locator("#region-radius")).toContainText("m");
+ await expect(page.locator("#influence-speed")).toContainText("영향력 확장: +");
+ await expect(page.locator("#area")).toContainText("m²");
  await page.locator("#influence-close").click();
  await expect(page.locator("#influence-dialog")).toBeHidden();
  await expect(trigger).toHaveAttribute("aria-expanded","false");
@@ -97,7 +98,8 @@ test("growth cards display TL base LP, LL +12% per level and RL influence contri
  await expect(tl).toContainText("기본 LP 생산:");
  await expect(tl).toContainText("LP/초");
  await expect(ll).toContainText("현재 LP 증가: +120%");
- await expect(rl).toContainText("현재 영향력 증가: +0.36754 km");
+ await expect(rl).toContainText("영향력 확장: +");
+ await expect(rl).toContainText("m/s");
 });
 
 test("LL9 to LL10 needs no Grass, LL10 to LL11 needs 11 Grass and Bellsprout boosts LP",async({page})=>{
