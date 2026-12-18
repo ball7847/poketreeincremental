@@ -3,6 +3,7 @@
 import {simulateTl20,POLICIES} from "./simulate-tl20-integrated.mjs";
 import {treeCost} from "../web-game/src/balance-model.js";
 import {SPECIES} from "../web-game/src/pokemon.js";
+import {POKEMON_EFFECTS} from "../web-game/src/pokemon-effects.js";
 const opt=Object.fromEntries(process.argv.slice(2).map(a=>{const m=/^--([a-z-]+)=(.*)$/.exec(a);if(!m)throw Error("Invalid argument");return [m[1],m[2]];}));
 for(const k of Object.keys(opt))if(!["policy","seed","horizon","step","auto"].includes(k))throw Error("Unexpected argument "+k);
 const policy=opt.policy??"roi-affordable",seed=Number(opt.seed??20261217),horizonSeconds=Number(opt.horizon??86400),stepSeconds=Number(opt.step??1),auto=opt.auto??"none";
@@ -39,11 +40,21 @@ const summary={policy,seed,horizonSeconds,elapsedSeconds:output.elapsedSeconds,
  LLspent:x.LLspent,SLspent:x.SLspent,leafBuys:x.leafBuys,stemBuys:x.stemBuys})),
  importantCatches:firstAt,
  finalNextTL:output.bottlenecks.tree};
+const catchRows=SPECIES.map(species=>{
+ const eligibility=output.milestones.firstEligible?.[species.id]??null;
+ const catchDetail=output.milestones.firstCatchDetails?.[species.id]??null;
+ return {id:species.id,name:species.name,effect:POKEMON_EFFECTS[species.id]?.label??null,
+  eligibleAtSeconds:eligibility?.atSeconds??null,eligibleTL:eligibility?.TL??null,
+  caughtAtSeconds:catchDetail?.atSeconds??null,caughtTL:catchDetail?.TL??null,
+  delayAfterEligibilitySeconds:catchDetail&&eligibility?catchDetail.atSeconds-eligibility.atSeconds:null,
+  immediateRateMultiplier:catchDetail?.immediateRateMultiplier??null};
+});
 console.log("TL32_SUMMARY "+JSON.stringify(summary));
+for(const row of catchRows)console.log("TL32_CATCH "+JSON.stringify(row));
 for(const row of allTL)console.log("TL32_LEVEL "+JSON.stringify(row));
 console.log("TL32_FULL_JSON_START");
 console.log(JSON.stringify({metadata:{kind:"TL32 41-Pokemon full engine simulation",policy,seed,horizonSeconds,stepSeconds,auto,
  limitations:["All arrivals/LP/energy/type effects use actual game tick and buy in one-second intervals","This strategy is not a global-optimal policy and zero human response delay is assumed","No region, offline, prestige or berry synergy","Censored runs report TL32AtSeconds:null; this does not mean the horizon is the finish time"],
  speciesCount:SPECIES.length},summary,levels:allTL,firstCatch:catches,
- pokemonMilestones:output.milestones,final:output.final,
+ pokemonMilestones:output.milestones,catchRows,final:output.final,
  purchases:output.diagnostics.purchaseRecords,events:output.events,samples:output.samples},null,2));
