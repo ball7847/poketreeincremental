@@ -6,7 +6,7 @@ import {growthPerSecond} from "../web-game/src/balance-model.js";
 import {SPECIES,eligibleSpecies} from "../web-game/src/pokemon.js";
 import {BALANCE} from "../web-game/src/balance-config.js";
 
-export const POLICIES=Object.freeze(["tree-only","roi-affordable","root10-roi","freeze-ll-at-tl18","freeze-ll-at-tl19","no-stem-roi","freeze-ll-at-tl20","freeze-ll-at-tl18-with-stem","freeze-ll-at-tl19-with-stem"]);
+export const POLICIES=Object.freeze(["tree-only","roi-affordable","root10-roi","root20-roi","freeze-ll-at-tl18","freeze-ll-at-tl19","no-stem-roi","freeze-ll-at-tl20","freeze-ll-at-tl18-with-stem","freeze-ll-at-tl19-with-stem"]);
 export const AUTO_MODES=Object.freeze(["none","tree","tree-leaves"]);
 const MARKER_LEVELS={tree:new Set([1,5,8,10,16,19,20,21,22,23]),leaves:new Set([1,5,10,11,20]),root:new Set([1,5,10]),stem:new Set([1,2,3,4,5,10])};
 const num=value=>value.raw.toNumber();
@@ -44,6 +44,7 @@ function choosePurchase(state,policy){
  // root10-roi is an explicit RL10 Geodude unlocking scenario; RL gains
  // radius/Pokemon access instead of immediate LP, so ROI alone cannot rank it.
  if(policy==="root10-roi"&&state.levels.root<10&&canBuy(state,"root"))return "root";
+ if(policy==="root20-roi"&&state.levels.root<20&&canBuy(state,"root"))return "root";
  const ids=policy==="no-stem-roi"?["tree","leaves"]:["tree","leaves","stem"];
  return bestImmediateRoi(state,ids.filter(id=>canBuy(state,id)));
 }
