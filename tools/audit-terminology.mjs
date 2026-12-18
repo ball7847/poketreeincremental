@@ -63,7 +63,7 @@ function collectSources(dir){
  return out;
 }
 const playerPaths=collectSources("web-game/src").concat(["web-game/index.html"]);
-const forbiddenPlayerText=/(?:성장력|Growth Points|\\bGP\\s*(?:\\/초|획득량|비용|생산|보너스)|(?:누적|기본|현재)\\s+GP\\b)/i;
+const forbiddenPlayerText=new RegExp(String.raw`(?:성장력|Growth Points|\bGP\s*(?:/초|획득량|비용|생산|보너스)|(?:누적|기본|현재)\s+GP\b)`,"i");
 for(const path of playerPaths){
  const source=read(path);
  // Only legacy player labels are prohibited, not internal field names.
