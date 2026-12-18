@@ -22,7 +22,8 @@ export const BALANCE = Object.freeze({
   // LL target level 11+ uses exactly the target level in Grass energy. TL/RL retain provisional target-20 gate.
   energyGate:Object.freeze({startTargetLevel:20,baseCost:"10",geometric:"1.5",leavesStartTargetLevel:11,leavesCostMode:"target-level",types:Object.freeze({tree:"normal",leaves:"grass",root:"ground"})}),
   influence:Object.freeze({
-    basePower:0.12,treePower:0.014,rootPower:0.025,synergy:0.00025,
+    basePower:0.12,treePower:0.014,rootPower:0.025,synergy:0.00025, // legacy v1-v5 migration only
+    ratePower:1.2,dragMeters:100,targetMeters:1000,targetSeconds:600,
     populationDensityPerKm2:0.9
   }),
   regionMilestonesKm:Object.freeze([1,2,4,7,12,20]),
