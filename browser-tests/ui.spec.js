@@ -95,7 +95,7 @@ test("growth cards display TL base LP, LL +12% per level and RL influence contri
  const ll=page.locator('[data-upgrade-effect="leaves"]');
  const rl=page.locator('[data-upgrade-effect="root"]');
  await expect(tl).toContainText("기본 LP 생산:");
- await expect(tl).toContainText("GP/초");
+ await expect(tl).toContainText("LP/초");
  await expect(ll).toContainText("현재 LP 증가: +120%");
  await expect(rl).toContainText("현재 영향력 증가: +0.36754 km");
 });
