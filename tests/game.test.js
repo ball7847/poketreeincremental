@@ -64,7 +64,7 @@ test("v2 purchase and legacy save migration retain player resources",()=>{
   assert.equal(purchased.bought,true);
   assert.equal(purchased.state.levels.tree,1);
   assert.equal(production(purchased.state).compare(1),0);
-  assert.ok(influence(purchased.state)>influence(rich));
+  assert.equal(influence(purchased.state),influence(rich)); // upgrades change future expansion, not stored distance
   const restored=deserialize(serialize(purchased.state));
   assert.deepEqual(restored.levels,purchased.state.levels);
   const old=deserialize(JSON.stringify({version:1,growth:"100",lifetime:"100",levels:{leaves:2,trunk:3}}));
