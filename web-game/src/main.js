@@ -2,6 +2,7 @@ import {freshState,UPGRADE_DEFS,cost,upgradeCosts,production,tick,buy,serialize,
 import {influenceAreaKm2,milestonesReached,growthPerSecond,effectiveLeafLevel} from "./balance-model.js";
 import {SPECIES,TYPE_IDS,eligibleSpecies,arrivalIntervalSeconds} from "./pokemon.js";
 import {BALANCE} from "./balance-config.js";
+import {GAME_TERMS,formatLife,formatLifeRate} from "./terminology.js";
 import {owns,pokemonModifiers} from "./pokemon-effects.js";
 import {pokemonInfo,spriteUrl,ownedPokemon,hasOwnedPokemon} from "./pokemon-ui.js";
 import {encodeSaveCode,parseSaveCode,validateLocalSave,MAX_CODE_CHARS} from "./save-code.js";
@@ -122,7 +123,7 @@ for(const button of document.querySelectorAll(".nav-tab"))button.addEventListene
 selectTab("tree");
 function render(){
  el("growth").textContent=state.growth.format();
- el("rate").textContent="+ "+production(state).format()+" GP/초";
+ el("rate").textContent="+ "+formatLifeRate(production(state).format());
  el("lifetime").textContent=state.lifetime.format();
  el("tree-level").textContent="TL "+state.levels.tree.toLocaleString("ko-KR");
  el("leaf-level").textContent="LL "+state.levels.leaves.toLocaleString("ko-KR");
@@ -167,8 +168,8 @@ function render(){
  const rootZeroState={...state,levels:{...state.levels,root:0}};
  const rootRadiusContribution=Math.max(0,influence(state)-influence(rootZeroState));
  for(const ctl of controls){
-  if(ctl.def.id==="tree")ctl.currentEffect.textContent="기본 GP 생산: "+baseGp.format()+" GP/초";
-  if(ctl.def.id==="leaves")ctl.currentEffect.textContent="현재 GP 증가: +"+leafBonus.mul(100).format()+"% (+"+leafExtra.format()+" GP/초)";
+  if(ctl.def.id==="tree")ctl.currentEffect.textContent="기본 "+GAME_TERMS.life.abbr+" 생산: "+baseGp.format()+" "+GAME_TERMS.life.abbr+"/초";
+  if(ctl.def.id==="leaves")ctl.currentEffect.textContent="현재 "+GAME_TERMS.life.abbr+" 증가: +"+leafBonus.mul(100).format()+"% (+"+leafExtra.format()+" GP/초)";
   if(ctl.def.id==="root")ctl.currentEffect.textContent="현재 영향력 증가: +"+rootRadiusContribution.toFixed(5)+" km";
   if(ctl.def.id==="stem")ctl.currentEffect.textContent="LL 유효 레벨: "+effLeaves.format()+" · 지수 ^"+(1+(state.levels.stem??0)/20).toFixed(2);
   const lvl=state.levels[ctl.def.id];const available=isUpgradeUnlocked(state,ctl.def.id);
@@ -181,7 +182,7 @@ function render(){
   if(lvl>=BALANCE.maxUpgradeLevel){ctl.priceValue.textContent="최대 레벨";ctl.button.disabled=true;continue;}
   const fee=upgradeCosts(ctl.def.id,lvl,state);
   const names={normal:"노말",grass:"풀",ground:"땅"};
-  ctl.priceValue.textContent=fee.growth.format()+" GP"+(fee.energy.compare(0)>0?" + "+fee.energy.format()+" "+names[fee.energyType]+" 에너지":"");
+  ctl.priceValue.textContent=formatLife(fee.growth.format())+(fee.energy.compare(0)>0?" + "+fee.energy.format()+" "+names[fee.energyType]+" 에너지":"");
   ctl.button.disabled=!available||state.growth.compare(fee.growth)<0||(fee.energy.compare(0)>0&&state.energy[fee.energyType].compare(fee.energy)<0);
  }
 }
