@@ -13,7 +13,8 @@ function scaledPrice(params,level) {
 }
 export const treeCost = level => {
   const n=integerLevel(level);
-  return D.from(BALANCE.tree.baseCost).mul(D.from(BALANCE.tree.geometric).powInt(n)).floor();
+  if(n<BALANCE.tree.initialCosts.length)return D.from(BALANCE.tree.initialCosts[n]);
+  return D.from(BALANCE.tree.baseCost).mul(D.from(BALANCE.tree.geometric).powInt(n-1)).floor();
 };
 export const leafCost = level => {
   const n=integerLevel(level),params=BALANCE.leaves;
