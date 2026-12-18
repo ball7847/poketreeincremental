@@ -29,7 +29,7 @@
         <div class="card stat"><span>🍃 LL</span><strong id="leaf-level">LL 0</strong></div>
         <div class="card stat"><span>🌱 RL</span><strong id="root-level">RL 0</strong></div>
         <div class="card stat"><span>🪵 SL</span><strong id="stem-level">SL 0</strong></div>
-        <button id="influence-open" class="card stat stat-action" type="button" aria-haspopup="dialog" aria-controls="influence-dialog" aria-expanded="false" aria-label="현재 영향력 수치 누르면 자세한 정보 표시"><span>◎ 영향력 <small>자세히 보기</small></span><strong id="influence">0 km</strong></button>
+        <button id="influence-open" class="card stat stat-action" type="button" aria-haspopup="dialog" aria-controls="influence-dialog" aria-expanded="false" aria-label="현재 영향력 수치 누르면 자세한 정보 표시"><span>◎ 영향력 <small>자세히 보기</small></span><strong id="influence">0.000 m</strong><small id="influence-speed">영향력 확장: +0.000000 m/s</small></button>
       </div>
       <div class="panel-title"><h2>성장 강화</h2><span>피카츄 최초 획득 시 자동구매 해금</span></div>
       <div id="upgrades" class="upgrades"></div>
@@ -54,11 +54,11 @@
       <section class="pokemon-modal card" role="dialog" aria-modal="true" aria-labelledby="influence-dialog-title">
         <div class="pokemon-modal-heading"><h2 id="influence-dialog-title">◎ 영향력 정보</h2><button type="button" id="influence-close" aria-label="영향력 정보 닫기">✕</button></div>
         <div class="pokemon-modal-fields">
-          <div><span>현재 영향력 반지름</span><strong id="region-radius">0 km</strong></div>
+          <div><span>현재 영향력</span><strong id="region-radius">0 m</strong></div>
           <div><span>영향 면적</span><strong id="area">0 km²</strong></div>
           <div><span>거리 목표 달성</span><strong id="milestones">없음</strong></div>
         </div>
-        <p class="note">반지름 기준으로 영향력이 계산됩니다. 지역 무작위 해금 및 전역 버프는 아직 구현되지 않았습니다.</p>
+        <p class="note">영향력은 매초 확장되고 TL·RL에 따라 확장 속도가 증가합니다. 지역 무작위 해금 및 전역 버프는 아직 구현되지 않았습니다.</p>
       </section>
     </div>
     <div id="settings-dialog" class="pokemon-modal-overlay" hidden>
