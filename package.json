@@ -7,7 +7,8 @@
     "build": "node tools/build.mjs",
     "simulate": "node tools/simulate-initial-balance.mjs",
     "simulate:tl20": "node tools/simulate-tl20-integrated.mjs",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "audit:terminology": "node tools/audit-terminology.mjs"
   },
   "dependencies": {
     "break_eternity.js": "2.1.3"
