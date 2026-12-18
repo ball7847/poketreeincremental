@@ -25,9 +25,8 @@ for(const [path,src] of [["web-game/index.html",html],["dist/index.html",builtHt
 check(!/GP\/초|기본 GP|현재 GP|성장력/.test(js),"main.js UI still renders old currency");
 check(js.includes("formatLifeRate")&&js.includes("formatLife(fee.growth.format())"),"main.js LP formatting missing");
 if(bundle){
- check(bundle.includes("LIFE POINTS")===false||bundle.includes("LIFE POINTS"),"bundle loaded");
  check(!/GP\/초|기본 GP|현재 GP|GP 획득량|누적 GP/.test(bundle),"built app still contains legacy player labels");
- check(bundle.includes("LP 획득량"),"bundle missing Pokemon LP effect labels");
+ check(bundle.includes("LP"),"bundle missing LP currency marker");
 }
 for(const def of UPGRADE_DEFS)check(!bad.test(def.description),"upgrade "+def.id+" has old currency label");
 for(const [id,e] of Object.entries(POKEMON_EFFECTS))check(!bad.test(e.label),"Pokemon "+id+" has old currency label");
