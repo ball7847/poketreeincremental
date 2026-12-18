@@ -18,7 +18,7 @@ test("canonical resource vocabulary and no invented reincarnation balance",()=>{
  assert.equal(s.growth.compare(10),0);
  assert.equal(s.lifetime.compare(0),0);
  assert.equal(production(s).compare(0),0);
- assert.equal(SAVE_VERSION,5);
+ assert.equal(SAVE_VERSION,6);
  assert.equal(s.essence,undefined); // no unfinished economic functionality
  assert.equal(s.seedUpgrades,undefined);
  assert.equal(s.reincarnation,undefined);
@@ -39,11 +39,11 @@ test("first and second-pass checks: no GP/growth wording in player-facing assets
  }
  for(const s of SPECIES)assert.doesNotMatch(describeRequirements(s),/\bGP\b|성장력/);
 });
-test("save v5 life/lifetimeLife and legacy growth migration without currency inflation",()=>{
+test("save v6 life/lifetimeLife and legacy growth migration without currency inflation",()=>{
  const s=freshState();
  const raw=serialize(s);
  const json=JSON.parse(raw);
- assert.equal(json.version,5);
+ assert.equal(json.version,6);
  assert.equal(json.life,"10");
  assert.equal(json.lifetimeLife,"0");
  assert.ok(!Object.hasOwn(json,"growth"));
