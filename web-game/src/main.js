@@ -179,6 +179,8 @@ function render(){
  const leafBonus=effLeaves.mul(BALANCE.leaves.additiveBonusPerLevel);
 
  for(const ctl of controls){
+  const lvl=state.levels[ctl.def.id];
+  const available=isUpgradeUnlocked(state,ctl.def.id);
   if(ctl.def.id==="tree")ctl.currentEffect.textContent="기본 생산: "+baseGp.format()+" LP/s";
   if(ctl.def.id==="leaves")ctl.currentEffect.textContent="LP 증가: +"+leafBonus.mul(100).format()+"%";
   if(ctl.def.id==="root")ctl.currentEffect.textContent="영향력: +"+(state.levels.root*100).toLocaleString("ko-KR")+"%";
