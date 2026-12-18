@@ -6,32 +6,31 @@
   <meta name="theme-color" content="#101f19">
   <meta name="description" content="나무가 세계수로 성장하는 방치형 증분 게임 PokeTree">
   <title>PokeTree — 세계수의 영역</title>
-  <link rel="stylesheet" href="./style.css?v=20261218influencev6">
-  <script type="module" src="./src/main.js?v=20261218influencev6"></script>
+  <link rel="stylesheet" href="./style.css?v=20261218treecompact">
+  <script type="module" src="./src/main.js?v=20261218treecompact"></script>
 </head>
 <body>
   <main class="app" id="app">
     <header class="site-header">
-      <div class="identity"><span class="logo" aria-hidden="true">🌳</span>
-        <div class="identity-text"><p class="eyebrow">POKETREE · 실험 v0.5</p><h1>세계수의 영역</h1></div>
-      </div>
-      <div class="header-actions"><span class="preview-pill">테스트 버전</span><button id="settings-open" class="header-settings" type="button" aria-haspopup="dialog" aria-controls="settings-dialog" aria-expanded="false" aria-label="저장 및 설정 열기">⚙</button></div>
+      <h1 class="app-wordmark">POKETREE</h1>
+      <button id="settings-open" class="header-settings" type="button" aria-haspopup="dialog" aria-controls="settings-dialog" aria-expanded="false" aria-label="저장 및 설정 열기">⚙</button>
     </header>
     <section id="tab-tree" class="tab-panel active" aria-label="나무 화면">
       <div class="hero card">
-        <div class="hero-top"><div><p class="section-kicker">LIFE POINTS · LP</p><h2>생명력</h2></div><span aria-hidden="true">✦</span></div>
-        <div class="big-number" id="growth">0</div>
-        <p class="rate" id="rate">+0 LP/초</p>
+        <div class="life-primary">
+          <h2>생명력(LP)</h2>
+          <div class="life-values"><strong id="growth">0</strong><span id="rate">(+0 LP/s)</span></div>
+        </div>
         <div class="hero-foot"><span>누적 LP</span><strong id="lifetime">0</strong></div>
       </div>
-      <div class="quick-stats">
-        <div class="card stat"><span>🌲 TL</span><strong id="tree-level">TL 0</strong></div>
-        <div class="card stat"><span>🍃 LL</span><strong id="leaf-level">LL 0</strong></div>
-        <div class="card stat"><span>🌱 RL</span><strong id="root-level">RL 0</strong></div>
-        <div class="card stat"><span>🪵 SL</span><strong id="stem-level">SL 0</strong></div>
-        <button id="influence-open" class="card stat stat-action" type="button" aria-haspopup="dialog" aria-controls="influence-dialog" aria-expanded="false" aria-label="현재 영향력 수치 누르면 자세한 정보 표시"><span>◎ 영향력 <small>자세히 보기</small></span><strong id="influence">0.000 m</strong><small id="influence-speed">영향력 확장: +0.000000 m/s</small></button>
+      <div class="tree-overview">
+        <div class="card tree-level-summary"><span>나무레벨</span><strong id="tree-level">TL 0</strong></div>
+        <button id="influence-open" class="card influence-summary" type="button" aria-haspopup="dialog" aria-controls="influence-dialog" aria-expanded="false" aria-label="영향력 정보 보기">
+          <span>영향력</span><strong id="influence">0.000 m</strong>
+          <small id="influence-speed">+0.000000 m/s</small>
+        </button>
       </div>
-      <div class="panel-title"><h2>성장 강화</h2><span>피카츄 최초 획득 시 자동구매 해금</span></div>
+      <h2 class="tree-upgrade-title">성장 강화</h2>
       <div id="upgrades" class="upgrades"></div>
     </section>
     <section id="tab-pokemon" class="tab-panel" hidden aria-label="포켓몬 화면">
