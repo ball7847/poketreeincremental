@@ -26,11 +26,11 @@ test("SL exponent is 1+SL/20 and amplifies only LL effect",()=>{
  assert.throws(()=>stemCost(-1),RangeError);
  assert.throws(()=>growthPerSecond(20,20,[],1.1),RangeError);
 });
-test("LL5 RL10 SL20 unlocked strictly at those TLs",()=>{
+test("LL2 RL10 SL20 unlocked strictly at those TLs",()=>{
  const start=freshState();
  assert.deepEqual(start.levels,{tree:0,leaves:0,root:0,stem:0});
  assert.equal(isUpgradeUnlocked(start,"tree"),true);
- for(const [id,tl] of [["leaves",5],["root",10],["stem",20]]){
+ for(const [id,tl] of [["leaves",2],["root",10],["stem",20]]){
   const before={...start,levels:{...start.levels,tree:tl-1},growth:D.from(1e10),lifetime:D.from(1e10)};
   const after={...before,levels:{...before.levels,tree:tl}};
   assert.equal(isUpgradeUnlocked(before,id),false);
