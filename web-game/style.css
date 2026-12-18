@@ -148,3 +148,59 @@ h2{font-size:clamp(15px,3.9vw,19px);line-height:1.2;margin:0}
 .quick-stats .stat-action strong{white-space:nowrap;flex:none}
 .quick-stats .stat-action #influence-speed{font-size:clamp(9px,2.4vw,12px);white-space:nowrap;color:#b8efc8;flex:none}
 @media(max-width:360px){.quick-stats .stat-action{padding:7px 8px;gap:5px}.quick-stats .stat-action #influence-speed{font-size:9px}}
+
+
+/* Tree tab compact layout, December 2026: no scroll, all four actions remain visible. */
+.app-wordmark{font-size:clamp(17px,4.8vw,23px);font-weight:800;letter-spacing:.035em;margin:0}
+#tab-tree .hero{padding:11px 13px 8px}
+.life-primary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.life-primary h2{font-size:clamp(13px,3.5vw,17px);flex:none}
+.life-values{display:flex;align-items:baseline;justify-content:flex-end;gap:6px;min-width:0;flex-wrap:wrap;text-align:right}
+.life-values #growth{font-size:clamp(17px,4.7vw,28px);font-weight:800;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.life-values #rate{color:#aef6c1;font-size:clamp(10px,2.65vw,13px);white-space:nowrap;font-variant-numeric:tabular-nums}
+#tab-tree .hero-foot{margin-top:6px;padding-top:6px;font-size:11px}
+.tree-overview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:7px;flex:none}
+.tree-level-summary,.influence-summary{min-height:61px;padding:10px 12px;min-width:0}
+.tree-level-summary{display:flex;flex-direction:column;justify-content:center;gap:3px}
+.tree-level-summary>span,.influence-summary>span{font-size:11px;color:var(--muted)}
+.tree-level-summary>strong{font-size:clamp(15px,4.2vw,21px);font-variant-numeric:tabular-nums}
+.influence-summary{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:2px;text-align:right;color:inherit;cursor:pointer}
+.influence-summary>span{align-self:flex-start}
+.influence-summary>strong{font-size:clamp(13px,3.6vw,19px);font-variant-numeric:tabular-nums}
+.influence-summary>small{font-size:clamp(10px,2.7vw,12px);color:#b5f0c7;font-variant-numeric:tabular-nums}
+.influence-summary:focus-visible{outline:2px solid #b6f7cb;outline-offset:2px}
+.tree-upgrade-title{font-size:14px;line-height:1.1;margin:0;flex:none}
+#tab-tree .upgrades{grid-template-columns:1fr;grid-template-rows:repeat(4,minmax(0,1fr));gap:6px}
+#tab-tree .upgrade{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:1fr;align-items:center;gap:8px;padding:8px 11px;min-height:0}
+#tab-tree .upgrade-info{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px}
+#tab-tree .upgrade-title{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
+#tab-tree .upgrade-name{font-size:clamp(12px,3.3vw,15px);font-weight:750;line-height:1.15;margin:0}
+#tab-tree .upgrade-level{font-size:clamp(10px,2.7vw,12px);color:#abdaba}
+#tab-tree .upgrade .upgrade-current-effect{font-size:clamp(10px,2.8vw,12px);margin:0;line-height:1.15}
+#tab-tree .upgrade-price{display:block;grid-column:auto;grid-row:auto;font-size:clamp(10px,2.65vw,12px);color:var(--muted);line-height:1.15}
+#tab-tree .upgrade-price strong{font-size:inherit;font-weight:600;overflow-wrap:anywhere}
+#tab-tree .upgrade-actions{grid-column:2;grid-row:1;display:flex;gap:5px;align-items:center}
+#tab-tree .upgrade-actions .btn{font-size:clamp(10px,2.8vw,12px);min-width:0;padding:7px 8px;min-height:37px;white-space:nowrap}
+#tab-tree .upgrade-actions .auto-toggle{min-width:51px}
+@media(min-width:620px){
+ #tab-tree .upgrades{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
+ #tab-tree .upgrade{padding:14px;display:grid;grid-template-columns:minmax(0,1fr) auto}
+ #tab-tree .upgrade-actions{display:flex;align-self:center}
+ #tab-tree .upgrade-name{font-size:16px}
+}
+@media(max-width:360px){
+ #tab-tree .upgrade{padding:6px 7px;gap:4px}
+ #tab-tree .upgrade-actions{gap:3px}
+ #tab-tree .upgrade-actions .btn{padding:5px 6px;min-height:34px}
+ #tab-tree .upgrade-actions .auto-toggle{min-width:44px}
+ .tree-level-summary,.influence-summary{padding:7px 8px;min-height:55px}
+}
+@media(max-height:690px){
+ #tab-tree .hero{padding:7px 10px}
+ #tab-tree .tree-overview{gap:5px}
+ #tab-tree .tree-level-summary,#tab-tree .influence-summary{min-height:48px;padding:6px 9px}
+ #tab-tree .upgrades{gap:4px}
+ #tab-tree .upgrade{padding:5px 8px}
+ #tab-tree .upgrade-info{gap:2px}
+ #tab-tree .upgrade-actions .btn{min-height:33px}
+}
