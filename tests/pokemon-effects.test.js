@@ -83,7 +83,7 @@ test("Bellsprout adds +10% GP exactly once and supports Grass and Poison energy"
 test("Pidgey and Spearow give 10 percent GP, insects discount 3 percent per species",()=>{
  for(const id of ["pidgey","spearow"]){
   assert.equal(POKEMON_EFFECTS[id].value,.10);
-  assert.equal(POKEMON_EFFECTS[id].label,"GP 획득량 +10%");
+  assert.equal(POKEMON_EFFECTS[id].label,"LP 획득량 +10%");
  }
  for(const id of ["weedle","caterpie","kakuna","metapod"]){
   assert.equal(POKEMON_EFFECTS[id].value,.03);
