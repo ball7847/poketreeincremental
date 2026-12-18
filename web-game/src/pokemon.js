@@ -79,7 +79,7 @@ function describeRequirementParts(q){
  if(q.leaves!==undefined)terms.push("LL "+q.leaves);
  if(q.root!==undefined)terms.push("RL "+q.root);
  if(q.radius!==undefined)terms.push("영향력 "+q.radius+"km");
- if(q.lifetimeGP!==undefined)terms.push("누적 GP "+q.lifetimeGP);
+ if(q.lifetimeGP!==undefined)terms.push("누적 LP "+q.lifetimeGP);
  if(q.pokemon!==undefined)for(const [id,n] of Object.entries(q.pokemon))terms.push((SPECIES.find(s=>s.id===id)?.name||id)+" "+n+"마리");
  if(q.pokemonAny!==undefined)terms.push("("+Object.entries(q.pokemonAny).map(([id,n])=>(SPECIES.find(s=>s.id===id)?.name||id)+" "+n+"마리 이상").join(" 또는 ")+")");
  if(q.pokemonZero!==undefined)for(const [id,n] of Object.entries(q.pokemonZero))terms.push((SPECIES.find(s=>s.id===id)?.name||id)+" "+n+"마리");
