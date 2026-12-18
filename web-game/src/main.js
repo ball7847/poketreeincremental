@@ -1,4 +1,4 @@
-import {freshState,UPGRADE_DEFS,cost,upgradeCosts,production,tick,buy,serialize,deserialize,influence,typeRates,toggleAutoBuy,isUpgradeUnlocked,unlockTreeLevel} from "./game.js";
+import {freshState,UPGRADE_DEFS,cost,upgradeCosts,production,tick,buy,serialize,deserialize,influence,influenceMeters,influenceRate,typeRates,toggleAutoBuy,isUpgradeUnlocked,unlockTreeLevel} from "./game.js";
 import {influenceAreaKm2,milestonesReached,growthPerSecond,effectiveLeafLevel} from "./balance-model.js";
 import {SPECIES,TYPE_IDS,eligibleSpecies,arrivalIntervalSeconds} from "./pokemon.js";
 import {BALANCE} from "./balance-config.js";
@@ -127,13 +127,17 @@ function render(){
  el("lifetime").textContent=state.lifetime.format();
  el("tree-level").textContent="TL "+state.levels.tree.toLocaleString("ko-KR");
  el("leaf-level").textContent="LL "+state.levels.leaves.toLocaleString("ko-KR");
- const radius=influence(state);el("influence").textContent=radius.toFixed(3)+" km";
+ const radius=influence(state);
+ const meters=influenceMeters(state);
+ const speed=influenceRate(state);
+ el("influence").textContent=meters.toFixed(3)+" m";
+ el("influence-speed").textContent="영향력 확장: +"+speed.toFixed(6)+" m/s";
  el("area").textContent=influenceAreaKm2(radius).toFixed(2)+" km²";
- el("region-radius").textContent=radius.toFixed(3)+" km";
+ el("region-radius").textContent=meters.toFixed(3)+" m";
  el("root-level").textContent="RL "+state.levels.root.toLocaleString("ko-KR");
  el("stem-level").textContent="SL "+(state.levels.stem??0).toLocaleString("ko-KR");
  el("population").textContent=Object.values(state.pokemon).reduce((a,b)=>a+b,0).toLocaleString("ko-KR")+"마리";
- const reached=milestonesReached(radius);el("milestones").textContent=reached.length?reached.map(x=>x+"km").join(", "):"없음";
+ const reached=milestonesReached(radius);el("milestones").textContent=reached.length?reached.map(x=>(x*1000).toLocaleString("ko-KR")+"m").join(", "):"없음";
  const candidates=eligibleSpecies(SPECIES,state,radius);const interval=arrivalIntervalSeconds(radius)*pokemonModifiers(state).arrivalIntervalMultiplier;
  el("arrival").textContent=candidates.length?Math.max(0,interval-state.arrivalElapsed).toFixed(2)+"초 / "+interval.toFixed(2)+"초":"대기 (등장 가능 0종)";
  const rates=typeRates(state);
@@ -170,7 +174,7 @@ function render(){
  for(const ctl of controls){
   if(ctl.def.id==="tree")ctl.currentEffect.textContent="기본 "+GAME_TERMS.life.abbr+" 생산: "+baseGp.format()+" "+GAME_TERMS.life.abbr+"/초";
   if(ctl.def.id==="leaves")ctl.currentEffect.textContent="현재 "+GAME_TERMS.life.abbr+" 증가: +"+leafBonus.mul(100).format()+"% (+"+leafExtra.format()+" "+GAME_TERMS.life.abbr+"/초)";
-  if(ctl.def.id==="root")ctl.currentEffect.textContent="현재 영향력 증가: +"+rootRadiusContribution.toFixed(5)+" km";
+  if(ctl.def.id==="root")ctl.currentEffect.textContent="영향력 확장: +"+influenceRate(state).toFixed(6)+" m/s · RL 기여 "+rootSpeedIncrease.toFixed(6)+" m/s";
   if(ctl.def.id==="stem")ctl.currentEffect.textContent="LL 유효 레벨: "+effLeaves.format()+" · 지수 ^"+(1+(state.levels.stem??0)/20).toFixed(2);
   const lvl=state.levels[ctl.def.id];const available=isUpgradeUnlocked(state,ctl.def.id);
   ctl.autoButton.textContent=owns(state,"pikachu")&&available?(state.autoBuy[ctl.def.id]?"자동 ON":"자동 OFF"):"자동 🔒";
