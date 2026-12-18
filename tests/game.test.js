@@ -18,7 +18,10 @@ test("layered magnitude parsing and serialization",()=>{
 });
 test("economic baseline, prices and production grow monotonically",()=>{
   assert.equal(BALANCE.id,"poketree-experimental-0.4");
-  assert.equal(treeCost(0).compare(10),0);
+  for(const [level,expected] of [[0,10],[1,17],[2,35],[3,122],[4,428],[5,1500],[6,5252],[7,18382]]){
+    assert.equal(treeCost(level).compare(expected),0,"TL "+level+" -> "+(level+1)+" cost");
+  }
+
   assert.equal(leafCost(0).compare(10),0);
   assert.equal(rootCost(0).compare(12),0);
   assert.equal(growthPerSecond(0,0).compare(0),0);
