@@ -23,7 +23,7 @@ for(const [path,src] of [["web-game/index.html",html],["dist/index.html",builtHt
  check(!bad.test(src),path+" still shows old currency");
 }
 check(!/GP\/초|기본 GP|현재 GP|성장력/.test(js),"main.js UI still renders old currency");
-check(js.includes("formatLifeRate")&&js.includes("formatLife(fee.growth.format())"),"main.js LP formatting missing");
+check(js.includes("LP/s")&&js.includes("formatLife(fee.growth.format())"),"main.js LP formatting missing");
 if(bundle){
  check(!/GP\/초|기본 GP|현재 GP|GP 획득량|누적 GP/.test(bundle),"built app still contains legacy player labels");
  check(bundle.includes("LP"),"bundle missing LP currency marker");
