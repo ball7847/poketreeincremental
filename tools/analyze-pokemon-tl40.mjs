@@ -16,7 +16,7 @@ const summary={policy,seed,targetTreeLevel:target,reachedTarget:output.reachedTa
  elapsedSeconds:output.elapsedSeconds,TL32AtSeconds:output.milestones.TL[32]??null,
  TL36AtSeconds:output.milestones.TL[36]??null,
  TL40AtSeconds:output.milestones.TL[40]??null,TL42AtSeconds:output.milestones.TL[42]??null,
- finalRL:output.final.root,finalRadiusKm:output.final.radiusKm,
+ finalRL:output.final.root,finalInfluenceMeters:output.final.influenceMeters,
  firstCaughtCount:Object.keys(output.milestones.firstCatch).length,
  topWallIntervals:walls.slice(0,10),
  final:output.final,
